@@ -1,75 +1,72 @@
-import React from 'react';
-import { Loader2 } from 'lucide-react';
+import { Button as ButtonPrimitive } from "@base-ui/react/button"
+import { cva, type VariantProps } from "class-variance-authority"
+import { Loader2 } from "lucide-react"
+import type React from "react"
 
-export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'link' | 'terra';
-  size?: 'sm' | 'md' | 'lg' | 'icon';
-  isLoading?: boolean;
-  leftIcon?: React.ReactNode;
-  rightIcon?: React.ReactNode;
+import { cn } from "@/lib/utils"
+
+const buttonVariants = cva(
+  "group/button inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl border border-transparent bg-clip-padding text-sm font-semibold whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  {
+    variants: {
+      variant: {
+        default: "bg-primary text-primary-foreground shadow-[0_4px_10px_rgb(31_107_73_/_18%)] hover:bg-[var(--olho-pine-600)]",
+        primary: "bg-primary text-primary-foreground shadow-[0_4px_10px_rgb(31_107_73_/_18%)] hover:bg-[var(--olho-pine-600)]",
+        outline:
+          "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+        secondary:
+          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+        ghost:
+          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+        destructive: "bg-destructive text-white hover:bg-[color-mix(in_srgb,var(--destructive)_88%,black)] focus-visible:border-destructive/40 focus-visible:ring-destructive/20",
+        link: "text-primary underline-offset-4 hover:underline",
+      },
+      size: {
+        default:
+          "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+        md: "h-9 gap-1.5 px-3 text-sm",
+        lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+        icon: "size-8",
+        "icon-xs":
+          "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
+        "icon-sm":
+          "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
+        "icon-lg": "size-9",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  }
+)
+
+function Button({
+  className,
+  variant = "default",
+  size = "default",
+  isLoading = false,
+  children,
+  disabled,
+  leftIcon,
+  rightIcon,
+  ...props
+}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants> & { isLoading?: boolean; leftIcon?: React.ReactNode; rightIcon?: React.ReactNode }) {
+  return (
+    <ButtonPrimitive
+      data-slot="button"
+      aria-busy={isLoading || undefined}
+      disabled={disabled || isLoading}
+      className={cn(buttonVariants({ variant, size, className }))}
+      {...props}
+    >
+      {isLoading ? <Loader2 className="animate-spin" aria-hidden="true" /> : leftIcon}
+      {children}
+      {!isLoading && rightIcon}
+    </ButtonPrimitive>
+  )
 }
 
-export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  (
-    {
-      children,
-      className = '',
-      variant = 'primary',
-      size = 'md',
-      isLoading = false,
-      disabled = false,
-      leftIcon,
-      rightIcon,
-      type = 'button',
-      ...props
-    },
-    ref
-  ) => {
-    const baseStyles =
-      'inline-flex items-center justify-center font-medium rounded-lg transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed select-none active:scale-[0.98]';
-
-    const variants: Record<NonNullable<ButtonProps['variant']>, string> = {
-      primary:
-        'bg-[var(--color-verde-700)] text-white hover:bg-[var(--color-verde-800)] focus-visible:ring-[var(--color-verde-600)] shadow-sm hover:shadow active:bg-[var(--color-verde-900)]',
-      secondary:
-        'bg-[var(--color-creme-300)] text-[var(--color-cinza-900)] hover:bg-[var(--color-creme-400)] focus-visible:ring-[var(--color-verde-600)] dark:bg-[var(--color-verde-850)] dark:text-[var(--color-creme-50)] dark:hover:bg-[var(--color-verde-800)]',
-      outline:
-        'border border-[var(--color-creme-400)] bg-transparent text-[var(--color-cinza-800)] hover:bg-[var(--color-creme-100)] focus-visible:ring-[var(--color-verde-600)] dark:border-[var(--color-verde-750)] dark:text-[var(--color-creme-100)] dark:hover:bg-[var(--color-verde-900)]',
-      ghost:
-        'bg-transparent text-[var(--color-cinza-700)] hover:bg-[var(--color-creme-200)] hover:text-[var(--color-cinza-900)] focus-visible:ring-[var(--color-verde-600)] dark:text-[var(--color-creme-200)] dark:hover:bg-[var(--color-verde-850)]',
-      destructive:
-        'bg-[var(--color-perigo-600)] text-white hover:bg-[var(--color-perigo-700)] focus-visible:ring-[var(--color-perigo-500)] shadow-sm hover:shadow',
-      link: 'bg-transparent text-[var(--color-verde-700)] underline-offset-4 hover:underline p-0 h-auto font-medium dark:text-[var(--color-verde-300)]',
-      terra:
-        'bg-[var(--color-terra-600)] text-white hover:bg-[var(--color-terra-700)] focus-visible:ring-[var(--color-terra-500)] shadow-sm hover:shadow',
-    };
-
-    const sizes: Record<NonNullable<ButtonProps['size']>, string> = {
-      sm: 'text-xs px-3 py-1.5 gap-1.5 h-8',
-      md: 'text-sm px-4 py-2 gap-2 h-10',
-      lg: 'text-base px-6 py-3 gap-2.5 h-12 font-semibold',
-      icon: 'h-10 w-10 p-2 justify-center',
-    };
-
-    const isInteractionDisabled = disabled || isLoading;
-
-    return (
-      <button
-        ref={ref}
-        type={type}
-        disabled={isInteractionDisabled}
-        aria-disabled={isInteractionDisabled}
-        aria-busy={isLoading}
-        className={`${baseStyles} ${variants[variant]} ${sizes[size]} ${className}`}
-        {...props}
-      >
-        {isLoading && <Loader2 className="w-4 h-4 animate-spin shrink-0" />}
-        {!isLoading && leftIcon && <span className="shrink-0">{leftIcon}</span>}
-        {children && <span>{children}</span>}
-        {!isLoading && rightIcon && <span className="shrink-0">{rightIcon}</span>}
-      </button>
-    );
-  }
-);
-
-Button.displayName = 'Button';
+export { Button, buttonVariants }

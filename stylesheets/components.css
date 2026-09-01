@@ -16,7 +16,7 @@
   padding: 0.6rem 1.25rem;
   border-radius: var(--radius-sm, 8px);
   font-size: var(--text-base, 0.90625rem);
-  font-family: var(--font-sans, 'DM Sans', sans-serif);
+  font-family: var(--font-sans, Arial), sans-serif;
   font-weight: 500;
   letter-spacing: var(--tracking-normal, 0.01em);
   cursor: pointer;
@@ -104,7 +104,7 @@
   border: none;
   border-radius: var(--radius-md, 12px);
   font-size: var(--text-md, 0.95rem);
-  font-family: var(--font-sans, 'DM Sans', sans-serif);
+  font-family: var(--font-sans, Arial), sans-serif;
   font-weight: 600;
   cursor: pointer;
   margin-top: 0.5rem;
@@ -270,7 +270,7 @@
   border: 1.5px solid var(--cinza-borda, #d4cfc4);
   border-radius: var(--radius-md, 11px);
   font-size: 0.92rem;
-  font-family: var(--font-sans, 'DM Sans', sans-serif);
+  font-family: var(--font-sans, Arial), sans-serif;
   background: var(--creme, #f5f0e8);
   color: var(--cinza, #4a4a45);
   outline: none;
@@ -339,7 +339,7 @@
   border: 1.5px solid var(--cinza-borda, #d4cfc4);
   border-radius: var(--radius-sm, 8px);
   font-size: 0.9rem;
-  font-family: var(--font-sans, 'DM Sans', sans-serif);
+  font-family: var(--font-sans, Arial), sans-serif;
   background: var(--creme, #f5f0e8);
   color: var(--cinza, #4a4a45);
   outline: none;
@@ -1814,5 +1814,4 @@ tr:hover td {
   font-size: 0.76rem;
   color: var(--cinza-light, #8a8a82);
 }
-
 

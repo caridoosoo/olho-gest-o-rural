@@ -15,9 +15,9 @@ export function FinancialSummaryCards({ summary }: FinancialSummaryCardsProps) {
     totalRevenue > 0 ? ((netResult / totalRevenue) * 100).toFixed(1) : '0.0';
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-[var(--olho-line)] bg-[var(--olho-line)] sm:grid-cols-2 lg:grid-cols-4">
       {/* Total Receitas */}
-      <div className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm dark:border-stone-800 dark:bg-stone-900/50">
+      <div className="bg-[var(--olho-paper-50)] p-5">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
             Total receitas
@@ -37,7 +37,7 @@ export function FinancialSummaryCards({ summary }: FinancialSummaryCardsProps) {
       </div>
 
       {/* Total Despesas */}
-      <div className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm dark:border-stone-800 dark:bg-stone-900/50">
+      <div className="bg-[var(--olho-paper-50)] p-5">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
             Total despesas
@@ -57,7 +57,7 @@ export function FinancialSummaryCards({ summary }: FinancialSummaryCardsProps) {
       </div>
 
       {/* Resultado Líquido */}
-      <div className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm dark:border-stone-800 dark:bg-stone-900/50">
+      <div className="bg-[var(--olho-paper-50)] p-5">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
             Resultado líquido
@@ -89,7 +89,7 @@ export function FinancialSummaryCards({ summary }: FinancialSummaryCardsProps) {
       </div>
 
       {/* Margem Operacional */}
-      <div className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm dark:border-stone-800 dark:bg-stone-900/50">
+      <div className="bg-[var(--olho-paper-50)] p-5">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
             Margem sobre receita

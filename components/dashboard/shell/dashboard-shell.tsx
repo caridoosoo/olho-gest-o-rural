@@ -21,7 +21,7 @@ export function DashboardShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-surface-canvas transition-colors duration-200">
+    <div className="flex min-h-screen bg-[var(--surface-canvas)]">
       <Sidebar
         farms={farms}
         currentFarm={currentFarm}
@@ -36,7 +36,7 @@ export function DashboardShell({
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {children}
         </main>
       </div>

@@ -11,6 +11,17 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        olho: {
+          pine: { 950: 'var(--olho-pine-950)', 900: 'var(--olho-pine-900)', 700: 'var(--olho-pine-700)', 600: 'var(--olho-pine-600)' },
+          paper: { 50: 'var(--olho-paper-50)', 100: 'var(--olho-paper-100)', 200: 'var(--olho-paper-200)' },
+          sage: { 200: 'var(--olho-sage-200)', 500: 'var(--olho-sage-500)' },
+          amber: { 500: 'var(--olho-amber-500)' },
+          clay: { 600: 'var(--olho-clay-600)' },
+          sky: { 600: 'var(--olho-sky-600)' },
+          ink: { 900: 'var(--olho-ink-900)', 600: 'var(--olho-ink-600)' },
+          line: 'var(--olho-line)',
+          mist: 'var(--olho-mist)',
+        },
         verde: {
           25: 'var(--color-verde-25, #eef9f1)',
           50: 'var(--color-verde-50, #d8f3dc)',
@@ -120,8 +131,8 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ['var(--font-sans)', 'DM Sans', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-        display: ['var(--font-sans)', 'DM Sans', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        sans: ['var(--font-geist)', 'Arial', 'sans-serif'],
+        display: ['var(--font-fraunces)', 'Georgia', 'serif'],
         mono: ['var(--font-mono)', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
       },
       boxShadow: {

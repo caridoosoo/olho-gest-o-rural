@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 96" role="img" aria-labelledby="title desc">
+  <title id="title">Linha de horizonte operacional</title>
+  <desc id="desc">Conexão entre dado capturado, interpretação e próxima ação.</desc>
+  <path d="M24 48 C160 20 232 76 360 48 S520 20 616 48" fill="none" stroke="#719B78" stroke-width="2" stroke-linecap="round"/>
+  <g fill="#FFFDF7" stroke="#1F6B49" stroke-width="2">
+    <circle cx="24" cy="48" r="8"/><circle cx="360" cy="48" r="8"/><circle cx="616" cy="48" r="8"/>
+  </g>
+</svg>

@@ -6,17 +6,17 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export const Card = React.forwardRef<HTMLDivElement, CardProps>(
   ({ className = '', variant = 'default', children, ...props }, ref) => {
-    const baseStyles = 'rounded-2xl transition-all duration-200 text-[var(--color-cinza-900)] dark:text-[var(--color-creme-50)]';
+    const baseStyles = 'rounded-2xl text-[var(--olho-ink-900)] transition-[border-color,box-shadow,transform] duration-200';
 
     const variants: Record<NonNullable<CardProps['variant']>, string> = {
       default:
-        'bg-[var(--surface-card)] border border-[var(--color-creme-400)]/80 shadow-xs dark:bg-[var(--surface-card)] dark:border-[var(--color-verde-750)]/50',
+        'border border-[var(--olho-line)] bg-[var(--surface-card)] shadow-none',
       elevated:
-        'bg-[var(--surface-card)] border border-[var(--color-creme-400)]/50 shadow-md hover:shadow-lg dark:bg-[var(--surface-card)] dark:border-[var(--color-verde-750)]/60',
+        'border border-[var(--olho-line)] bg-[var(--surface-card)] shadow-md',
       outline:
-        'bg-transparent border border-[var(--color-creme-400)] dark:border-[var(--color-verde-750)]',
+        'border border-[var(--olho-line)] bg-transparent',
       interactive:
-        'bg-[var(--surface-card)] border border-[var(--color-creme-400)]/80 shadow-xs hover:border-[var(--color-verde-500)]/60 hover:shadow-md hover:-translate-y-0.5 cursor-pointer dark:bg-[var(--surface-card)] dark:border-[var(--color-verde-750)]/60 dark:hover:border-[var(--color-verde-400)]',
+        'cursor-pointer border border-[var(--olho-line)] bg-[var(--surface-card)] hover:-translate-y-0.5 hover:border-[var(--olho-pine-600)] hover:shadow-sm',
       glass:
         'glass-panel shadow-sm',
     };
@@ -45,7 +45,7 @@ export const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttribut
   ({ className = '', children, ...props }, ref) => (
     <h3
       ref={ref}
-      className={`text-lg font-semibold leading-tight tracking-tight text-[var(--color-cinza-900)] dark:text-[var(--color-creme-50)] ${className}`}
+      className={`text-lg font-semibold leading-tight tracking-tight text-[var(--olho-ink-900)] ${className}`}
       {...props}
     >
       {children}
@@ -58,7 +58,7 @@ export const CardDescription = React.forwardRef<HTMLParagraphElement, React.HTML
   ({ className = '', children, ...props }, ref) => (
     <p
       ref={ref}
-      className={`text-sm text-[var(--color-cinza-600)] dark:text-[var(--color-creme-400)] ${className}`}
+      className={`text-sm text-[var(--olho-ink-600)] ${className}`}
       {...props}
     >
       {children}
@@ -78,7 +78,7 @@ export const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<
   ({ className = '', ...props }, ref) => (
     <div
       ref={ref}
-      className={`flex items-center p-5 md:p-6 pt-0 md:pt-0 border-t border-[var(--color-creme-300)]/60 dark:border-[var(--color-verde-850)] mt-auto ${className}`}
+      className={`mt-auto flex items-center border-t border-[var(--olho-line)] p-5 pt-0 md:p-6 md:pt-0 ${className}`}
       {...props}
     />
   )

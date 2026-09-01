@@ -21,7 +21,7 @@ export function FinancialCharts({ summary }: FinancialChartsProps) {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       {/* Monthly Bar Flow Chart */}
-      <div className="rounded-2xl border border-stone-200/80 bg-white p-6 shadow-sm dark:border-stone-800 dark:bg-stone-900/50">
+      <div className="olho-surface p-5 sm:p-6">
         <div className="flex items-center justify-between border-b border-stone-200/80 pb-4 dark:border-stone-800">
           <div className="flex items-center gap-2">
             <BarChart3 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
@@ -78,7 +78,7 @@ export function FinancialCharts({ summary }: FinancialChartsProps) {
       </div>
 
       {/* Category Expense Distribution */}
-      <div className="rounded-2xl border border-stone-200/80 bg-white p-6 shadow-sm dark:border-stone-800 dark:bg-stone-900/50">
+      <div className="olho-surface p-5 sm:p-6">
         <div className="flex items-center justify-between border-b border-stone-200/80 pb-4 dark:border-stone-800">
           <div className="flex items-center gap-2">
             <PieChart className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />

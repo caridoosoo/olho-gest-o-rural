@@ -28,3 +28,5 @@ yarn-error.log*
 
 # Gen 2
 config.js
+.vercel
+.env*

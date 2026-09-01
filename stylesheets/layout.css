@@ -21,7 +21,7 @@ html {
 }
 
 body {
-  font-family: var(--font-sans, 'DM Sans', sans-serif);
+  font-family: var(--font-sans, Arial), sans-serif;
   background-color: var(--creme, #f5f0e8);
   color: var(--cinza, #4a4a45);
   min-height: 100vh;
@@ -929,4 +929,3 @@ textarea:focus-visible {
     scroll-behavior: auto !important;
   }
 }
-

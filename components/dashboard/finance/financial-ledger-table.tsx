@@ -79,7 +79,7 @@ export function FinancialLedgerTable({ farmId, initialEntries }: FinancialLedger
   };
 
   return (
-    <div className="rounded-2xl border border-stone-200/80 bg-white p-6 shadow-sm dark:border-stone-800 dark:bg-stone-900/50">
+    <div className="olho-surface p-5 sm:p-6">
       {/* Controls Bar */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-stone-200/80 pb-4 dark:border-stone-800">
         <div className="flex flex-1 items-center gap-3">

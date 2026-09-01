@@ -1,5 +1,5 @@
 /* Dashboard Concept C: Modern Field Technology (Farm Command Center) */
-/* Global rule override for Dashboard - DM Sans Only */
+/* Global rule override for Dashboard — Geist Sans */
 #tela-dashboard {
   font-family: var(--font-sans);
 }
@@ -327,7 +327,7 @@
   display: inline-block;
 }
 
-/* Header Adjustments for Strict Sentence Case & DM Sans */
+/* Header adjustments for strict sentence case and operational type */
 .cmd-header {
   margin-bottom: var(--space-6);
 }

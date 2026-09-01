@@ -1,13 +1,11 @@
 import type { Metadata, Viewport } from 'next';
-import { DM_Sans } from 'next/font/google';
+import { Fraunces, Geist, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
+import { cn } from "@/lib/utils";
 
-const dmSans = DM_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-sans',
-  display: 'swap',
-});
+const geist = Geist({ subsets: ['latin'], variable: '--font-geist' });
+const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces' });
+const plexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-mono' });
 
 export const metadata: Metadata = {
   title: {
@@ -29,7 +27,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
-  themeColor: '#1a4731',
+  themeColor: '#102A1D',
 };
 
 export default function RootLayout({
@@ -38,8 +36,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" className={dmSans.variable} suppressHydrationWarning>
-      <body className="min-h-screen bg-[var(--surface-canvas)] text-[var(--cinza-900)] antialiased transition-colors duration-200 selection:bg-[var(--color-verde-200)] selection:text-[var(--color-verde-950)]">
+    <html lang="pt-BR" className={cn(geist.variable, fraunces.variable, plexMono.variable)} suppressHydrationWarning>
+      <body className="min-h-screen bg-[var(--surface-canvas)] text-[var(--olho-ink-900)] antialiased">
         {children}
       </body>
     </html>

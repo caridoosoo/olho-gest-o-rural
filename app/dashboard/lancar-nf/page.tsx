@@ -1,70 +1,22 @@
 import React from 'react';
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
+import { Receipt } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { TenantService } from '@/lib/services/tenant.service';
 import { FinanceService } from '@/lib/services/finance.service';
 import { InvoicePageClient } from '@/components/dashboard/finance/invoice-page-client';
-import { Receipt } from 'lucide-react';
+import { PulseHeader, HorizonTimeline, HorizonPoint, QuietEmptyState } from '@/components/dashboard/olho';
 
-export const metadata = {
-  title: 'Lançar nota fiscal | OLHO Gestão Rural',
-  description: 'Importação automática de notas fiscais XML/PDF e auto-classificação contábil.',
-};
+export const metadata = { title: 'Lançar nota fiscal | OLHO Gestão Rural', description: 'Registre uma nota fiscal e confira os dados antes de gravar.' };
 
 export default async function LancarNFPage() {
   const supabase = await createClient();
-
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
-    redirect('/login?next=/dashboard/lancar-nf');
-  }
-
-  const cookieStore = await cookies();
-  const preferredFarmId = cookieStore.get('olho_active_farm_id')?.value;
-
-  const tenantService = new TenantService(supabase);
-  const tenantContext = await tenantService.getTenantContext(preferredFarmId);
-
-  if (!tenantContext.currentFarm) {
-    return (
-      <div className="mx-auto max-w-5xl py-12 text-center text-stone-500">
-        Nenhuma fazenda encontrada. Cadastre sua fazenda nas configurações para continuar.
-      </div>
-    );
-  }
-
-  const financeService = new FinanceService(supabase);
-  const categories = await financeService.loadCategoriesAndCustomItems(tenantContext.currentFarm.id);
-
-  return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      {/* Header */}
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-              <Receipt className="h-4 w-4" />
-            </div>
-            <h1 className="text-xl font-extrabold tracking-tight text-stone-900 dark:text-white sm:text-2xl">
-              Lançar nota fiscal
-            </h1>
-          </div>
-          <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-            Importe o XML da SEFAZ para auto-preenchimento ou registre despesas e receitas manuais na{' '}
-            <strong className="text-stone-700 dark:text-stone-200">{tenantContext.currentFarm.name}</strong>.
-          </p>
-        </div>
-      </div>
-
-      <InvoicePageClient
-        farmId={tenantContext.currentFarm.id}
-        categories={categories}
-      />
-    </div>
-  );
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error || !user) redirect('/login?next=/dashboard/lancar-nf');
+  const preferredFarmId = (await cookies()).get('olho_active_farm_id')?.value;
+  const tenant = await new TenantService(supabase).getTenantContext(preferredFarmId);
+  if (!tenant.currentFarm) return <QuietEmptyState title="Cadastre uma fazenda antes de lançar" description="Cada nota precisa estar ligada a uma propriedade ativa para manter a rastreabilidade." action={{ href: '/dashboard/localizacao', label: 'Cadastrar fazenda' }} />;
+  const categories = await new FinanceService(supabase).loadCategoriesAndCustomItems(tenant.currentFarm.id);
+  return <div className="mx-auto max-w-[1080px] space-y-7"><PulseHeader eyebrow="Entrada operacional · documento fiscal" title="Lançar nota fiscal" context={`Confira a origem, o valor e a categoria antes de registrar no livro de ${tenant.currentFarm.name}.`} action={{ href: '/dashboard/financeiro', label: 'Ver financeiro' }} /><div className="rounded-2xl border border-[var(--olho-line)] bg-[var(--olho-paper-50)] px-5 py-4 sm:px-6"><p className="olho-kicker">Trilho de conferência</p><HorizonTimeline><HorizonPoint label="1 · Arquivo" active>XML ou PDF da SEFAZ.</HorizonPoint><HorizonPoint label="2 · Dados">Revise o que foi extraído.</HorizonPoint><HorizonPoint label="3 · Registro">Confirme para lançar no livro.</HorizonPoint></HorizonTimeline></div><InvoicePageClient farmId={tenant.currentFarm.id} categories={categories} /></div>;
 }

@@ -3,7 +3,7 @@
   display: block; /* Managed by JS */
   background-color: #Fdfbf7; /* warm cream */
   color: #1a4731; /* forest green (dark) */
-  font-family: var(--font-sans, 'DM Sans', sans-serif);
+  font-family: var(--font-sans, Arial), sans-serif;
   min-height: 100vh;
   overflow-x: hidden;
 }
@@ -16,7 +16,7 @@
 }
 
 #tela-home .home-logo {
-  font-family: var(--font-sans, 'DM Sans', sans-serif);
+  font-family: var(--font-sans, Arial), sans-serif;
   font-size: 2rem;
   font-weight: 600;
   color: #1a4731;
@@ -75,7 +75,7 @@
 }
 
 #tela-home .title-serif {
-  font-family: var(--font-sans, 'DM Sans', sans-serif);
+  font-family: var(--font-sans, Arial), sans-serif;
   font-size: 4rem;
   font-weight: 300;
   line-height: 1.1;
@@ -84,7 +84,7 @@
 }
 
 #tela-home .title-sans {
-  font-family: var(--font-sans, 'DM Sans', sans-serif);
+  font-family: var(--font-sans, Arial), sans-serif;
   font-size: 1.75rem;
   margin-bottom: 1rem;
   font-weight: 500;
@@ -129,7 +129,7 @@
 
 /* Editorial illustration / typographic visual */
 .hero-visual-inner {
-  font-family: var(--font-sans, 'DM Sans', sans-serif);
+  font-family: var(--font-sans, Arial), sans-serif;
   font-size: 12rem;
   color: #1a4731;
   opacity: 0.1;
@@ -160,7 +160,7 @@
 }
 
 .trust-text {
-  font-family: var(--font-sans, 'DM Sans', sans-serif);
+  font-family: var(--font-sans, Arial), sans-serif;
   font-size: 1.2rem;
   color: #2d6a4f;
   font-weight: 500;
