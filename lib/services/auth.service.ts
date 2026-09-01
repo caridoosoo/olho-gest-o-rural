@@ -25,7 +25,7 @@ export interface SignInPayload {
 export class AuthService {
   private client: SupabaseClient<Database>;
 
-  constructor(client: SupabaseClient<Database>) {
+  constructor(client: any) {
     this.client = client;
   }
 

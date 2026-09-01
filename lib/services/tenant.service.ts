@@ -17,7 +17,7 @@ import type {
 export class TenantService {
   private client: SupabaseClient<Database>;
 
-  constructor(client: SupabaseClient<Database>) {
+  constructor(client: any) {
     this.client = client;
   }
 

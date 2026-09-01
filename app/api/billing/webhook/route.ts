@@ -138,8 +138,8 @@ export async function POST(req: NextRequest) {
     }
 
     // 5. Insert Immutable Audit Log in subscription_events
-    const { error: eventError } = await supabaseAdmin.from('subscription_events').insert({
-      subscription_id: updatedSub?.id || previousSub?.id || null,
+    const { error: eventError } = await (supabaseAdmin as any).from('subscription_events').insert({
+      subscription_id: updatedSub?.id || previousSub?.id || '',
       organization_id: organizationId,
       event_type: action,
       previous_status: previousSub?.status || null,

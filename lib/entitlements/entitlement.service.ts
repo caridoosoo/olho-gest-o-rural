@@ -18,7 +18,7 @@ import type {
  */
 export async function getOrganizationEntitlement(
   organizationId: string,
-  supabaseClient?: SupabaseClient<Database>
+  supabaseClient?: any
 ): Promise<OrganizationEntitlement> {
   if (!organizationId) {
     return {

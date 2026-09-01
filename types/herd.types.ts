@@ -22,7 +22,6 @@ export interface Animal {
   weight_kg: number | null;
   birth_date: string | null;
   status: AnimalStatus;
-  notes: string | null;
   created_by: string;
   created_at: string;
   updated_at: string;

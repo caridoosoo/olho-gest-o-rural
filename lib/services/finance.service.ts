@@ -19,7 +19,7 @@ import { CATEGORIAS_SISTEMA, sugerirCategoriaPorTexto } from '@/lib/constants/ca
 export class FinanceService {
   private client: SupabaseClient<Database>;
 
-  constructor(client: SupabaseClient<Database>) {
+  constructor(client: any) {
     this.client = client;
   }
 

@@ -48,12 +48,10 @@ export function Forecast7Days({ forecast }: Forecast7DaysProps) {
             </div>
 
             <div className="my-3 flex flex-col items-center">
-              <span className="text-xs font-bold text-stone-800 dark:text-stone-200">
-                {day.tempMax}°C
-              </span>
-              <span className="text-[10px] text-stone-400">
-                min {day.tempMin}°C
-              </span>
+              <div className="flex flex-col items-end gap-0.5 text-sm sm:flex-row sm:items-baseline sm:gap-2">
+                <span className="font-semibold text-stone-800 dark:text-stone-200">{day.tempMaxC}º</span>
+                <span className="text-xs text-stone-400 sm:text-sm">{day.tempMinC}º</span>
+              </div>
             </div>
 
             <div className="space-y-1.5 w-full">

@@ -102,7 +102,7 @@ export default async function DashboardPage() {
   // Build unified intelligence context
   const intelligenceContext: FarmIntelligenceContext = {
     farm,
-    profile: tenantContext.userProfile,
+    profile: null,
     financeSummary: summary,
     entries,
     animals,

@@ -19,7 +19,7 @@ import { gerarConteudoCSV } from '@/lib/utils/export';
 export class HerdService {
   private client: SupabaseClient<Database>;
 
-  constructor(client: SupabaseClient<Database>) {
+  constructor(client: any) {
     this.client = client;
   }
 
@@ -112,7 +112,6 @@ export class HerdService {
       weight_kg: row.weight_kg != null ? Number(row.weight_kg) : null,
       birth_date: row.birth_date,
       status: row.status as AnimalStatus,
-      notes: row.notes,
       created_by: row.created_by,
       created_at: row.created_at,
       updated_at: row.updated_at,
@@ -124,8 +123,7 @@ export class HerdService {
       animals = animals.filter(
         (a) =>
           a.tag_number.toLowerCase().includes(term) ||
-          (a.breed && a.breed.toLowerCase().includes(term)) ||
-          (a.notes && a.notes.toLowerCase().includes(term))
+          (a.breed && a.breed.toLowerCase().includes(term))
       );
     }
 
@@ -136,12 +134,12 @@ export class HerdService {
    * Creates or updates an animal record.
    */
   async saveAnimal(dto: CreateAnimalDTO | UpdateAnimalDTO, userId: string): Promise<Animal> {
-    if (!dto.farm_id || !dto.tag_number.trim()) {
+    if (!dto.farm_id || !dto.tag_number?.trim()) {
       throw new Error('Fazenda e número do brinco são obrigatórios.');
     }
 
     const isUpdate = 'id' in dto && Boolean(dto.id);
-    const tagClean = dto.tag_number.trim();
+    const tagClean = dto.tag_number!.trim();
 
     const recordPayload: Database['public']['Tables']['animals']['Insert'] = {
       farm_id: dto.farm_id,
@@ -151,7 +149,6 @@ export class HerdService {
       weight_kg: dto.weight_kg != null && !isNaN(Number(dto.weight_kg)) ? Number(dto.weight_kg) : null,
       birth_date: dto.birth_date || null,
       status: dto.status || 'Ativo',
-      notes: dto.notes?.trim() || null,
       created_by: userId,
       updated_at: new Date().toISOString(),
     };
@@ -179,7 +176,6 @@ export class HerdService {
         weight_kg: data.weight_kg != null ? Number(data.weight_kg) : null,
         birth_date: data.birth_date,
         status: data.status as AnimalStatus,
-        notes: data.notes,
         created_by: data.created_by,
         created_at: data.created_at,
         updated_at: data.updated_at,
@@ -205,7 +201,6 @@ export class HerdService {
         weight_kg: data.weight_kg != null ? Number(data.weight_kg) : null,
         birth_date: data.birth_date,
         status: data.status as AnimalStatus,
-        notes: data.notes,
         created_by: data.created_by,
         created_at: data.created_at,
         updated_at: data.updated_at,
@@ -240,7 +235,6 @@ export class HerdService {
       'Peso (kg)',
       'Data de Nascimento',
       'Status',
-      'Observações',
       'Data de Cadastro',
     ];
 
@@ -251,7 +245,6 @@ export class HerdService {
       a.weight_kg != null ? String(a.weight_kg) : '',
       a.birth_date || '',
       a.status,
-      a.notes || '',
       a.created_at ? a.created_at.substring(0, 10) : '',
     ]);
 

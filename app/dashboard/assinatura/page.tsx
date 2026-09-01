@@ -39,7 +39,7 @@ export default async function AssinaturaPage({ searchParams }: AssinaturaPagePro
   let organizationId: string | null = null;
   let organizationName = 'Minha Propriedade';
 
-  const { data: createdOrg } = await supabase
+  const { data: createdOrg } = await (supabase as any)
     .from('organizations')
     .select('id, name')
     .eq('created_by', user.id)
@@ -51,7 +51,7 @@ export default async function AssinaturaPage({ searchParams }: AssinaturaPagePro
     organizationId = createdOrg.id;
     organizationName = createdOrg.name;
   } else {
-    const { data: memberOrg } = await supabase
+    const { data: memberOrg } = await (supabase as any)
       .from('farm_members')
       .select('farms!inner(organization_id, organizations!inner(id, name))')
       .eq('user_id', user.id)
@@ -68,7 +68,7 @@ export default async function AssinaturaPage({ searchParams }: AssinaturaPagePro
 
   // If no organization exists yet for this user, auto-provision default fallback organization
   if (!organizationId) {
-    const { data: newOrg } = await supabase
+    const { data: newOrg } = await (supabase as any)
       .from('organizations')
       .insert({
         name: 'Fazenda Principal',

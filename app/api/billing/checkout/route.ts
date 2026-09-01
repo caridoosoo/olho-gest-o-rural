@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 2. Validate user has manager/owner permission in the organization
-    const { data: org } = await supabase
+    const { data: org } = await (supabase as any)
       .from('organizations')
       .select('id, created_by')
       .eq('id', organizationId)

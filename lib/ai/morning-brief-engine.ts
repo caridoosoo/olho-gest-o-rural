@@ -30,8 +30,9 @@ export function generateMorningBrief(
   context: FarmIntelligenceContext | FarmContextData,
   now: Date = new Date()
 ): MorningBrief {
-  const { farm, profile, financeSummary, herdMetrics, weatherMetrics } = context;
-  const weather = 'weather' in context && context.weather ? context.weather : weatherMetrics ?? null;
+  const { farm, profile, financeSummary, herdMetrics } = context;
+  const weather = 'weather' in context && context.weather ? context.weather : 
+    ('weatherMetrics' in context && context.weatherMetrics ? context.weatherMetrics : null);
 
   const documents = 'documents' in context ? context.documents : context.expiringDocuments;
   const producerFirstName = profile?.full_name?.split(' ')[0] || 'Produtor(a)';
@@ -98,8 +99,8 @@ export function generateMorningBrief(
 
   if (weather) {
     currentTempC = weather.current.temperatureC;
-    tempMinC = weather.forecast[0]?.minTempC ?? currentTempC - 5;
-    tempMaxC = weather.forecast[0]?.maxTempC ?? currentTempC + 6;
+    tempMinC = weather.forecast[0]?.tempMinC ?? currentTempC - 5;
+    tempMaxC = weather.forecast[0]?.tempMaxC ?? currentTempC + 6;
     relativeHumidity = weather.current.relativeHumidity;
     windSpeedKmH = weather.current.windSpeedKmH;
     rainProbability = weather.forecast[0]?.precipitationProbability ?? 0;

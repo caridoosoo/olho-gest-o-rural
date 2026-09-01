@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
     const { farmId, prompt, conversationHistory } = body;
 
     // 3. Farm Membership Verification (scoped through RLS)
-    const { data: farm, error: farmError } = await supabase
+    const { data: farm, error: farmError } = await (supabase as any)
       .from('farms')
       .select('id, organization_id, name')
       .eq('id', farmId)
@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 6. Gather Grounded Multi-Domain Farm Context
-    const farmContext = await gatherFarmContext(farmId, supabase);
+    const farmContext = await gatherFarmContext(farmId, supabase as any);
     if (!farmContext) {
       return NextResponse.json(
         { error: 'CONTEXT_RESOLUTION_FAILED', message: 'Falha ao carregar dados da propriedade.' },

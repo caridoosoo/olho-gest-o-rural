@@ -17,7 +17,7 @@ import type {
 export class DocumentsService {
   private client: SupabaseClient<Database>;
 
-  constructor(client: SupabaseClient<Database>) {
+  constructor(client: any) {
     this.client = client;
   }
 
@@ -152,7 +152,7 @@ export class DocumentsService {
     dto: CreateDocumentDTO | UpdateDocumentDTO,
     userId: string
   ): Promise<DocumentRecord> {
-    if (!dto.farm_id || !dto.document_type.trim()) {
+    if (!dto.farm_id || !dto.document_type?.trim()) {
       throw new Error('Fazenda e tipo do documento são obrigatórios.');
     }
 
@@ -160,7 +160,7 @@ export class DocumentsService {
 
     const payload: Database['public']['Tables']['documents']['Insert'] = {
       farm_id: dto.farm_id,
-      document_type: dto.document_type.trim(),
+      document_type: dto.document_type!.trim(),
       document_number: dto.document_number?.trim() || null,
       issued_on: dto.issued_on || null,
       expires_on: dto.expires_on || null,

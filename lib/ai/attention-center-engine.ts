@@ -21,8 +21,9 @@ export function detectAttentionAlerts(
   now: Date = new Date()
 ): AttentionItem[] {
   const alerts: AttentionItem[] = [];
-  const { farm, financeSummary, herdMetrics, weatherMetrics } = context;
-  const weather = 'weather' in context && context.weather ? context.weather : weatherMetrics ?? null;
+  const { farm, financeSummary, herdMetrics } = context;
+  const weather = 'weather' in context && context.weather ? context.weather : 
+    ('weatherMetrics' in context && context.weatherMetrics ? context.weatherMetrics : null);
   const documents = 'documents' in context ? context.documents : context.expiringDocuments;
   const entries = 'entries' in context ? context.entries : [];
 
