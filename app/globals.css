@@ -1,0 +1,268 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/**
+ * OLHO Gestão Rural — Global Design System & CSS Variables
+ * Architecture: Agro Modern Elegance (Directions A, B, C)
+ */
+
+@layer base {
+  :root {
+    /* Color System — Verde Mata (Primary Brand) */
+    --color-verde-950: #08140c;
+    --color-verde-900: #0b1e12;
+    --color-verde-850: #0f2719;
+    --color-verde-800: #123327;
+    --color-verde-750: #163c2c;
+    --color-verde-700: #1a4731;
+    --color-verde-600: #2d6a4f;
+    --color-verde-500: #40916c;
+    --color-verde-400: #52b788;
+    --color-verde-300: #74c69d;
+    --color-verde-200: #95d5b2;
+    --color-verde-100: #b7e4c7;
+    --color-verde-50:  #d8f3dc;
+    --color-verde-25:  #eef9f1;
+
+    /* Color System — Terra & Solo (Warm Earth Accent) */
+    --color-terra-950: #261106;
+    --color-terra-900: #3d1f0d;
+    --color-terra-800: #542d16;
+    --color-terra-700: #6b4226;
+    --color-terra-600: #88522e;
+    --color-terra-500: #a76637;
+    --color-terra-400: #c8935a;
+    --color-terra-300: #dbaf82;
+    --color-terra-200: #e8caa8;
+    --color-terra-100: #f5e6d8;
+    --color-terra-50:  #fbf5ef;
+
+    /* Color System — Dourado Colheita (Solar & Harvest) */
+    --color-dourado-900: #573e02;
+    --color-dourado-700: #966c05;
+    --color-dourado-500: #d4a017;
+    --color-dourado-400: #e5b32f;
+    --color-dourado-300: #f1cf6d;
+    --color-dourado-200: #fae4a2;
+    --color-dourado-100: #fef3c7;
+    --color-dourado-50:  #fffbeb;
+
+    /* Color System — Creme & Papel (Warm Light Neutrals) */
+    --color-creme-25:  #ffffff;
+    --color-creme-50:  #fcfbfa;
+    --color-creme-100: #f8f6f0;
+    --color-creme-200: #f5f0e8;
+    --color-creme-300: #ede5d4;
+    --color-creme-400: #d4cfc4;
+    --color-creme-500: #bcbaa9;
+
+    /* Slate & Charcoal (Text & Structure) */
+    --color-cinza-900: #1a1a17;
+    --color-cinza-800: #2c2c27;
+    --color-cinza-700: #3a3a35;
+    --color-cinza-600: #4a4a45;
+    --color-cinza-500: #65655e;
+    --color-cinza-400: #5e5e57;
+    --color-cinza-300: #b0b0a8;
+    --color-cinza-200: #d0cfc7;
+    --color-cinza-100: #e9e8e2;
+
+    /* Status & Alerts */
+    --color-perigo-700: #991b1b;
+    --color-perigo-600: #b91c1c;
+    --color-perigo-500: #c0392b;
+    --color-perigo-400: #ef4444;
+    --color-perigo-100: #fee2e2;
+    --color-perigo-50:  #fef2f2;
+
+    --color-info-700: #1e40af;
+    --color-info-600: #1a6fab;
+    --color-info-500: #2563eb;
+    --color-info-400: #60a5fa;
+    --color-info-100: #dbeafe;
+    --color-info-50:  #eff6ff;
+
+    /* Semantic Light Tokens */
+    --verde: var(--color-verde-700);
+    --verde-med: var(--color-verde-600);
+    --verde-light: var(--color-verde-600);
+    --verde-bg: var(--color-verde-50);
+    --terra: var(--color-terra-700);
+    --terra-light: var(--color-terra-400);
+    --dourado: var(--color-dourado-500);
+    --creme: var(--color-creme-200);
+    --creme-dark: var(--color-creme-300);
+    --branco: var(--color-creme-50);
+    --cinza: var(--color-cinza-600);
+    --cinza-light: var(--color-cinza-400);
+    --cinza-borda: var(--color-creme-400);
+    --perigo: var(--color-perigo-500);
+    --info: var(--color-info-600);
+    --highlight: #ffd166;
+
+    /* Shadows */
+    --sombra: rgba(26, 71, 49, 0.12);
+    --shadow-xs: 0 1px 3px rgba(26, 71, 49, 0.05);
+    --shadow-sm: 0 4px 14px rgba(26, 71, 49, 0.08);
+    --shadow-md: 0 8px 24px rgba(26, 71, 49, 0.12);
+    --shadow-lg: 0 18px 38px rgba(26, 71, 49, 0.18);
+    --shadow-xl: 0 24px 54px rgba(26, 71, 49, 0.24);
+
+    /* Surfaces */
+    --surface-canvas: var(--color-creme-200);
+    --surface-card: var(--color-creme-50);
+    --surface-secondary: var(--color-creme-300);
+    --surface-sidebar: var(--color-verde-800);
+    --surface-topbar: var(--color-creme-50);
+    --focus-ring: rgba(26, 71, 49, 0.35);
+
+    /* Chart Palette */
+    --chart-color-1: #2d6a4f;
+    --chart-color-2: #1a6fab;
+    --chart-color-3: #c8935a;
+    --chart-color-4: #d4a017;
+    --chart-color-5: #7c3aed;
+    --chart-color-6: #059669;
+    --chart-color-7: #e11d48;
+    --chart-color-8: #64748b;
+
+    /* Radii */
+    --radius-xs: 4px;
+    --radius-sm: 8px;
+    --radius-md: 11px;
+    --radius-lg: 14px;
+    --radius-xl: 18px;
+    --radius-2xl: 24px;
+  }
+
+  [data-theme="dark"],
+  .dark {
+    --verde: #5bd49a;
+    --verde-med: #2d6a4f;
+    --verde-light: #7ee2b8;
+    --verde-bg: #123327;
+    --terra: #d6a16f;
+    --terra-light: #e3b585;
+    --dourado: #e7c75c;
+    --creme: #0f1411;
+    --creme-dark: #1a211d;
+    --branco: #121816;
+    --cinza: #e2e6df;
+    --cinza-light: #9aa49b;
+    --cinza-borda: #233129;
+    --sombra: rgba(0, 0, 0, 0.45);
+    --perigo: #ff7b72;
+    --info: #7cc3ff;
+
+    --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.25);
+    --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.38);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.48);
+    --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.60);
+    --shadow-xl: 0 24px 58px rgba(0, 0, 0, 0.75);
+
+    --surface-canvas: #0f1411;
+    --surface-card: #121816;
+    --surface-secondary: #1a211d;
+    --surface-sidebar: #08100c;
+    --surface-topbar: #121816;
+    --focus-ring: rgba(91, 212, 154, 0.35);
+
+    --chart-color-1: #5bd49a;
+    --chart-color-2: #7cc3ff;
+    --chart-color-3: #e3b585;
+    --chart-color-4: #e7c75c;
+    --chart-color-5: #a78bfa;
+    --chart-color-6: #34d399;
+    --chart-color-7: #fb7185;
+    --chart-color-8: #94a3b8;
+  }
+
+  /* Field Mode (Modo Campo) — High Contrast & Outdoor Ergonomics */
+  [data-field-mode="true"],
+  .field-mode {
+    --creme: #ffffff;
+    --creme-dark: #f0f0f0;
+    --branco: #ffffff;
+    --cinza: #000000;
+    --cinza-light: #222222;
+    --cinza-borda: #000000;
+    --verde: #004d26;
+    --verde-med: #00381c;
+    --verde-light: #002613;
+    --verde-bg: #e6f4ea;
+    --terra: #4a2810;
+    --terra-light: #301a0a;
+    --dourado: #7a5800;
+    --perigo: #990000;
+    --info: #004080;
+    --surface-canvas: #ffffff;
+    --surface-card: #ffffff;
+    --surface-secondary: #f0f0f0;
+    --surface-topbar: #ffffff;
+  }
+
+  body {
+    background-color: var(--surface-canvas);
+    color: var(--cinza-900);
+    font-family: var(--font-sans), 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  [data-field-mode="true"] body,
+  body.field-mode {
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+}
+
+/* Custom Component Classes & Field Mode Overrides */
+@layer components {
+  .glass-panel {
+    background: rgba(252, 251, 250, 0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(212, 207, 196, 0.6);
+  }
+
+  .dark .glass-panel {
+    background: rgba(18, 24, 22, 0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(35, 49, 41, 0.6);
+  }
+
+  /* Field Mode High Contrast Boosts */
+  [data-field-mode="true"] button,
+  [data-field-mode="true"] input,
+  [data-field-mode="true"] select,
+  .field-mode button,
+  .field-mode input,
+  .field-mode select {
+    min-height: 48px;
+    font-size: 1rem;
+    border-width: 2px !important;
+    border-color: #000000 !important;
+  }
+
+  [data-field-mode="true"] .card,
+  .field-mode .card {
+    border: 2px solid #000000 !important;
+    box-shadow: 0 4px 0 #000000 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}

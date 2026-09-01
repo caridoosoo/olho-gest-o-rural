@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="OLHO — Sistema de Gestão Rural 2026">
+<title>OLHO - Gestão Rural 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./stylesheets/variables.css">
+<link rel="stylesheet" href="./stylesheets/layout.css">
+<link rel="stylesheet" href="./stylesheets/components.css">
+<link rel="stylesheet" href="./stylesheets/field-mode.css">
+<link rel="stylesheet" href="./stylesheets/home.css">
+<link rel="stylesheet" href="./stylesheets/auth.css">
+<link rel="stylesheet" href="./stylesheets/dashboard.css">
+<script src="./config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" integrity="sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil" crossorigin="anonymous" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" integrity="sha384-NrKB+u6Ts6AtkIhwPixiKTzgSKNblyhlk0Sohlgar9UHUBzai/sgnNNWWd291xqt" crossorigin="anonymous" defer></script>
+<script type="module" src="./src/app.js"></script>
+</head>
+<body>
+
+<!-- ============ HOMEPAGE (EDITORIAL AGRITECH) ============ -->
+<div id="tela-home">
+  <header class="home-header">
+    <div class="home-logo">OLHO.</div>
+    <nav class="home-nav">
+      <a href="#intelligence">Intelligence</a>
+      <a href="#operations">Operations</a>
+      <a href="#reports">Reports</a>
+      <button class="home-btn" id="btn-login-home">Login</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="section hero-section">
+      <div class="hero-content">
+        <h1 class="title-serif">Veja sua fazenda com outros olhos.</h1>
+        <p class="subtitle">Gestão financeira, operacional e agrícola em um só lugar. Inteligência aplicada aos dados da sua fazenda.</p>
+        <div class="hero-actions">
+          <button class="home-btn" id="btn-start-now">Começar agora</button>
+          <button class="home-btn-outline" id="btn-learn-more">Conhecer o sistema</button>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-visual-inner">AGRO</div>
+        <!-- We use a botanical SVG as an editorial visual instead of a generic stock photo -->
+        <svg viewBox="0 0 400 500" width="80%" height="80%" xmlns="http://www.w3.org/2000/svg">
+          <path d="M200 450 C 200 400, 150 300, 100 200 C 150 200, 200 250, 200 300 C 200 250, 250 200, 300 200 C 250 300, 200 400, 200 450 Z" fill="rgba(26, 71, 49, 0.8)"/>
+          <path d="M200 400 C 200 350, 120 250, 80 150 C 120 150, 180 220, 200 280 C 220 220, 280 150, 320 150 C 280 250, 200 350, 200 400 Z" fill="rgba(45, 106, 79, 0.7)"/>
+          <circle cx="200" cy="150" r="100" fill="none" stroke="rgba(26,71,49,0.3)" stroke-width="2"/>
+          <circle cx="200" cy="150" r="140" fill="none" stroke="rgba(26,71,49,0.1)" stroke-width="1"/>
+        </svg>
+      </div>
+    </section>
+
+    <section class="trust-section">
+      <div class="trust-text">Dados organizados para decisões melhores.</div>
+      <div class="trust-text">Gestão transparente focada em resultados reais.</div>
+      <div class="trust-text">Inteligência focada exclusivamente na sua operação.</div>
+    </section>
+
+    <section id="intelligence" class="section">
+      <h2 class="title-serif">Intelligence &amp; farm operations</h2>
+      <p class="subtitle">Simplifique suas rotinas diárias com insights gerados por inteligência artificial e processamento automatizado de dados.</p>
+      
+      <div class="feature-grid">
+        <div class="feature-card">
+          <h3 class="title-sans">Intelligence</h3>
+          <p>Modelos preditivos para otimizar a alocação de recursos e prever a produtividade da safra com alta precisão.</p>
+        </div>
+        <div class="feature-card" id="operations">
+          <h3 class="title-sans">Farm operations</h3>
+          <p>Gerencie sua frota, equipe de campo e cadeia de suprimentos em um painel unificado.</p>
+        </div>
+        <div class="feature-card">
+          <h3 class="title-sans">Farm intelligence</h3>
+          <p>Dados climáticos em tempo real, monitoramento da saúde do solo e das culturas na palma da mão.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="reports" class="section">
+      <h2 class="title-serif">Field experience &amp; reports</h2>
+      <p class="subtitle">Ferramentas completas projetadas para o campo e o escritório, acompanhando o seu ritmo.</p>
+      
+      <div class="feature-grid">
+        <div class="feature-card">
+          <h3 class="title-sans">Field experience</h3>
+          <p>Modo offline nativo focado na experiência mobile, alto contraste para o campo e uso simplificado em tratores.</p>
+        </div>
+        <div class="feature-card">
+          <h3 class="title-sans">Reports</h3>
+          <p>Gere relatórios operacionais e financeiros em conformidade com as normas em apenas um clique.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="home-footer">
+    <p>© 2026 OLHO Sistema de gestão rural. Todos os direitos reservados.</p>
+  </footer>
+</div>
+
+<!-- ============ TELA DE LOGIN ============ -->
+<div id="tela-login" style="display: none;">
+  <!-- Live Context Cards (No Emojis, SVGs instead) -->
+  <div class="live-context-cards">
+    <div class="live-card">
+      <div class="live-card-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19c2.485 0 4.5-2.015 4.5-4.5S19.985 10 17.5 10c-1.39 0-2.63.633-3.442 1.63C13.432 9.426 11.353 8 9 8c-3.314 0-6 2.686-6 6 0 3.314 2.686 6 6 6h8.5z"></path></svg>
+      </div>
+      <div class="live-card-info">
+        <div class="live-card-title">Previsão local</div>
+        <div class="live-card-value">Tempo limpo, 24°C</div>
+        <div class="live-card-sub">Fazenda Santa Clara</div>
+      </div>
+    </div>
+    
+    <div class="live-card">
+      <div class="live-card-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+      </div>
+      <div class="live-card-info">
+        <div class="live-card-title">Desempenho da safra</div>
+        <div class="live-card-value">Produtividade alta</div>
+        <div class="live-card-sub">Atualizado há 2h</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="login-container">
+    <div class="login-form-wrapper">
+      <div class="login-header">
+        <h1>Acessar plataforma</h1>
+        <p>Sistema de gestão rural inteligente</p>
+      </div>
+
+      <div class="auth-config-error" id="auth-config-error" role="alert"></div>
+      
+      <div class="tabs-auth">
+        <button type="button" class="tab-auth ativo" data-auth-tab="login" data-action="switch-auth-tab">Entrar</button>
+        <button type="button" class="tab-auth" data-auth-tab="cadastro" data-action="switch-auth-tab">Criar conta</button>
+      </div>
+
+      <form id="form-login" data-submit="form-login">
+        <div class="auth-field">
+          <label for="login-email">E-mail corporativo ou pessoal</label>
+          <input type="email" id="login-email" autocomplete="username" placeholder="nome@exemplo.com" required>
+        </div>
+        
+        <div class="auth-field">
+          <label for="login-senha">Senha</label>
+          <div class="password-input-wrap">
+            <input type="password" id="login-senha" autocomplete="current-password" placeholder="Insira sua senha" required>
+            <button class="password-input-addon" type="button" data-toggle-password="login-senha" aria-label="Mostrar senha">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="erro-msg" id="erro-login" role="alert"></div>
+        
+        <button class="auth-button" id="btn-login" type="submit">Acessar sistema</button>
+
+        <div class="auth-links">
+          <button class="auth-link" type="button" data-action="nav-auth-tab" data-target-tab="recuperar">Esqueceu a senha?</button>
+        </div>
+
+        <div class="auth-divider">Ou continue com</div>
+
+        <div class="oauth-buttons">
+          <button type="button" class="oauth-button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+            Google
+          </button>
+          <button type="button" class="oauth-button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.04 2.26-.79 3.59-.76 1.56.02 2.85.73 3.65 1.89-3.25 1.83-2.67 6.14.6 7.4-1.01 2.37-2 4.25-2.92 5.64zm-5.61-13.62c-.17-2.66 2.11-4.86 4.67-4.83.21 2.76-2.43 4.96-4.67 4.83z"/></svg>
+            Apple
+          </button>
+        </div>
+      </form>
+
+      <form id="form-cadastro" class="u-hidden" data-submit="form-cadastro">
+        <div class="auth-field">
+          <label for="cad-email">E-mail corporativo ou pessoal</label>
+          <input type="email" id="cad-email" autocomplete="email" placeholder="nome@exemplo.com" required>
+        </div>
+        
+        <div class="auth-field">
+          <label for="cad-nome">Nome completo</label>
+          <input type="text" id="cad-nome" autocomplete="name" placeholder="Insira seu nome" required>
+        </div>
+        
+        <div class="auth-field">
+          <label for="cad-doc">Documento (CPF/CNPJ)</label>
+          <input type="text" id="cad-doc" data-input="cad-doc" inputmode="numeric" placeholder="Apenas números" required>
+        </div>
+        
+        <div class="auth-field">
+          <label for="cad-fazenda">Nome da propriedade</label>
+          <input type="text" id="cad-fazenda" autocomplete="organization" placeholder="Nome do negócio" required>
+        </div>
+        
+        <div class="auth-field">
+          <label for="cad-senha">Criar senha</label>
+          <div class="password-input-wrap">
+            <input type="password" id="cad-senha" autocomplete="new-password" minlength="12" placeholder="Mínimo 12 caracteres" required>
+            <button class="password-input-addon" type="button" data-toggle-password="cad-senha" aria-label="Mostrar senha">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <div class="password-strength-container" id="cad-password-meter">
+          </div>
+          <div class="password-hint">Mínimo de 12 caracteres, com maiúscula, minúscula, número e símbolo.</div>
+        </div>
+
+        <div class="erro-msg" id="erro-cad" role="alert"></div>
+        
+        <button class="auth-button" id="btn-cadastro" type="submit">Criar conta</button>
+      </form>
+
+      <form id="form-recuperar" class="u-hidden" data-submit="form-recuperar">
+        <div class="auth-field">
+          <label for="rec-email">E-mail cadastrado</label>
+          <input type="email" id="rec-email" autocomplete="email" placeholder="nome@exemplo.com" required>
+        </div>
+
+        <div class="erro-msg" id="erro-rec" role="alert"></div>
+        
+        <button class="auth-button" id="btn-recuperar" type="submit">Enviar link de acesso</button>
+        
+        <div class="auth-links">
+          <button class="auth-link" type="button" data-action="nav-auth-tab" data-target-tab="login">Voltar ao início</button>
+        </div>
+      </form>
+
+      <form id="form-nova-senha" class="u-hidden" data-submit="form-nova-senha">
+        <div class="auth-field">
+          <label for="rec-nova-senha">Nova senha</label>
+          <div class="password-input-wrap">
+            <input type="password" id="rec-nova-senha" autocomplete="new-password" minlength="12" placeholder="Mínimo 12 caracteres" required>
+          </div>
+          <div class="password-strength-container" id="rec-password-meter">
+          </div>
+        </div>
+        
+        <div class="auth-field">
+          <label for="rec-confirma-senha">Confirmar nova senha</label>
+          <div class="password-input-wrap">
+            <input type="password" id="rec-confirma-senha" autocomplete="new-password" minlength="12" placeholder="Repita a senha" required>
+          </div>
+        </div>
+
+        <div class="erro-msg" id="erro-nova-senha" role="alert"></div>
+        
+        <button class="auth-button" id="btn-nova-senha" type="submit">Salvar alterações</button>
+      </form>
+
+      <div class="auth-status" id="auth-status" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP PRINCIPAL ============ -->
+<div id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">OLHO<span>.</span></div>
+    <div class="sidebar-fazenda" id="sidebar-fazenda-nome">Carregando...</div>
+    <div class="farm-selector-wrap" id="farm-selector-wrap" hidden>
+      <label for="farm-selector" class="sr-only">Fazenda ativa</label>
+      <select class="farm-selector" id="farm-selector" data-change="farm-selector"></select>
+    </div>
+    <div class="farm-blocked" id="farm-blocked" hidden>Nenhuma fazenda ativa está autorizada para esta sessão.</div>
+
+    <div class="nav-group-title">GESTÃO</div>
+    <div class="nav-item ativo" data-tela="dashboard" data-nav="dashboard"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span> Dashboard</div>
+    <div class="nav-item" data-tela="lancar-nf" data-nav="lancar-nf"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg></span> Lançar nf</div>
+    <div class="nav-item" data-tela="graficos" data-nav="graficos"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline><polyline points="17 18 23 18 23 12"></polyline></svg></span> Gráficos</div>
+    <div class="nav-item" data-tela="categorias" data-nav="categorias"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></span> Categorias</div>
+    <div class="nav-item" data-tela="itens-manuais" data-nav="itens-manuais"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></span> Itens manuais</div>
+    <div class="nav-item" data-tela="relatorios" data-nav="relatorios"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg></span> Relatórios</div>
+    <div class="nav-item" data-tela="timeline" data-nav="timeline"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></span> Linha do tempo</div>
+
+    <div class="nav-group-title">FAZENDA &amp; AGRO</div>
+    <div class="nav-item" data-tela="copilot" data-nav="copilot"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"></path><rect x="4" y="8" width="16" height="12" rx="2" ry="2"></rect><path d="M9 14h.01"></path><path d="M15 14h.01"></path><path d="M12 18h.01"></path></svg></span> Copilot agro</div>
+    <div class="nav-item" data-tela="smart-map" data-nav="smart-map"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg></span> Mapa inteligente</div>
+    <div class="nav-item" data-tela="clima" data-nav="clima"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19c2.485 0 4.5-2.015 4.5-4.5S19.985 10 17.5 10c-1.39 0-2.63.633-3.442 1.63C13.432 9.426 11.353 8 9 8c-3.314 0-6 2.686-6 6 0 3.314 2.686 6 6 6h8.5z"></path></svg></span> Clima</div>
+    <div class="nav-item" data-tela="localizacao" data-nav="localizacao"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></span> Localização</div>
+    <div class="nav-item" data-tela="documentos" data-nav="documentos"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></span> Documentos</div>
+    <div class="nav-item" data-tela="rebanho" data-nav="rebanho"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"></path></svg></span> Rebanho</div>
+
+    <div class="nav-group-title">CONTA</div>
+    <div class="nav-item" data-tela="perfil" data-nav="perfil"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></span> Perfil</div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar" id="user-avatar-sidebar">?</div>
+      <div>
+        <div class="user-nome" id="user-nome-sidebar">...</div>
+        <div class="user-tipo">Produtor Rural</div>
+      </div>
+      <button class="btn-sair" data-action="logout" title="Sair" aria-label="Sair">↩</button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay" data-action="close-sidebar"></div>
+
+  <main class="conteudo">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="btn-icon mobile-only" data-action="toggle-sidebar" aria-label="Abrir menu">☰</button>
+        <div class="topbar-title">
+          <div class="topbar-title-main" id="topbar-titulo">Dashboard</div>
+          <div class="topbar-title-sub" id="topbar-sub">Visão geral do negócio</div>
+        </div>
+        <span class="status-pill online" id="status-conexao">● Online</span>
+      </div>
+      <div class="topbar-search">
+        <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
+        <label for="global-search" class="sr-only">Buscar no sistema (Ctrl + K)</label>
+        <input id="global-search" data-input="global-search" placeholder="Buscar notas, documentos e animais (Ctrl+K)..." autocomplete="off" aria-label="Buscar notas, documentos e animais">
+        <div class="search-results" id="search-results"></div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-primario btn-sm" data-nav="lancar-nf">+ Lançar NF</button>
+        <button class="btn btn-secundario btn-sm" data-action="abrir-modal-doc">+ Documento</button>
+        <button class="btn btn-secundario btn-sm" data-action="abrir-modal-animal">+ Animal</button>
+        <button class="btn-icon btn-field-mode" id="btn-field-mode" data-action="toggle-field-mode" title="Modo Campo (Alto Contraste)" aria-label="Modo Campo (Alto Contraste)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"></path><path d="M12 12c-3-3-6-3-6-3s3 0 6 3"></path><path d="M12 16c3-3 6-3 6-3s-3 0-6 3"></path><path d="M12 8c-3-3-6-3-6-3s3 0 6 3"></path><path d="M12 20c3-3 6-3 6-3s-3 0-6 3"></path></svg></button>
+        <button class="btn-icon" data-action="toggle-theme" title="Alternar tema" aria-label="Alternar tema"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="tela ativa" id="tela-dashboard">
+      <div class="cmd-header">
+        <h1 class="cmd-title">Centro de comando</h1>
+        <div class="cmd-subtitle" id="dash-data">Segunda-feira, 25 de agosto de 2026</div>
+      </div>
+
+      <div class="cmd-dashboard-grid">
+        <!-- 1. Farm Health (Large Gauge) -->
+        <div class="cmd-card cmd-health">
+          <div class="cmd-card-header">
+            <span>Saúde da fazenda</span>
+            <span class="badge badge-verde">Atualizado</span>
+          </div>
+          <div class="cmd-health-content">
+            <div class="health-gauge">
+              <div class="health-gauge-inner">
+                <div class="health-score">92</div>
+                <div class="health-label">Score global</div>
+              </div>
+            </div>
+            <div class="health-stats">
+              <div class="health-stat-item">
+                <span class="h-stat-label">Eficiência operacional</span>
+                <div><span class="h-stat-val">94%</span> <span class="h-stat-trend up">↑ 2%</span></div>
+              </div>
+              <div class="health-stat-item">
+                <span class="h-stat-label">Saúde financeira</span>
+                <div><span class="h-stat-val">88%</span> <span class="h-stat-trend up">↑ 5%</span></div>
+              </div>
+              <div class="health-stat-item">
+                <span class="h-stat-label">Conformidade (Docs)</span>
+                <div><span class="h-stat-val">100%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. AI Brief / OLHO Intelligence -->
+        <div class="cmd-card cmd-intelligence">
+          <div class="cmd-card-header">
+            <span>OLHO Intelligence</span>
+          </div>
+          <ul class="ai-brief-list">
+            <li class="ai-brief-item">
+              <span>A janela ideal para plantio se abre em 3 dias com probabilidade de chuvas estáveis.</span>
+            </li>
+            <li class="ai-brief-item">
+              <span>Custos com combustível caíram 12% este mês. A eficiência da frota melhorou.</span>
+            </li>
+            <li class="ai-brief-item">
+              <span>Mercado futuro da soja indica leve alta (+1.5%). Recomendado aguardar para fixar preços.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- 3. Current Weather -->
+        <div class="cmd-card cmd-weather">
+          <div class="cmd-card-header">
+            <span>Clima local</span>
+            <button class="btn-icon" aria-label="Detalhes">⋮</button>
+          </div>
+          <div class="weather-main">
+            <div class="w-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19c2.485 0 4.5-2.015 4.5-4.5S19.985 10 17.5 10c-1.39 0-2.63.633-3.442 1.63C13.432 9.426 11.353 8 9 8c-3.314 0-6 2.686-6 6 0 3.314 2.686 6 6 6h8.5z"></path></svg></div>
+            <div>
+              <div class="w-temp">24°C</div>
+              <div class="w-desc">Parcialmente nublado</div>
+            </div>
+          </div>
+          <div class="weather-context">
+            <strong>Condição ideal:</strong> Umidade do solo adequada para pulverização nas próximas 4 horas. Vento calmo (8 km/h).
+          </div>
+        </div>
+
+        <!-- 4. Cash Flow (Trend) -->
+        <div class="cmd-card cmd-cashflow">
+          <div class="cmd-card-header">
+            <span>Fluxo de caixa (30 dias)</span>
+            <button class="btn btn-secundario btn-sm" data-nav="graficos">Ver relatórios</button>
+          </div>
+          <div class="cashflow-metrics">
+            <div class="cf-metric">
+              <span class="cf-label">Receitas</span>
+              <span class="cf-val positive">R$ 142.500</span>
+            </div>
+            <div class="cf-metric">
+              <span class="cf-label">Despesas</span>
+              <span class="cf-val negative">R$ 48.300</span>
+            </div>
+            <div class="cf-metric">
+              <span class="cf-label">Saldo líquido</span>
+              <span class="cf-val">R$ 94.200</span>
+            </div>
+          </div>
+          <div class="cashflow-chart-placeholder" aria-label="Gráfico de tendência de fluxo de caixa">
+            <!-- Canvas or SVG for chart would go here -->
+          </div>
+        </div>
+
+        <!-- 5. Attention Center -->
+        <div class="cmd-card cmd-attention">
+          <div class="cmd-card-header">
+            <span>Centro de atenção</span>
+          </div>
+          <div>
+            <div class="att-level critical">
+              <span>1 trator requer manutenção imediata (Revisão das 1000h).</span>
+            </div>
+            <div class="att-level attention">
+              <span>GTA de 45 cabeças vence amanhã.</span>
+            </div>
+            <div class="att-level monitoring">
+              <span>Monitorando focos de praga no Talhão 4.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. Next Best Action -->
+        <div class="cmd-card cmd-action">
+          <div class="cmd-card-header">
+            <span>Próxima melhor ação</span>
+          </div>
+          <div class="action-card">
+            <div class="action-title">Renovar licença ambiental</div>
+            <div class="action-desc">A licença de operação vence em 15 dias. Inicie o processo agora para evitar multas.</div>
+            <button class="action-btn" data-nav="documentos">Iniciar renovação</button>
+          </div>
+        </div>
+
+        <!-- 7. Farm Map Preview -->
+        <div class="cmd-card cmd-map">
+          <div class="map-preview-bg"></div>
+          <div class="map-overlay">
+            <div>
+              <div>Fazenda Santa Clara</div>
+              <div class="cmd-subtitle">Área total: 450ha</div>
+            </div>
+            <div>
+              <span class="map-status-dot"></span> Online
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LANÇAR NF -->
+    <div class="tela" id="tela-lancar-nf">
+      <div class="tela-header"><div class="tela-titulo">Lançar Nota Fiscal</div><div class="tela-sub">Envie um arquivo XML ou PDF da NF-e — preenchimento e classificação automáticos</div></div>
+
+      <!-- UPLOAD NF-e -->
+      <div class="form-section">
+        <div class="form-section-titulo">Upload de NF-e</div>
+        <div class="nf-drop-area" id="nf-drop-area" data-action="trigger-file-select">
+          <div class="nf-drop-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg></div>
+          <div class="nf-drop-titulo">Arraste um arquivo XML ou PDF da NF-e aqui</div>
+          <div class="nf-drop-sub">ou clique para selecionar · apenas .xml e .pdf são aceitos</div>
+          <label for="nf-file-input" class="sr-only">Arquivo da NF-e (XML ou PDF)</label>
+          <input type="file" id="nf-file-input" class="u-hidden" data-change="nf-file-input" accept=".xml,.pdf" aria-label="Arquivo da NF-e">
+        </div>
+        <div class="nf-arquivo-tag u-hidden" id="nf-arquivo-tag">
+          <span class="icon-lg"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg></span>
+          <span class="nf-arquivo-nome" id="nf-arquivo-nome">arquivo.xml</span>
+          <button class="btn btn-secundario btn-sm" data-action="limpar-arquivo-nf">✕ Remover</button>
+        </div>
+        <div class="nf-resultado u-mt-3" id="nf-xml-status"></div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-titulo">Dados da Nota Fiscal</div>
+        <div class="form-grid">
+          <div class="form-grupo">
+            <label class="form-label" for="nf-tipo">Tipo de Lançamento</label>
+            <select class="form-select" id="nf-tipo" data-change="nf-tipo">
+              <option value="despesa">Despesa</option>
+              <option value="receita">Receita / Lucro</option>
+            </select>
+          </div>
+          <div class="form-grupo">
+            <label class="form-label" for="nf-numero">Número da NF</label>
+            <input class="form-input" id="nf-numero" data-input="nf-numero" placeholder="Ex: 000123">
+          </div>
+          <div class="form-grupo">
+            <label class="form-label" for="nf-data">Data de Emissão</label>
+            <input class="form-input" type="date" id="nf-data">
+          </div>
+          <div class="form-grupo">
+            <label class="form-label" for="nf-fornecedor">Fornecedor / Cliente</label>
+            <input class="form-input" id="nf-fornecedor" placeholder="Nome do fornecedor ou cliente">
+          </div>
+          <div class="form-grupo">
+            <label class="form-label" for="nf-valor">Valor Total (R$)</label>
+            <input class="form-input" id="nf-valor" type="number" placeholder="0,00" step="0.01">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-titulo">Produto / Descrição</div>
+        <div class="form-grid">
+          <div class="form-grupo form-col-full">
+            <label class="form-label" for="nf-descricao">Descrição do Produto ou Serviço</label>
+            <input class="form-input" id="nf-descricao" data-input="nf-descricao" placeholder="Ex: Sal Mineral Nutribem 60, Vacina Aftosa, Herbicida 2,4 D...">
+          </div>
+          <div class="form-grupo">
+            <label class="form-label" for="nf-qtd">Quantidade</label>
+            <input class="form-input" id="nf-qtd" type="number" placeholder="0">
+          </div>
+          <div class="form-grupo">
+            <label class="form-label" for="nf-unidade">Unidade</label>
+            <select class="form-select" id="nf-unidade">
+              <option>kg</option><option>L</option><option>unid</option><option>sc</option><option>cx</option><option>m</option><option>h</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Sugestão de categoria -->
+        <div class="nf-resultado" id="nf-sugestao">
+          <div class="nf-cat" id="nf-cat-nome"></div>
+          <div class="nf-item" id="nf-item-nome"></div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-titulo">Classificação Manual</div>
+        <div class="form-grid">
+          <div class="form-grupo">
+            <label class="form-label" for="nf-categoria">Categoria Principal</label>
+            <select class="form-select" id="nf-categoria" data-change="nf-categoria">
+              <option value="">— Selecione —</option>
+            </select>
+          </div>
+          <div class="form-grupo">
+            <label class="form-label" for="nf-subitem">Item / Subcategoria</label>
+            <select class="form-select" id="nf-subitem">
+              <option value="">— Selecione a categoria —</option>
+            </select>
+          </div>
+          <div class="form-grupo">
+            <label class="form-label" for="nf-mes">Mês de Referência</label>
+            <select class="form-select" id="nf-mes">
+              <option>Janeiro</option><option>Fevereiro</option><option>Março</option><option>Abril</option><option>Maio</option><option>Junho</option><option>Julho</option><option>Agosto</option><option>Setembro</option><option>Outubro</option><option>Novembro</option><option>Dezembro</option>
+            </select>
+          </div>
+          <div class="form-grupo">
+            <label class="form-label" for="nf-obs">Observações</label>
+            <input class="form-input" id="nf-obs" placeholder="Opcional">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primario" data-action="salvar-nf">Salvar Nota Fiscal</button>
+          <button class="btn btn-secundario" data-action="limpar-nf">Limpar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CATEGORIAS -->
+    <div class="tela" id="tela-categorias">
+      <div class="tela-header"><div class="tela-titulo">Categorias de Despesas</div><div class="tela-sub">27 categorias da planilha OLHO Gestão Rural 2026</div></div>
+      <div class="alerta alerta-info">Estrutura baseada na sua planilha original. Clique em cada categoria para ver os itens e lançamentos.</div>
+      <div id="lista-categorias"></div>
+    </div>
+
+    <!-- RELATÓRIOS -->
+    <div class="tela" id="tela-relatorios">
+      <div class="tela-header"><div class="tela-titulo">Relatórios</div><div class="tela-sub">Visão consolidada das despesas por período</div></div>
+      <div class="form-section form-section-inline">
+        <div class="form-grupo"><label class="form-label" for="rel-periodo">Período</label>
+          <select class="form-select" id="rel-periodo" data-change="rel-periodo"><option>2026</option><option>Por Mês</option><option>Por Categoria</option></select></div>
+        <div class="form-grupo"><label class="form-label" for="rel-mes">Mês</label>
+          <select class="form-select" id="rel-mes" data-change="rel-mes"><option>Todos</option><option>Janeiro</option><option>Fevereiro</option><option>Março</option><option>Abril</option><option>Maio</option><option>Junho</option></select></div>
+        <div class="form-grupo"><label class="form-label" for="rel-busca">Buscar</label>
+          <input class="form-input" id="rel-busca" data-input="rel-busca" placeholder="NF, fornecedor, categoria..." aria-label="Buscar em relatórios"></div>
+        <button class="btn btn-primario" data-action="gerar-relatorio">Gerar Relatório</button>
+        <button class="btn btn-secundario" data-action="exportar-notas-csv">Exportar CSV</button>
+      </div>
+      <div id="rel-resultado"></div>
+    </div>
+
+    <!-- GRÁFICOS -->
+    <div class="tela" id="tela-graficos">
+      <div class="tela-header"><div class="tela-titulo">Gráficos</div><div class="tela-sub">Visualização de despesas, receitas e resultado financeiro</div></div>
+
+      <!-- Cards resumo financeiro -->
+      <div class="grid-cards grid-cards-4" id="graf-cards">
+        <div class="card-resumo card-resumo-perigo"><div class="card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline><polyline points="17 18 23 18 23 12"></polyline></svg></div><div class="card-label">Total Despesas</div><div class="card-valor val-perigo" id="gc-despesas">R$ 0</div></div>
+        <div class="card-resumo"><div class="card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg></div><div class="card-label">Total Receitas</div><div class="card-valor val-sucesso" id="gc-receitas">R$ 0</div></div>
+        <div class="card-resumo"><div class="card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg></div><div class="card-label">Resultado Líquido</div><div class="card-valor" id="gc-resultado">R$ 0</div></div>
+        <div class="card-resumo"><div class="card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></div><div class="card-label">Margem</div><div class="card-valor" id="gc-margem">0%</div></div>
+      </div>
+
+      <div class="grid-2col u-mb-6">
+        <!-- Gráfico Barras Mensais -->
+        <div class="tabela-wrap">
+          <div class="tabela-header">
+            <span class="tabela-titulo-h">Despesas vs Receitas por Mês</span>
+            <label for="graf-ano" class="sr-only">Ano do gráfico</label>
+            <select class="form-select select-compact" id="graf-ano" data-change="graf-ano" aria-label="Selecionar ano do gráfico"><option>2026</option></select>
+          </div>
+          <div class="chart-container-280">
+            <canvas id="chart-mensal"></canvas>
+          </div>
+        </div>
+        <!-- Gráfico Donut Categorias -->
+        <div class="tabela-wrap">
+          <div class="tabela-header"><span class="tabela-titulo-h">Despesas por Categoria</span></div>
+          <div class="chart-container-donut">
+            <canvas id="chart-donut" class="chart-canvas-donut"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2col">
+        <!-- Gráfico Linha Acumulado -->
+        <div class="tabela-wrap">
+          <div class="tabela-header"><span class="tabela-titulo-h">Resultado Acumulado no Ano</span></div>
+          <div class="chart-container-240">
+            <canvas id="chart-acumulado"></canvas>
+          </div>
+        </div>
+        <!-- Top Categorias Tabela -->
+        <div class="tabela-wrap">
+          <div class="tabela-header"><span class="tabela-titulo-h">Top Categorias de Despesa</span></div>
+          <div id="top-categorias-lista" class="u-py-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ITENS MANUAIS -->
+    <div class="tela" id="tela-itens-manuais">
+      <div class="tela-header">
+        <div class="header-flex-between">
+          <div><div class="tela-titulo">Itens Manuais</div><div class="tela-sub">Adicione itens personalizados às categorias da planilha</div></div>
+          <button class="btn btn-primario" data-action="abrir-modal-item-manual">+ Novo Item</button>
+        </div>
+      </div>
+      <div class="alerta alerta-info">Aqui você pode adicionar novos produtos ou serviços às categorias existentes. Eles aparecerão automaticamente nos formulários de NF.</div>
+
+      <div class="grid-2col">
+        <!-- Formulário rápido -->
+        <div class="form-section">
+          <div class="form-section-titulo">Adicionar Item Rápido</div>
+          <div class="form-grupo">
+            <label class="form-label" for="item-categoria-sel">Categoria</label>
+            <select class="form-select" id="item-categoria-sel" data-change="item-categoria-sel">
+              <option value="">— Selecione —</option>
+            </select>
+          </div>
+          <div class="form-grupo">
+            <label class="form-label" for="item-novo-nome">Nome do Novo Item</label>
+            <input class="form-input" id="item-novo-nome" placeholder="Ex: Ivermectina 1%, Brete hidráulico...">
+          </div>
+          <div class="form-grupo">
+            <label class="form-label" for="item-novo-unidade">Unidade padrão</label>
+            <select class="form-select" id="item-novo-unidade">
+              <option>unid</option><option>kg</option><option>L</option><option>sc</option><option>cx</option><option>m</option><option>h</option><option>dose</option>
+            </select>
+          </div>
+          <div class="form-grupo">
+            <label class="form-label" for="item-novo-obs">Observação (opcional)</label>
+            <input class="form-input" id="item-novo-obs" placeholder="Ex: Vermífugo injetável">
+          </div>
+          <button class="btn btn-primario u-mt-2" data-action="salvar-item-manual">Adicionar à Categoria</button>
+        </div>
+
+        <!-- Itens existentes na categoria -->
+        <div class="tabela-wrap">
+          <div class="tabela-header">
+            <span class="tabela-titulo-h" id="itens-cat-titulo">Selecione uma categoria</span>
+            <span id="badge-itens-custom" class="badge badge-verde u-hidden"></span>
+          </div>
+          <div id="lista-itens-categoria" class="scroll-y-400">
+            <p class="empty-text-p">Selecione uma categoria para ver seus itens</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Todos os itens personalizados -->
+      <div class="tabela-wrap u-mt-6">
+        <div class="tabela-header"><span class="tabela-titulo-h">Todos os Itens Personalizados</span></div>
+        <div id="todos-itens-custom">
+          <p class="empty-text-p">Nenhum item personalizado cadastrado ainda</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLIMA -->
+    <div class="tela" id="tela-clima">
+      <div class="tela-header"><div class="tela-titulo">Clima &amp; Previsão</div><div class="tela-sub">Condições climáticas para a sua propriedade</div></div>
+      <div class="grid-2col">
+        <div>
+          <div class="clima-widget" id="clima-widget">
+            <div class="header-flex-top-between">
+              <div>
+                <div class="clima-temp" id="clima-temp">--°</div>
+                <div class="clima-desc" id="clima-desc">Carregando...</div>
+                <div class="clima-local" id="clima-local"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg> Aguardando localização</div>
+              </div>
+              <div class="clima-hero-icon" id="clima-icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
+            </div>
+            <div class="clima-extras">
+              <div class="clima-extra-item"><div class="clima-extra-val" id="clima-umidade">--%</div><div class="clima-extra-label">Umidade</div></div>
+              <div class="clima-extra-item"><div class="clima-extra-val" id="clima-vento">-- km/h</div><div class="clima-extra-label">Vento</div></div>
+              <div class="clima-extra-item"><div class="clima-extra-val" id="clima-chuva">-- mm</div><div class="clima-extra-label">Chuva</div></div>
+            </div>
+          </div>
+          <div class="tabela-wrap u-mt-5">
+            <div class="tabela-header"><span class="tabela-titulo-h">Previsão 7 dias</span></div>
+            <div class="clima-previsao u-p-4" id="previsao-7dias"></div>
+          </div>
+        </div>
+        <div>
+          <div class="tabela-wrap">
+            <div class="tabela-header"><span class="tabela-titulo-h">Alertas Agropecuários</span></div>
+            <div class="clima-alertas-lista" id="alertas-clima"></div>
+          </div>
+          <div class="form-section u-mt-5">
+            <div class="form-section-titulo">Configurar Localização Clima</div>
+            <div class="form-grid">
+              <div class="form-grupo"><label class="form-label" for="clima-cidade">Cidade</label><input class="form-input" id="clima-cidade" placeholder="Ex: Gurupi"></div>
+              <div class="form-grupo"><label class="form-label" for="clima-estado">Estado</label><select class="form-select" id="clima-estado">
+                <option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option selected>TO</option>
+              </select></div>
+            </div>
+            <button class="btn btn-primario u-mt-4" data-action="atualizar-clima">Atualizar Clima</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOCALIZAÇÃO -->
+    <div class="tela" id="tela-localizacao">
+      <div class="tela-header"><div class="tela-titulo">Localização da Fazenda</div><div class="tela-sub">Georreferenciamento e dados da propriedade</div></div>
+      <div class="grid-2col">
+        <div>
+          <div class="mapa-placeholder" id="mapa-area">
+            <div class="mapa-icon"></div>
+            <div class="mapa-title">Mapa da Propriedade</div>
+            <div class="mapa-sub">Informe as coordenadas ao lado para visualizar a localização no mapa</div>
+            <button class="btn btn-primario" data-action="usar-geolocalizacao">Usar minha localização atual</button>
+          </div>
+          <div class="coords-display" id="coords-display">
+            <div><div class="coords-label">Latitude</div><div class="coords-val" id="lat-display">-</div></div>
+            <div><div class="coords-label">Longitude</div><div class="coords-val" id="lng-display">-</div></div>
+            <div><div class="coords-label">Município</div><div class="coords-val-sub" id="mun-display">-</div></div>
+            <div><div class="coords-label">Estado</div><div class="coords-val-sub" id="est-display">-</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="form-section">
+            <div class="form-section-titulo">Dados da Propriedade</div>
+            <div class="form-grid">
+              <div class="form-grupo"><label class="form-label" for="loc-nome">Nome da Fazenda</label><input class="form-input" id="loc-nome" placeholder="Ex: Fazenda Santa Maria"></div>
+              <div class="form-grupo"><label class="form-label" for="loc-matricula">Matrícula</label><input class="form-input" id="loc-matricula" placeholder="Nº Matrícula"></div>
+              <div class="form-grupo"><label class="form-label" for="loc-area">Área Total (ha)</label><input class="form-input" id="loc-area" type="number" placeholder="0"></div>
+              <div class="form-grupo"><label class="form-label" for="loc-pastagem">Área Pastagem (ha)</label><input class="form-input" id="loc-pastagem" type="number" placeholder="0"></div>
+              <div class="form-grupo"><label class="form-label" for="loc-lat">Latitude</label><input class="form-input" id="loc-lat" placeholder="-12.0000"></div>
+              <div class="form-grupo"><label class="form-label" for="loc-lng">Longitude</label><input class="form-input" id="loc-lng" placeholder="-49.0000"></div>
+              <div class="form-grupo"><label class="form-label" for="loc-municipio">Município</label><input class="form-input" id="loc-municipio" placeholder="Gurupi"></div>
+              <div class="form-grupo"><label class="form-label" for="loc-estado">Estado</label><select class="form-select" id="loc-estado">
+                <option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option selected>TO</option>
+              </select></div>
+            </div>
+            <button class="btn btn-primario u-mt-4" data-action="salvar-localizacao">Salvar Localização</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOCUMENTOS -->
+    <div class="tela" id="tela-documentos">
+      <div class="tela-header">
+        <div class="header-flex-between">
+          <div><div class="tela-titulo">Documentos da Fazenda</div><div class="tela-sub">CCIR, ITR, SNCR, GTA e demais documentos</div></div>
+          <button class="btn btn-primario" data-action="abrir-modal-doc">+ Adicionar Documento</button>
+        </div>
+      </div>
+      <div class="alerta alerta-aviso">Documentos próximos do vencimento são destacados automaticamente. Configure as datas de validade.</div>
+      <div class="filter-bar">
+        <div class="input-inline"><span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span><label for="doc-busca" class="sr-only">Buscar documento</label><input id="doc-busca" data-input="doc-busca" placeholder="Buscar documento..." aria-label="Buscar documento"></div>
+        <label for="doc-filtro" class="sr-only">Filtrar documentos por status</label>
+        <select class="form-select select-auto" id="doc-filtro" data-change="doc-filtro" aria-label="Filtrar por status">
+          <option value="todos">Todos</option>
+          <option value="vencidos">Vencidos</option>
+          <option value="vencendo">Vence em 30 dias</option>
+          <option value="sem-validade">Sem validade</option>
+        </select>
+        <button class="btn btn-secundario btn-sm" data-action="exportar-docs-csv">Exportar CSV</button>
+        <span class="badge badge-cinza" id="doc-contador">0 documento(s)</span>
+      </div>
+      <div class="doc-lista" id="lista-documentos"></div>
+    </div>
+
+    <!-- REBANHO -->
+    <div class="tela" id="tela-rebanho">
+      <div class="tela-header">
+        <div class="header-flex-between">
+          <div><div class="tela-titulo">Controle do Rebanho</div><div class="tela-sub">Nascimentos, pesagens, movimentações e perdas</div></div>
+          <button class="btn btn-primario" data-action="abrir-modal-animal">+ Adicionar Animal</button>
+        </div>
+      </div>
+      <div class="grid-cards">
+        <div class="card-resumo"><div class="card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle></svg></div><div class="card-label">Total Bovinos</div><div class="card-valor" id="reb-bovinos">0</div></div>
+        <div class="card-resumo"><div class="card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle></svg></div><div class="card-label">Matrizes</div><div class="card-valor" id="reb-matrizes">0</div></div>
+        <div class="card-resumo"><div class="card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle></svg></div><div class="card-label">Touros</div><div class="card-valor" id="reb-touros">0</div></div>
+        <div class="card-resumo"><div class="card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle></svg></div><div class="card-label">Bezerros</div><div class="card-valor" id="reb-bezerros">0</div></div>
+      </div>
+      <div class="tabs">
+        <div class="tab ativo" data-tab-rebanho="lista" data-action="tab-rebanho">Lista Geral</div>
+        <div class="tab" data-tab-rebanho="movimentacoes" data-action="tab-rebanho">Movimentações</div>
+        <div class="tab" data-tab-rebanho="pesagens" data-action="tab-rebanho">Pesagens</div>
+      </div>
+      <div class="filter-bar">
+        <div class="input-inline"><span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span><label for="reb-busca" class="sr-only">Buscar no rebanho</label><input id="reb-busca" data-input="reb-busca" placeholder="Buscar por brinco, raça..." aria-label="Buscar por brinco, raça"></div>
+        <label for="reb-status" class="sr-only">Filtrar rebanho por status</label>
+        <select class="form-select select-auto" id="reb-status" data-change="reb-status" aria-label="Filtrar rebanho por status">
+          <option value="todos">Todos os status</option>
+          <option value="Ativo">Ativo</option>
+          <option value="Vendido">Vendido</option>
+          <option value="Morto">Morto</option>
+        </select>
+        <button class="btn btn-secundario btn-sm" data-action="exportar-rebanho-csv">Exportar CSV</button>
+        <span class="badge badge-cinza" id="reb-contador">0 animal(is)</span>
+      </div>
+      <div class="tabela-wrap">
+        <table><thead><tr><th>Brinco</th><th>Categoria</th><th>Raça</th><th>Peso (kg)</th><th>Nascimento</th><th>Status</th><th>Ações</th></tr></thead>
+        <tbody id="tabela-rebanho"><tr><td colspan="7" class="empty-cell-p">Nenhum animal cadastrado ainda.</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- PERFIL -->
+    <div class="tela" id="tela-perfil">
+      <div class="tela-header"><div class="tela-titulo">Meu Perfil</div></div>
+      <div class="perfil-header">
+        <div class="perfil-avatar" id="perfil-inicial">?</div>
+        <div>
+          <div class="perfil-nome-hero" id="perfil-nome">--</div>
+          <div class="perfil-meta-doc" id="perfil-doc">--</div>
+          <div class="perfil-meta-fazenda" id="perfil-fazenda">--</div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-titulo">Editar Dados</div>
+        <div class="form-grid">
+          <div class="form-grupo"><label class="form-label" for="edit-nome">Nome</label><input class="form-input" id="edit-nome"></div>
+          <div class="form-grupo"><label class="form-label" for="edit-doc">CPF/CNPJ</label><input class="form-input form-input-readonly" id="edit-doc" readonly></div>
+          <div class="form-grupo"><label class="form-label" for="edit-fazenda">Fazenda</label><input class="form-input" id="edit-fazenda"></div>
+          <div class="form-grupo"><label class="form-label" for="edit-tel">Telefone</label><input class="form-input" id="edit-tel" placeholder="(00) 00000-0000"></div>
+        </div>
+        <button class="btn btn-primario u-mt-4" id="btn-salvar-perfil" data-action="salvar-perfil">Salvar Alterações</button>
+      </div>
+      <div class="form-section">
+        <div class="form-section-titulo">Alterar senha</div>
+        <div class="form-grid">
+          <div class="form-grupo"><label class="form-label" for="perfil-nova-senha">Nova senha</label><input class="form-input" type="password" id="perfil-nova-senha" autocomplete="new-password" minlength="12"><small class="password-hint">Mínimo de 12 caracteres, com maiúscula, minúscula, número e símbolo.</small></div>
+          <div class="form-grupo"><label class="form-label" for="perfil-confirma-senha">Confirmar nova senha</label><input class="form-input" type="password" id="perfil-confirma-senha" autocomplete="new-password" minlength="12"></div>
+        </div>
+        <button class="btn btn-primario u-mt-4" id="btn-alterar-senha" data-action="alterar-senha-perfil">Atualizar senha</button>
+      </div>
+    </div>
+
+    <!-- MAPA INTELIGENTE / SPATIAL VIEW -->
+    <div class="tela" id="tela-smart-map">
+      <div class="tela-header">
+        <div class="header-flex-between">
+          <div><div class="tela-titulo">Mapa Inteligente da Propriedade</div><div class="tela-sub">Topologia espacial, georreferenciamento e rotação de pastagens</div></div>
+          <button class="btn btn-primario" data-action="abrir-satelite">Vista de Satélite Externa</button>
+        </div>
+      </div>
+
+      <div class="grid-cards grid-cards-4">
+        <div class="card-resumo"><div class="card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg></div><div class="card-label">Área Total</div><div class="card-valor" id="map-area-total">-- ha</div></div>
+        <div class="card-resumo"><div class="card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20"></path><path d="M12 12c-3-3-6-3-6-3s3 0 6 3"></path><path d="M12 16c3-3 6-3 6-3s-3 0-6 3"></path></svg></div><div class="card-label">Pastagem Formada</div><div class="card-valor" id="map-area-pastagem">-- ha</div></div>
+        <div class="card-resumo"><div class="card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20"></path><path d="M12 12c-3-3-6-3-6-3s3 0 6 3"></path><path d="M12 16c3-3 6-3 6-3s-3 0-6 3"></path></svg></div><div class="card-label">Reserva Legal / APP</div><div class="card-valor" id="map-area-reserva">-- ha</div></div>
+        <div class="card-resumo"><div class="card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle></svg></div><div class="card-label">Taxa de Lotação</div><div class="card-valor" id="map-taxa-lotacao">-- cab/ha</div></div>
+      </div>
+
+      <div class="grid-2col u-mt-5">
+        <div class="tabela-wrap u-p-5">
+          <div class="tabela-header"><span class="tabela-titulo-h">Centro Geográfico &amp; Sede</span></div>
+          <div class="coords-display u-mt-3">
+            <div><div class="coords-label">Fazenda</div><div class="coords-val" id="map-farm-name">--</div></div>
+            <div><div class="coords-label">Matrícula</div><div class="coords-val-sub" id="map-farm-mat">--</div></div>
+            <div><div class="coords-label">Município / UF</div><div class="coords-val-sub" id="map-farm-loc">--</div></div>
+            <div><div class="coords-label">Coordenadas</div><div class="coords-val" id="map-farm-coords">--</div></div>
+          </div>
+          <div class="mapa-placeholder u-mt-4">
+            <div class="mapa-icon"></div>
+            <div class="mapa-title">Topologia de Piquetes Integrada</div>
+            <div class="mapa-sub">Representação vetorial do manejo rotacionado e capacidade de suporte</div>
+          </div>
+        </div>
+
+        <div class="tabela-wrap">
+          <div class="tabela-header"><span class="tabela-titulo-h">Piquetes e Manejo de Pastagem</span></div>
+          <div class="grid-piquetes u-p-4" id="map-piquetes-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LINHA DO TEMPO OPERACIONAL -->
+    <div class="tela" id="tela-timeline">
+      <div class="tela-header">
+        <div class="header-flex-between">
+          <div><div class="tela-titulo">Linha do Tempo Operacional</div><div class="tela-sub">Feed cronológico unificado de notas fiscais, rebanho e licenças</div></div>
+          <span class="badge badge-cinza" id="timeline-events-count">0 eventos</span>
+        </div>
+      </div>
+
+      <div class="tabs tabs-timeline">
+        <button type="button" class="tab tab-timeline ativo" data-timeline-tab="todos" data-action="filter-timeline-tab">Todos os Eventos</button>
+        <button type="button" class="tab tab-timeline" data-timeline-tab="financeiro" data-action="filter-timeline-tab">Financeiro</button>
+        <button type="button" class="tab tab-timeline" data-timeline-tab="rebanho" data-action="filter-timeline-tab">Rebanho</button>
+        <button type="button" class="tab tab-timeline" data-timeline-tab="documentos" data-action="filter-timeline-tab">Documentos</button>
+      </div>
+
+      <div class="filter-bar u-mt-3">
+        <div class="input-inline">
+          <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
+          <label for="timeline-search-input" class="sr-only">Buscar na linha do tempo</label>
+          <input id="timeline-search-input" data-input="timeline-search" placeholder="Filtrar eventos por texto..." aria-label="Buscar na linha do tempo">
+        </div>
+      </div>
+
+      <div class="tabela-wrap u-p-5 u-mt-4" id="timeline-events-list"></div>
+    </div>
+
+    <!-- COPILOT AGRO / INTELIGÊNCIA -->
+    <div class="tela" id="tela-copilot">
+      <div class="tela-header">
+        <div class="header-flex-between">
+          <div><div class="tela-titulo">Copilot de Inteligência Rural</div><div class="tela-sub">Assistente operacional para análises financeiras, climáticas e zootécnicas</div></div>
+        </div>
+      </div>
+
+      <div class="grid-cards grid-cards-3 u-mb-4">
+        <div class="card-resumo"><div class="card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19c2.485 0 4.5-2.015 4.5-4.5S19.985 10 17.5 10c-1.39 0-2.63.633-3.442 1.63C13.432 9.426 11.353 8 9 8c-3.314 0-6 2.686-6 6 0 3.314 2.686 6 6 6h8.5z"></path></svg></div><div class="card-label">Telemetria Climática</div><div class="card-valor" id="intel-card-clima">--</div></div>
+        <div class="card-resumo"><div class="card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v8"></path><path d="M8 12h8"></path></svg></div><div class="card-label">Despesas no Período</div><div class="card-valor" id="intel-card-fin">R$ 0</div></div>
+        <div class="card-resumo"><div class="card-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle></svg></div><div class="card-label">Rebanho Ativo</div><div class="card-valor" id="intel-card-herd">0 cab.</div></div>
+      </div>
+
+      <div class="copilot-container" id="copilot-container">
+        <div class="copilot-messages" id="copilot-messages"></div>
+        <form class="copilot-input-bar" id="form-copilot" data-submit="form-copilot">
+          <input class="copilot-input" id="copilot-input" placeholder="Pergunte ao Copilot (ex: 'quanto gastei com pastagens?', 'posso pulverizar hoje?')..." autocomplete="off" aria-label="Pergunta ao Copilot">
+          <button class="btn btn-primario" type="submit" data-action="send-copilot-query">Enviar</button>
+        </form>
+      </div>
+    </div>
+
+  </main>
+  <button class="fab" data-nav="lancar-nf" aria-label="Novo lançamento">＋</button>
+</div>
+
+<!-- MODAL DOCUMENTO -->
+<div class="modal-overlay" id="modal-doc" role="dialog" aria-modal="true" aria-labelledby="modal-doc-titulo">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-titulo" id="modal-doc-titulo">Adicionar Documento</div>
+      <button class="modal-fechar" data-action="fechar-modal-doc" aria-label="Fechar modal de documento">✕</button>
+    </div>
+    <div class="modal-corpo">
+      <div class="form-grid">
+        <div class="form-grupo"><label class="form-label" for="doc-tipo">Tipo de Documento</label>
+          <select class="form-select" id="doc-tipo">
+            <option>CCIR — Certificado de Cadastro de Imóvel Rural</option>
+            <option>ITR — Imposto Territorial Rural</option>
+            <option>SNCR — Sistema Nacional de Cadastro Rural</option>
+            <option>GTA — Guia de Trânsito Animal</option>
+            <option>CAR — Cadastro Ambiental Rural</option>
+            <option>ART — Anotação de Responsabilidade Técnica</option>
+            <option>Licença Ambiental</option>
+            <option>Contrato de Parceria</option>
+            <option>Matrícula do Imóvel</option>
+            <option>Outro</option>
+          </select>
+        </div>
+        <div class="form-grupo"><label class="form-label" for="doc-numero">Número / Protocolo</label><input class="form-input" id="doc-numero" placeholder="Nº do documento"></div>
+        <div class="form-grupo"><label class="form-label" for="doc-emissao">Data de Emissão</label><input class="form-input" type="date" id="doc-emissao"></div>
+        <div class="form-grupo"><label class="form-label" for="doc-vencimento">Data de Vencimento</label><input class="form-input" type="date" id="doc-vencimento"></div>
+        <div class="form-grupo form-col-full"><label class="form-label" for="doc-obs">Observações</label><textarea class="form-textarea" id="doc-obs" placeholder="Informações adicionais"></textarea></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primario" data-action="salvar-doc">Salvar</button>
+        <button class="btn btn-secundario" data-action="fechar-modal-doc">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ANIMAL -->
+<div class="modal-overlay" id="modal-animal" role="dialog" aria-modal="true" aria-labelledby="modal-animal-titulo">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-titulo" id="modal-animal-titulo">Cadastrar Animal</div>
+      <button class="modal-fechar" data-action="fechar-modal-animal" aria-label="Fechar modal de animal">✕</button>
+    </div>
+    <div class="modal-corpo">
+      <div class="form-grid">
+        <div class="form-grupo"><label class="form-label" for="ani-brinco">Nº Brinco</label><input class="form-input" id="ani-brinco" placeholder="Ex: 001"></div>
+        <div class="form-grupo"><label class="form-label" for="ani-cat">Categoria</label>
+          <select class="form-select" id="ani-cat">
+            <option>Vaca</option><option>Touro</option><option>Bezerra</option><option>Bezerro</option><option>Novilha</option><option>Garrote</option><option>Boi</option>
+          </select>
+        </div>
+        <div class="form-grupo"><label class="form-label" for="ani-raca">Raça</label><input class="form-input" id="ani-raca" placeholder="Ex: Nelore, Brahman..."></div>
+        <div class="form-grupo"><label class="form-label" for="ani-peso">Peso (kg)</label><input class="form-input" id="ani-peso" type="number" placeholder="0"></div>
+        <div class="form-grupo"><label class="form-label" for="ani-nasc">Data de Nascimento</label><input class="form-input" type="date" id="ani-nasc"></div>
+        <div class="form-grupo"><label class="form-label" for="ani-status">Status</label>
+          <select class="form-select" id="ani-status"><option>Ativo</option><option>Vendido</option><option>Morto</option></select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primario" data-action="salvar-animal">Salvar</button>
+        <button class="btn btn-secundario" data-action="fechar-modal-animal">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite">Operação realizada com sucesso!</div>
+
+</body>
+</html>

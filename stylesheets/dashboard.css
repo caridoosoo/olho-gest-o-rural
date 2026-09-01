@@ -1,0 +1,343 @@
+/* Dashboard Concept C: Modern Field Technology (Farm Command Center) */
+/* Global rule override for Dashboard - DM Sans Only */
+#tela-dashboard {
+  font-family: var(--font-sans);
+}
+
+.cmd-dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: auto auto auto;
+  gap: var(--space-6);
+  margin-top: var(--space-6);
+}
+
+/* Base Card Styles */
+.cmd-card {
+  background: var(--surface-card);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--cinza-borda);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+}
+
+.cmd-card-header {
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--cinza-900);
+  margin-bottom: var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* 1. Farm Health (Large Gauge) */
+.cmd-health {
+  grid-column: span 2;
+  position: relative;
+  overflow: hidden;
+}
+
+.cmd-health-content {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: 100%;
+}
+
+.health-gauge {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  border: 12px solid var(--color-verde-200);
+  border-top-color: var(--color-verde-600);
+  border-right-color: var(--color-verde-600);
+  transform: rotate(-45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.health-gauge-inner {
+  transform: rotate(45deg);
+  text-align: center;
+}
+.health-score {
+  font-size: var(--text-4xl);
+  font-weight: 700;
+  color: var(--color-verde-700);
+  line-height: var(--leading-none);
+}
+.health-label {
+  font-size: var(--text-xs);
+  color: var(--cinza-500);
+  font-weight: 500;
+  margin-top: var(--space-2);
+}
+
+.health-stats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  flex: 1;
+}
+
+.health-stat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-creme-200);
+}
+.health-stat-item:last-child {
+  border-bottom: none;
+}
+.h-stat-label {
+  font-size: var(--text-sm);
+  color: var(--cinza-600);
+}
+.h-stat-val {
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--cinza-900);
+}
+.h-stat-trend.up {
+  color: var(--color-verde-600);
+  font-size: var(--text-xs);
+  margin-left: var(--space-2);
+}
+
+/* 2. AI Brief / OLHO Intelligence */
+.cmd-intelligence {
+  grid-column: span 1;
+  background: var(--color-verde-900);
+  color: var(--color-creme-50);
+  position: relative;
+  border: none;
+}
+.cmd-intelligence::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image: radial-gradient(circle at 100% 100%, rgba(82, 183, 136, 0.15) 0%, transparent 60%),
+                    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 20px 20px, 20px 20px;
+  pointer-events: none;
+  border-radius: var(--radius-xl);
+}
+.cmd-intelligence .cmd-card-header {
+  color: var(--color-verde-200);
+  font-weight: 500;
+}
+.ai-brief-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  position: relative;
+  z-index: 1;
+}
+.ai-brief-item {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--color-creme-100);
+}
+.ai-icon {
+  color: var(--color-verde-300);
+  font-size: var(--text-lg);
+}
+
+/* 3. Current Weather (Context) */
+.cmd-weather {
+  grid-column: span 1;
+}
+.weather-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.w-temp {
+  font-size: var(--text-3xl);
+  font-weight: 700;
+  color: var(--cinza-900);
+  line-height: 1;
+}
+.w-desc {
+  font-size: var(--text-sm);
+  color: var(--cinza-500);
+}
+.w-icon {
+  font-size: 40px;
+}
+.weather-context {
+  background: var(--surface-secondary);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--text-xs);
+  color: var(--cinza-700);
+  font-weight: 500;
+}
+
+/* 4. Cash Flow (Trend) */
+.cmd-cashflow {
+  grid-column: span 2;
+}
+.cashflow-chart-placeholder {
+  height: 160px;
+  background: linear-gradient(180deg, var(--color-verde-50) 0%, transparent 100%);
+  border-bottom: 2px solid var(--color-verde-400);
+  position: relative;
+  margin-top: auto;
+  border-radius: var(--radius-md);
+}
+.cashflow-metrics {
+  display: flex;
+  gap: var(--space-6);
+  margin-bottom: var(--space-4);
+}
+.cf-metric {
+  display: flex;
+  flex-direction: column;
+}
+.cf-label {
+  font-size: var(--text-xs);
+  color: var(--cinza-500);
+}
+.cf-val {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--cinza-900);
+}
+.cf-val.positive { color: var(--color-verde-600); }
+.cf-val.negative { color: var(--color-perigo-600); }
+
+/* 5. Attention Center */
+.cmd-attention {
+  grid-column: span 1;
+}
+.att-level {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.att-level.critical {
+  background: var(--color-perigo-50);
+  color: var(--color-perigo-700);
+  border-left: 3px solid var(--color-perigo-500);
+}
+.att-level.attention {
+  background: var(--color-dourado-50);
+  color: var(--color-dourado-700);
+  border-left: 3px solid var(--color-dourado-400);
+}
+.att-level.monitoring {
+  background: var(--surface-secondary);
+  color: var(--cinza-700);
+  border-left: 3px solid var(--cinza-400);
+}
+
+/* 6. Next Best Action */
+.cmd-action {
+  grid-column: span 1;
+  background: var(--color-verde-50);
+  border-color: var(--color-verde-200);
+}
+.action-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: 100%;
+}
+.action-title {
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--color-verde-800);
+}
+.action-desc {
+  font-size: var(--text-sm);
+  color: var(--color-verde-700);
+  line-height: var(--leading-relaxed);
+  flex: 1;
+}
+.action-btn {
+  background: var(--color-verde-600);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: background var(--duration-fast);
+}
+.action-btn:hover {
+  background: var(--color-verde-700);
+}
+
+/* 7. Farm Map Preview */
+.cmd-map {
+  grid-column: span 1;
+  padding: 0;
+  overflow: hidden;
+  position: relative;
+  min-height: 200px;
+}
+.map-preview-bg {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="%23d8f3dc" /><path d="M50 50 L150 20 L250 80 L350 40 L380 150 L300 250 L350 350 L200 380 L80 320 L20 200 Z" fill="%23b7e4c7" stroke="%2352b788" stroke-width="2"/></svg>');
+  background-size: cover;
+  background-position: center;
+}
+.map-overlay {
+  position: absolute;
+  bottom: var(--space-4);
+  left: var(--space-4);
+  right: var(--space-4);
+  background: rgba(255, 255, 255, 0.9);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.map-status-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--color-verde-500);
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* Header Adjustments for Strict Sentence Case & DM Sans */
+.cmd-header {
+  margin-bottom: var(--space-6);
+}
+.cmd-title {
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  color: var(--cinza-900);
+  margin-bottom: var(--space-1);
+}
+.cmd-subtitle {
+  font-size: var(--text-sm);
+  color: var(--cinza-500);
+}

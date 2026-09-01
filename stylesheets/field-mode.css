@@ -1,0 +1,96 @@
+/**
+ * OLHO Field Mode (Modo Campo) — High Contrast & Daylight Outdoor Ergonomics
+ * Version: 2.0.0
+ * Architecture: WCAG AAA Contrast (>= 7:1), 48px+ Tap Targets, Glare Resistance
+ */
+
+/* When body has .field-mode or [data-field-mode="true"] */
+body.field-mode,
+body[data-field-mode="true"] {
+  --creme: #ffffff;
+  --creme-dark: #f0f0f0;
+  --branco: #ffffff;
+  --cinza: #000000;
+  --cinza-light: #222222;
+  --cinza-borda: #000000;
+  --verde: #004d26;
+  --verde-med: #00381c;
+  --verde-light: #002613;
+  --verde-bg: #e6f4ea;
+  --terra: #4a2810;
+  --terra-light: #301a0a;
+  --dourado: #7a5800;
+  --perigo: #990000;
+  --info: #004080;
+
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+/* Elevate tap targets for outdoor mobile fieldwork */
+body.field-mode button,
+body.field-mode .btn,
+body.field-mode .campo-input,
+body.field-mode .form-input,
+body.field-mode .form-select,
+body.field-mode .nav-item,
+body.field-mode .quick-card,
+body.field-mode .tab,
+body[data-field-mode="true"] button,
+body[data-field-mode="true"] .btn,
+body[data-field-mode="true"] .campo-input,
+body[data-field-mode="true"] .form-input,
+body[data-field-mode="true"] .form-select,
+body[data-field-mode="true"] .nav-item,
+body[data-field-mode="true"] .quick-card,
+body[data-field-mode="true"] .tab {
+  min-height: 48px;
+  font-size: 1.05rem;
+  border-width: 2px !important;
+}
+
+/* High visibility card borders */
+body.field-mode .card,
+body.field-mode .card-resumo,
+body.field-mode .tabela-wrap,
+body.field-mode .form-section,
+body.field-mode .attention-center-card,
+body.field-mode .morning-brief-card,
+body.field-mode .nba-card,
+body.field-mode .piquete-card,
+body.field-mode .timeline-event-item,
+body[data-field-mode="true"] .card,
+body[data-field-mode="true"] .card-resumo,
+body[data-field-mode="true"] .tabela-wrap,
+body[data-field-mode="true"] .form-section,
+body[data-field-mode="true"] .attention-center-card,
+body[data-field-mode="true"] .morning-brief-card,
+body[data-field-mode="true"] .nba-card,
+body[data-field-mode="true"] .piquete-card,
+body[data-field-mode="true"] .timeline-event-item {
+  border: 2px solid #000000 !important;
+  box-shadow: 0 4px 0 #000000 !important;
+}
+
+/* Badges with bold solid contrast */
+body.field-mode .badge,
+body[data-field-mode="true"] .badge {
+  font-weight: 700;
+  border: 1.5px solid #000000;
+}
+
+/* Active navigation item indicator */
+body.field-mode .nav-item.ativo,
+body[data-field-mode="true"] .nav-item.ativo {
+  background: #ffffff !important;
+  color: #000000 !important;
+  font-weight: 800;
+  border-left: 6px solid #c8935a !important;
+}
+
+/* Field mode badge indicator in topbar */
+.btn-field-mode.ativo {
+  background-color: var(--highlight, #ffd166) !important;
+  color: #000000 !important;
+  font-weight: bold;
+}

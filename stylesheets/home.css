@@ -1,0 +1,218 @@
+/* Editorial Agritech Homepage */
+#tela-home {
+  display: block; /* Managed by JS */
+  background-color: #Fdfbf7; /* warm cream */
+  color: #1a4731; /* forest green (dark) */
+  font-family: var(--font-sans, 'DM Sans', sans-serif);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+#tela-home .home-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2rem 4rem;
+}
+
+#tela-home .home-logo {
+  font-family: var(--font-sans, 'DM Sans', sans-serif);
+  font-size: 2rem;
+  font-weight: 600;
+  color: #1a4731;
+}
+
+#tela-home .home-nav {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+}
+
+#tela-home .home-nav a {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #1a4731;
+  text-decoration: none;
+}
+
+#tela-home .home-btn {
+  background-color: #1a4731;
+  color: #Fdfbf7;
+  padding: 0.75rem 1.5rem;
+  border-radius: 4px;
+  text-decoration: none;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+#tela-home .home-btn:hover {
+  opacity: 0.9;
+}
+
+#tela-home .home-btn-outline {
+  background-color: transparent;
+  color: #1a4731;
+  border: 1px solid #1a4731;
+  padding: 0.75rem 1.5rem;
+  border-radius: 4px;
+  text-decoration: none;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+#tela-home .home-btn-outline:hover {
+  background-color: #1a4731;
+  color: #Fdfbf7;
+}
+
+#tela-home .section {
+  padding: 6rem 4rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+#tela-home .title-serif {
+  font-family: var(--font-sans, 'DM Sans', sans-serif);
+  font-size: 4rem;
+  font-weight: 300;
+  line-height: 1.1;
+  margin-bottom: 1.5rem;
+  color: #1a4731;
+}
+
+#tela-home .title-sans {
+  font-family: var(--font-sans, 'DM Sans', sans-serif);
+  font-size: 1.75rem;
+  margin-bottom: 1rem;
+  font-weight: 500;
+  color: #1a4731;
+}
+
+#tela-home .subtitle {
+  font-size: 1.25rem;
+  max-width: 600px;
+  margin-bottom: 2rem;
+  color: #2d6a4f;
+}
+
+/* Hero Section */
+.hero-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: center;
+  min-height: 80vh;
+}
+
+.hero-content {
+  max-width: 650px;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 1rem;
+}
+
+.hero-visual {
+  position: relative;
+  height: 600px;
+  background-color: #e9e3d5; /* slightly darker cream */
+  border-radius: 2px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Editorial illustration / typographic visual */
+.hero-visual-inner {
+  font-family: var(--font-sans, 'DM Sans', sans-serif);
+  font-size: 12rem;
+  color: #1a4731;
+  opacity: 0.1;
+  position: absolute;
+  top: -2rem;
+  left: -2rem;
+  line-height: 0.8;
+}
+
+.hero-visual-img {
+  width: 80%;
+  height: 80%;
+  object-fit: cover;
+  filter: sepia(0.3) contrast(1.1);
+  border: 1px solid #1a4731;
+}
+
+/* Trust Section */
+.trust-section {
+  border-top: 1px solid rgba(26, 71, 49, 0.2);
+  border-bottom: 1px solid rgba(26, 71, 49, 0.2);
+  padding: 3rem 4rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #f7f3e8;
+  gap: 2rem;
+}
+
+.trust-text {
+  font-family: var(--font-sans, 'DM Sans', sans-serif);
+  font-size: 1.2rem;
+  color: #2d6a4f;
+  font-weight: 500;
+  text-align: center;
+  flex: 1;
+}
+
+/* Common Section Styles */
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 3rem;
+  margin-top: 4rem;
+}
+
+.feature-card {
+  padding: 2rem;
+  border: 1px solid rgba(26, 71, 49, 0.15);
+  background-color: #Fdfbf7;
+}
+
+.feature-card p {
+  color: #2d6a4f;
+  line-height: 1.6;
+}
+
+/* Footer */
+.home-footer {
+  background-color: #1a4731;
+  color: #Fdfbf7;
+  padding: 4rem;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .hero-section {
+    grid-template-columns: 1fr;
+  }
+  #tela-home .title-serif {
+    font-size: 2.5rem;
+  }
+  .hero-visual {
+    height: 400px;
+  }
+  #tela-home .home-header {
+    padding: 1.5rem 2rem;
+  }
+  #tela-home .section {
+    padding: 4rem 2rem;
+  }
+  .trust-section {
+    flex-direction: column;
+    padding: 2rem;
+  }
+}
