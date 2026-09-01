@@ -31,8 +31,7 @@ export function AnimalTable({ farmId, initialAnimals }: AnimalTableProps) {
       const term = searchTerm.toLowerCase();
       return (
         a.tag_number.toLowerCase().includes(term) ||
-        (a.breed && a.breed.toLowerCase().includes(term)) ||
-        (a.notes && a.notes.toLowerCase().includes(term))
+        (a.breed && a.breed.toLowerCase().includes(term))
       );
     }
     return true;
@@ -55,7 +54,6 @@ export function AnimalTable({ farmId, initialAnimals }: AnimalTableProps) {
       'Peso (kg)',
       'Data de Nascimento',
       'Status',
-      'Observações',
     ];
 
     const rows = filteredAnimals.map((a) => [
@@ -65,7 +63,6 @@ export function AnimalTable({ farmId, initialAnimals }: AnimalTableProps) {
       a.weight_kg != null ? String(a.weight_kg) : '',
       a.birth_date || '',
       a.status,
-      a.notes || '',
     ]);
 
     baixarCSV(`rebanho-${new Date().toISOString().substring(0, 10)}`, [headers, ...rows]);
@@ -157,7 +154,6 @@ export function AnimalTable({ farmId, initialAnimals }: AnimalTableProps) {
                   <th className="pb-3 font-semibold">Peso (kg)</th>
                   <th className="pb-3 font-semibold">Nascimento</th>
                   <th className="pb-3 font-semibold">Status</th>
-                  <th className="pb-3 font-semibold">Observações</th>
                   <th className="pb-3 text-right font-semibold">Ações</th>
                 </tr>
               </thead>
@@ -193,9 +189,6 @@ export function AnimalTable({ farmId, initialAnimals }: AnimalTableProps) {
                       >
                         {a.status}
                       </span>
-                    </td>
-                    <td className="py-3 text-stone-500 dark:text-stone-400 max-w-xs truncate">
-                      {a.notes || '-'}
                     </td>
                     <td className="py-3 text-right">
                       <div className="flex items-center justify-end gap-1">

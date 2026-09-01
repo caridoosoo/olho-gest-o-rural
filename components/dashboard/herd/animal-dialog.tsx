@@ -37,7 +37,6 @@ export function AnimalDialog({ farmId, isOpen, animalToEdit, onClose }: AnimalDi
   );
   const [birthDate, setBirthDate] = useState(animalToEdit?.birth_date || '');
   const [status, setStatus] = useState<AnimalStatus>(animalToEdit?.status || 'Ativo');
-  const [notes, setNotes] = useState(animalToEdit?.notes || '');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   if (!isOpen) return null;
@@ -61,7 +60,6 @@ export function AnimalDialog({ farmId, isOpen, animalToEdit, onClose }: AnimalDi
         weight_kg: weightKg ? parseFloat(weightKg) : undefined,
         birth_date: birthDate || undefined,
         status,
-        notes: notes.trim() || undefined,
       };
 
       const res = await saveAnimalAction(dto);
@@ -184,19 +182,6 @@ export function AnimalDialog({ farmId, isOpen, animalToEdit, onClose }: AnimalDi
               type="date"
               value={birthDate}
               onChange={(e) => setBirthDate(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-800 dark:text-white"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
-              Observações / histórico de manejo
-            </label>
-            <textarea
-              rows={3}
-              placeholder="Ex: Vacinação em dia, lote 3 pasto piqueteado, progênie de IA."
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
               className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-800 dark:text-white"
             />
           </div>
