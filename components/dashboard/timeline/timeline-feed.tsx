@@ -109,20 +109,20 @@ export function TimelineFeed({
     switch (entityType) {
       case 'financial_entry':
         return (
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <Receipt className="h-4 w-4" />
           </div>
         );
       case 'animal':
         return (
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
             <Beef className="h-4 w-4" />
           </div>
         );
       case 'document':
       default:
         return (
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
             <FileCheck className="h-4 w-4" />
           </div>
         );
@@ -140,18 +140,18 @@ export function TimelineFeed({
             placeholder="Buscar eventos na linha do tempo..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full rounded-xl border border-stone-300 bg-white py-2 pl-9 pr-4 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-900 dark:text-white"
+            className="w-full rounded-xl border border-input bg-background py-2 pl-9 pr-4 text-xs font-medium text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
           />
         </div>
 
         {/* Filter Tabs */}
-        <div className="flex rounded-xl bg-stone-100 p-1 dark:bg-stone-800">
+        <div className="flex rounded-xl bg-muted p-1">
           <button
             onClick={() => setActiveFilter('all')}
             className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               activeFilter === 'all'
-                ? 'bg-white text-stone-900 shadow-xs dark:bg-stone-700 dark:text-white'
-                : 'text-stone-500 hover:text-stone-900 dark:hover:text-white'
+                ? 'bg-card text-foreground shadow-xs'
+                : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             Todos ({events.length})
@@ -160,8 +160,8 @@ export function TimelineFeed({
             onClick={() => setActiveFilter('finance')}
             className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               activeFilter === 'finance'
-                ? 'bg-white text-stone-900 shadow-xs dark:bg-stone-700 dark:text-white'
-                : 'text-stone-500 hover:text-stone-900 dark:hover:text-white'
+                ? 'bg-card text-foreground shadow-xs'
+                : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             Financeiro ({financialEntries.length})
@@ -170,8 +170,8 @@ export function TimelineFeed({
             onClick={() => setActiveFilter('herd')}
             className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               activeFilter === 'herd'
-                ? 'bg-white text-stone-900 shadow-xs dark:bg-stone-700 dark:text-white'
-                : 'text-stone-500 hover:text-stone-900 dark:hover:text-white'
+                ? 'bg-card text-foreground shadow-xs'
+                : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             Rebanho ({animals.length})
@@ -180,8 +180,8 @@ export function TimelineFeed({
             onClick={() => setActiveFilter('documents')}
             className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               activeFilter === 'documents'
-                ? 'bg-white text-stone-900 shadow-xs dark:bg-stone-700 dark:text-white'
-                : 'text-stone-500 hover:text-stone-900 dark:hover:text-white'
+                ? 'bg-card text-foreground shadow-xs'
+                : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             Documentos ({documents.length})
@@ -190,31 +190,31 @@ export function TimelineFeed({
       </div>
 
       {/* Feed List */}
-      <div className="rounded-2xl border border-stone-200/80 bg-white p-6 shadow-sm dark:border-stone-800 dark:bg-stone-900/50">
+      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
         {filteredEvents.length === 0 ? (
-          <div className="py-12 text-center text-xs text-stone-400">
+          <div className="py-12 text-center text-xs text-muted-foreground">
             Nenhum evento registrado nesta linha do tempo com os filtros atuais.
           </div>
         ) : (
-          <div className="relative border-l-2 border-stone-100 ml-4 space-y-6 dark:border-stone-800">
+          <div className="relative border-l-2 border-border ml-4 space-y-6">
             {filteredEvents.map((ev) => (
               <div key={ev.id} className="relative pl-6">
                 {/* Dot */}
-                <div className="absolute -left-[17px] top-1.5 flex h-8 w-8 items-center justify-center rounded-full border-4 border-white bg-stone-100 dark:border-stone-900 dark:bg-stone-800">
+                <div className="absolute -left-[17px] top-1.5 flex h-8 w-8 items-center justify-center rounded-full border-4 border-background bg-muted">
                   {renderIcon(ev.entity_type, ev.amount)}
                 </div>
 
-                <div className="rounded-xl border border-stone-100 bg-stone-50/50 p-4 shadow-xs transition hover:border-emerald-500/40 hover:bg-white dark:border-stone-800 dark:bg-stone-800/30 dark:hover:border-emerald-500/40">
+                <div className="rounded-xl border border-border bg-muted/30 p-4 shadow-sm transition hover:border-primary/40 hover:bg-card">
                   <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-center">
-                    <h4 className="text-xs font-bold text-stone-900 dark:text-white sm:text-sm">
+                    <h4 className="text-xs font-semibold text-foreground sm:text-sm">
                       {ev.title}
                     </h4>
-                    <span className="text-[11px] font-medium text-stone-500 dark:text-stone-400">
+                    <span className="text-[11px] font-medium text-muted-foreground">
                       {formatarData(ev.timestamp)}
                     </span>
                   </div>
 
-                  <p className="mt-1 text-xs text-stone-600 dark:text-stone-300">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     {ev.description}
                   </p>
                 </div>

@@ -116,14 +116,14 @@ export function PropertyMetadataForm({ farm }: PropertyMetadataFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* 1. Informações Cadastrais */}
-      <div className="rounded-2xl border border-stone-200/80 bg-white p-6 shadow-sm dark:border-stone-800 dark:bg-stone-900/50">
-        <h3 className="text-sm font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-4">
+      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+        <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-4">
           1. Dados cadastrais e registrais
         </h3>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div>
-            <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
+            <label className="block text-xs font-semibold text-foreground">
               Nome da Fazenda / Propriedade *
             </label>
             <input
@@ -131,12 +131,12 @@ export function PropertyMetadataForm({ farm }: PropertyMetadataFormProps) {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-900 dark:text-white"
+              className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
+            <label className="block text-xs font-semibold text-foreground">
               Razão social / nome do titular
             </label>
             <input
@@ -144,12 +144,12 @@ export function PropertyMetadataForm({ farm }: PropertyMetadataFormProps) {
               value={legalName}
               onChange={(e) => setLegalName(e.target.value)}
               placeholder="Ex: Agropecuária Silva LTDA"
-              className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-900 dark:text-white"
+              className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
+            <label className="block text-xs font-semibold text-foreground">
               CNPJ / CPF do produtor
             </label>
             <input
@@ -157,12 +157,12 @@ export function PropertyMetadataForm({ farm }: PropertyMetadataFormProps) {
               value={taxId}
               onChange={(e) => setTaxId(e.target.value)}
               placeholder="Ex: 00.000.000/0001-00"
-              className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-900 dark:text-white"
+              className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
+            <label className="block text-xs font-semibold text-foreground">
               Inscrição estadual / matrícula / CAR
             </label>
             <input
@@ -170,18 +170,18 @@ export function PropertyMetadataForm({ farm }: PropertyMetadataFormProps) {
               value={registrationNumber}
               onChange={(e) => setRegistrationNumber(e.target.value)}
               placeholder="Ex: CAR-TO-123456"
-              className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-900 dark:text-white"
+              className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
+            <label className="block text-xs font-semibold text-foreground">
               Atividade principal
             </label>
             <select
               value={mainActivity}
               onChange={(e) => setMainActivity(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-900 dark:text-white"
+              className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
             >
               <option value="Pecuária de Corte">Pecuária de corte (Cria/recria/engorda)</option>
               <option value="Pecuária de Leite">Pecuária de leite</option>
@@ -194,14 +194,14 @@ export function PropertyMetadataForm({ farm }: PropertyMetadataFormProps) {
       </div>
 
       {/* 2. Dimensões e Áreas */}
-      <div className="rounded-2xl border border-stone-200/80 bg-white p-6 shadow-sm dark:border-stone-800 dark:bg-stone-900/50">
-        <h3 className="text-sm font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-4">
+      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+        <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-4">
           2. Dimensões fundiárias (Hectares)
         </h3>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
-            <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
+            <label className="block text-xs font-semibold text-foreground">
               Área total da propriedade (ha)
             </label>
             <input
@@ -210,12 +210,12 @@ export function PropertyMetadataForm({ farm }: PropertyMetadataFormProps) {
               value={areaHectares}
               onChange={(e) => setAreaHectares(e.target.value)}
               placeholder="Ex: 1250"
-              className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-900 dark:text-white"
+              className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
+            <label className="block text-xs font-semibold text-foreground">
               Área de pastagens formadas (ha)
             </label>
             <input
@@ -224,12 +224,12 @@ export function PropertyMetadataForm({ farm }: PropertyMetadataFormProps) {
               value={pastureHectares}
               onChange={(e) => setPastureHectares(e.target.value)}
               placeholder="Ex: 850"
-              className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-900 dark:text-white"
+              className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
+            <label className="block text-xs font-semibold text-foreground">
               Área produtiva agrícola (ha)
             </label>
             <input
@@ -238,16 +238,16 @@ export function PropertyMetadataForm({ farm }: PropertyMetadataFormProps) {
               value={productiveAreaHectares}
               onChange={(e) => setProductiveAreaHectares(e.target.value)}
               placeholder="Ex: 300"
-              className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-900 dark:text-white"
+              className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
             />
           </div>
         </div>
       </div>
 
       {/* 3. Georreferenciamento & Coordenadas */}
-      <div className="rounded-2xl border border-stone-200/80 bg-white p-6 shadow-sm dark:border-stone-800 dark:bg-stone-900/50">
-        <div className="flex items-center justify-between border-b border-stone-200/80 pb-3 dark:border-stone-800">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+        <div className="flex items-center justify-between border-b border-border pb-3">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
             3. Localização geográfica & Georreferenciamento
           </h3>
 
@@ -255,7 +255,7 @@ export function PropertyMetadataForm({ farm }: PropertyMetadataFormProps) {
             type="button"
             onClick={handleCaptureGPS}
             disabled={isCapturingGps}
-            className="flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300"
+            className="min-h-9 flex items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/5 px-3 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/10"
           >
             <Navigation className={`h-3.5 w-3.5 ${isCapturingGps ? 'animate-spin' : ''}`} />
             <span>{isCapturingGps ? 'Capturando GPS...' : 'Capturar GPS da sede'}</span>
@@ -264,7 +264,7 @@ export function PropertyMetadataForm({ farm }: PropertyMetadataFormProps) {
 
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
+            <label className="block text-xs font-semibold text-foreground">
               Município
             </label>
             <input
@@ -272,12 +272,12 @@ export function PropertyMetadataForm({ farm }: PropertyMetadataFormProps) {
               value={municipality}
               onChange={(e) => setMunicipality(e.target.value)}
               placeholder="Ex: Gurupi"
-              className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-900 dark:text-white"
+              className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
+          <label className="block text-xs font-semibold text-foreground">
               UF / estado
             </label>
             <input
@@ -286,12 +286,12 @@ export function PropertyMetadataForm({ farm }: PropertyMetadataFormProps) {
               value={stateCode}
               onChange={(e) => setStateCode(e.target.value.toUpperCase())}
               placeholder="Ex: TO"
-              className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-900 dark:text-white"
+              className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
+          <label className="block text-xs font-semibold text-foreground">
               Latitude (graus decimais)
             </label>
             <input
@@ -299,12 +299,12 @@ export function PropertyMetadataForm({ farm }: PropertyMetadataFormProps) {
               value={latitude}
               onChange={(e) => setLatitude(e.target.value)}
               placeholder="Ex: -11.7297"
-              className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-900 dark:text-white"
+              className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
+          <label className="block text-xs font-semibold text-foreground">
               Longitude (graus decimais)
             </label>
             <input
@@ -312,15 +312,15 @@ export function PropertyMetadataForm({ farm }: PropertyMetadataFormProps) {
               value={longitude}
               onChange={(e) => setLongitude(e.target.value)}
               placeholder="Ex: -49.0689"
-              className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-900 dark:text-white"
+              className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
             />
           </div>
         </div>
 
         {latitude && longitude && (
-          <div className="mt-4 flex items-center justify-between rounded-xl border border-stone-200 bg-stone-50/70 p-3.5 text-xs text-stone-700 dark:border-stone-800 dark:bg-stone-800/40 dark:text-stone-300">
+          <div className="mt-4 flex items-center justify-between rounded-xl border border-border bg-muted/30 p-3.5 text-xs text-muted-foreground">
             <div className="flex items-center gap-2">
-              <Globe className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              <Globe className="h-4 w-4 text-primary" />
               <span>
                 Coordenadas fixadas: <strong>{latitude}, {longitude}</strong>
               </span>
@@ -329,7 +329,7 @@ export function PropertyMetadataForm({ farm }: PropertyMetadataFormProps) {
               href={`https://www.google.com/maps?q=${latitude},${longitude}`}
               target="_blank"
               rel="noreferrer"
-              className="font-bold text-emerald-600 hover:underline dark:text-emerald-400"
+              className="font-semibold text-primary hover:underline"
             >
               Abrir no Google Maps ↗
             </a>
@@ -339,14 +339,14 @@ export function PropertyMetadataForm({ farm }: PropertyMetadataFormProps) {
 
       {/* Feedback Messages */}
       {successMessage && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-800 dark:border-emerald-700/50 dark:bg-emerald-950/40 dark:text-emerald-200">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+        <div className="flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 p-3 text-xs text-primary">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />
           <span>{successMessage}</span>
         </div>
       )}
 
       {errorMessage && (
-        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-900/40 dark:bg-red-950/40 dark:text-red-300">
+        <div className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive">
           <AlertCircle className="h-4 w-4 shrink-0 text-red-500" />
           <span>{errorMessage}</span>
         </div>
@@ -357,7 +357,7 @@ export function PropertyMetadataForm({ farm }: PropertyMetadataFormProps) {
         <button
           type="submit"
           disabled={isPending}
-          className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-6 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-50"
+          className="min-h-10 flex items-center gap-1.5 rounded-xl bg-primary px-6 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 disabled:opacity-50"
         >
           <Save className="h-4 w-4" />
           <span>{isPending ? 'Salvando...' : 'Salvar dados da propriedade'}</span>
