@@ -6,20 +6,20 @@ import type React from "react"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "group/button inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl border border-transparent bg-clip-padding text-sm font-semibold whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl border border-transparent bg-clip-padding text-sm font-semibold whitespace-nowrap transition-all outline-none select-none focus-visible:border-[var(--focus-ring)] focus-visible:ring-3 focus-visible:ring-[var(--focus-ring)]/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-[var(--olho-clay-600)] aria-invalid:ring-3 aria-invalid:ring-[var(--olho-clay-600)]/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-[0_4px_10px_rgb(31_107_73_/_18%)] hover:bg-[var(--olho-pine-600)]",
-        primary: "bg-primary text-primary-foreground shadow-[0_4px_10px_rgb(31_107_73_/_18%)] hover:bg-[var(--olho-pine-600)]",
+        default: "bg-[var(--olho-pine-700)] text-white shadow-[0_4px_10px_rgb(31_107_73_/_18%)] hover:bg-[var(--olho-pine-600)]",
+        primary: "bg-[var(--olho-pine-700)] text-white shadow-[0_4px_10px_rgb(31_107_73_/_18%)] hover:bg-[var(--olho-pine-600)]",
         outline:
-          "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+          "border-[var(--olho-line)] bg-[var(--surface-card)] hover:bg-[var(--olho-mist)] hover:text-[var(--olho-ink-900)] aria-expanded:bg-[var(--olho-mist)] aria-expanded:text-[var(--olho-ink-900)]",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+          "bg-[var(--olho-sage-200)] text-[var(--olho-pine-900)] hover:bg-[color-mix(in_srgb,var(--olho-sage-200),var(--olho-pine-900)_5%)] aria-expanded:bg-[var(--olho-sage-200)] aria-expanded:text-[var(--olho-pine-900)]",
         ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
-        destructive: "bg-destructive text-white hover:bg-[color-mix(in_srgb,var(--destructive)_88%,black)] focus-visible:border-destructive/40 focus-visible:ring-destructive/20",
-        link: "text-primary underline-offset-4 hover:underline",
+          "hover:bg-[var(--olho-mist)] hover:text-[var(--olho-ink-900)] aria-expanded:bg-[var(--olho-mist)] aria-expanded:text-[var(--olho-ink-900)]",
+        destructive: "bg-[var(--olho-clay-600)] text-white hover:bg-[color-mix(in_srgb,var(--olho-clay-600)_88%,black)] focus-visible:border-[var(--olho-clay-600)]/40 focus-visible:ring-[var(--olho-clay-600)]/20",
+        link: "text-[var(--olho-pine-700)] underline-offset-4 hover:underline",
       },
       size: {
         default:

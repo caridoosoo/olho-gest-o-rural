@@ -3,10 +3,10 @@ import { Inbox } from 'lucide-react';
 
 export const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(
   ({ className = '', ...props }, ref) => (
-    <div className="relative w-full overflow-auto rounded-xl border border-border bg-card">
+    <div className="relative w-full overflow-auto rounded-xl border border-[var(--olho-line)] bg-[var(--olho-paper-50)]">
       <table
         ref={ref}
-        className={`w-full caption-bottom text-sm text-foreground ${className}`}
+        className={`w-full caption-bottom text-sm text-[var(--olho-ink-900)] ${className}`}
         {...props}
       />
     </div>
@@ -20,7 +20,7 @@ export const TableHeader = React.forwardRef<
 >(({ className = '', ...props }, ref) => (
   <thead
     ref={ref}
-    className={`bg-muted/40 border-b border-border text-xs font-semibold uppercase tracking-wider text-muted-foreground ${className}`}
+    className={`bg-[var(--olho-mist)]/40 border-b border-[var(--olho-line)] text-xs font-semibold uppercase tracking-wider text-[var(--olho-ink-600)] ${className}`}
     {...props}
   />
 ));
@@ -32,7 +32,7 @@ export const TableBody = React.forwardRef<
 >(({ className = '', ...props }, ref) => (
   <tbody
     ref={ref}
-    className={`divide-y divide-border ${className}`}
+    className={`divide-y divide-[var(--olho-line)] ${className}`}
     {...props}
   />
 ));
@@ -44,7 +44,7 @@ export const TableFooter = React.forwardRef<
 >(({ className = '', ...props }, ref) => (
   <tfoot
     ref={ref}
-    className={`border-t border-border bg-muted/30 font-medium text-foreground ${className}`}
+    className={`border-t border-[var(--olho-line)] bg-[var(--olho-mist)]/30 font-medium text-[var(--olho-ink-900)] ${className}`}
     {...props}
   />
 ));
@@ -56,7 +56,7 @@ export const TableRow = React.forwardRef<
 >(({ className = '', ...props }, ref) => (
   <tr
     ref={ref}
-    className={`transition-colors hover:bg-muted/40 ${className}`}
+    className={`transition-colors hover:bg-[var(--olho-mist)]/40 ${className}`}
     {...props}
   />
 ));
@@ -69,7 +69,7 @@ export const TableHead = React.forwardRef<
   <th
     ref={ref}
     scope="col"
-    className={`h-10 px-4 text-left align-middle font-semibold text-xs text-muted-foreground ${className}`}
+    className={`h-10 px-4 text-left align-middle font-semibold text-xs text-[var(--olho-ink-600)] ${className}`}
     {...props}
   />
 ));
@@ -89,7 +89,7 @@ export const TableCaption = React.forwardRef<
 >(({ className = '', ...props }, ref) => (
   <caption
     ref={ref}
-    className={`mt-4 text-xs text-muted-foreground ${className}`}
+    className={`mt-4 text-xs text-[var(--olho-ink-600)] ${className}`}
     {...props}
   />
 ));
@@ -105,14 +105,14 @@ export interface TableEmptyProps {
 export const TableEmpty: React.FC<TableEmptyProps> = ({
   colSpan,
   message = 'Nenhum registro encontrado.',
-  icon = <Inbox className="w-8 h-8 text-muted-foreground mb-2" />,
+  icon = <Inbox className="w-8 h-8 text-[var(--olho-ink-600)] mb-2" />,
   action,
 }) => (
   <tr>
     <td colSpan={colSpan} className="p-8 text-center">
       <div className="flex flex-col items-center justify-center">
         {icon}
-        <p className="text-sm font-medium text-muted-foreground">
+        <p className="text-sm font-medium text-[var(--olho-ink-600)]">
           {message}
         </p>
         {action && <div className="mt-3">{action}</div>}

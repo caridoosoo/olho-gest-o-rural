@@ -72,11 +72,11 @@ export const Dialog: React.FC<DialogProps> = ({
       {/* Dialog container */}
       <div
         ref={dialogRef}
-        className={`relative z-10 my-8 w-full ${maxWidths[maxWidth]} overflow-hidden rounded-2xl border border-[var(--olho-line)] bg-[var(--surface-card)] shadow-[var(--shadow-lg)] animate-slide-up`}
+        className={`relative z-10 my-8 w-full ${maxWidths[maxWidth]} overflow-hidden rounded-2xl border border-[var(--olho-line)] bg-[var(--olho-paper-50)] shadow-[var(--shadow-lg)] animate-slide-up`}
       >
         {/* Header */}
         {(title || showCloseButton) && (
-          <div className="flex items-start justify-between border-b border-border p-5 pb-4 md:p-6">
+          <div className="flex items-start justify-between border-b border-[var(--olho-line)] p-5 pb-4 md:p-6">
             <div className="space-y-1">
               {title && (
                 <h3
@@ -89,7 +89,7 @@ export const Dialog: React.FC<DialogProps> = ({
               {description && (
                 <p
                   id={descId}
-                  className="text-xs text-muted-foreground"
+                  className="text-xs text-[var(--olho-ink-600)]"
                 >
                   {description}
                 </p>
@@ -100,7 +100,7 @@ export const Dialog: React.FC<DialogProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                className="rounded-lg p-1.5 text-[var(--olho-ink-600)] transition-colors hover:bg-[var(--olho-mist)] hover:text-[var(--olho-ink-900)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]"
                 aria-label="Fechar janela modal"
               >
                 <X className="w-5 h-5" />
@@ -114,7 +114,7 @@ export const Dialog: React.FC<DialogProps> = ({
 
         {/* Footer */}
         {footer && (
-          <div className="flex items-center justify-end gap-3 border-t border-border bg-muted/30 p-5 pt-4 md:p-6">
+          <div className="flex items-center justify-end gap-3 border-t border-[var(--olho-line)] bg-[var(--olho-mist)]/30 p-5 pt-4 md:p-6">
             {footer}
           </div>
         )}
