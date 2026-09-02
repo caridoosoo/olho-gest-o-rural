@@ -54,7 +54,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
         <div
           id={tooltipId}
           role="tooltip"
-          className={`absolute z-50 whitespace-nowrap rounded-lg bg-[var(--color-verde-950)] px-2.5 py-1 text-xs font-medium text-[var(--color-creme-50)] shadow-md animate-fade-in pointer-events-none ${positions[position]}`}
+          className={`pointer-events-none absolute z-50 whitespace-nowrap rounded-lg bg-[var(--olho-pine-950)] px-2.5 py-1 text-xs font-medium text-white shadow-md animate-fade-in ${positions[position]}`}
         >
           {content}
         </div>

@@ -16,15 +16,15 @@ export function SprayingAdvisoryCard({ spraying }: SprayingAdvisoryCardProps) {
       case 'ideal':
         return {
           title: 'Janela de pulverização aberta (Condições ideais)',
-          bg: 'border-emerald-500/30 bg-emerald-950/20 text-emerald-300',
-          badgeBg: 'bg-emerald-500 text-white',
+          bg: 'border-primary/30 bg-primary/5 text-primary',
+          badgeBg: 'bg-primary text-primary-foreground',
           icon: CheckCircle2,
-          iconColor: 'text-emerald-400',
+          iconColor: 'text-primary',
         };
       case 'moderado':
         return {
           title: 'Janela com restrições (Atenção redobrada)',
-          bg: 'border-amber-500/30 bg-amber-950/20 text-amber-300',
+          bg: 'border-amber-500/30 bg-amber-50 text-amber-900',
           badgeBg: 'bg-amber-500 text-white',
           icon: AlertTriangle,
           iconColor: 'text-amber-400',
@@ -32,7 +32,7 @@ export function SprayingAdvisoryCard({ spraying }: SprayingAdvisoryCardProps) {
       case 'alto':
         return {
           title: 'Risco elevado de deriva ou evaporação',
-          bg: 'border-orange-500/30 bg-orange-950/20 text-orange-300',
+          bg: 'border-orange-500/30 bg-orange-50 text-orange-900',
           badgeBg: 'bg-orange-600 text-white',
           icon: AlertTriangle,
           iconColor: 'text-orange-400',
@@ -41,7 +41,7 @@ export function SprayingAdvisoryCard({ spraying }: SprayingAdvisoryCardProps) {
       default:
         return {
           title: 'Pulverização não recomendada (Risco crítico)',
-          bg: 'border-red-500/30 bg-red-950/20 text-red-300',
+          bg: 'border-red-500/30 bg-red-50 text-red-900',
           badgeBg: 'bg-red-600 text-white',
           icon: XCircle,
           iconColor: 'text-red-400',
@@ -62,24 +62,24 @@ export function SprayingAdvisoryCard({ spraying }: SprayingAdvisoryCardProps) {
               <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${config.badgeBg}`}>
                 {riskLevel}
               </span>
-              <h3 className="text-base font-bold text-stone-900 dark:text-white">
+              <h3 className="text-base font-semibold text-foreground">
                 {config.title}
               </h3>
             </div>
-            <p className="mt-1 text-xs text-stone-600 dark:text-stone-300">
+            <p className="mt-1 text-xs text-muted-foreground">
               {primaryReason}
             </p>
           </div>
         </div>
 
         {/* Delta T Gauge Display */}
-        <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 backdrop-blur-xs">
-          <Gauge className="h-5 w-5 text-emerald-400" />
+        <div className="flex items-center gap-3 rounded-xl border border-border bg-card/70 px-4 py-2.5">
+          <Gauge className="h-5 w-5 text-primary" />
           <div>
-            <div className="text-xs font-bold text-stone-900 dark:text-white">
+            <div className="text-xs font-bold text-foreground">
               Delta T: <span className="text-sm font-extrabold text-emerald-400">{deltaT}°C</span>
             </div>
-            <span className="text-[10px] text-stone-500 dark:text-stone-400">
+            <span className="text-[10px] text-muted-foreground">
               Faixa ideal Embrapa: 2.0°C - 6.0°C
             </span>
           </div>
@@ -87,10 +87,10 @@ export function SprayingAdvisoryCard({ spraying }: SprayingAdvisoryCardProps) {
       </div>
 
       {/* Advisory Breakdown */}
-      <div className="mt-5 grid grid-cols-1 gap-3 border-t border-stone-200/50 pt-4 dark:border-stone-800 sm:grid-cols-3">
-        <div className="rounded-xl bg-white/40 p-3 dark:bg-stone-900/40">
+      <div className="mt-5 grid grid-cols-1 gap-3 border-t border-border pt-4 sm:grid-cols-3">
+        <div className="rounded-xl bg-card/60 p-3">
           <span className="text-[10px] font-bold uppercase text-stone-500">Parâmetro Delta T</span>
-          <div className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-stone-800 dark:text-stone-200">
+          <div className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-foreground">
             {deltaTStatus === 'ideal' ? (
               <>
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
@@ -110,9 +110,9 @@ export function SprayingAdvisoryCard({ spraying }: SprayingAdvisoryCardProps) {
           </div>
         </div>
 
-        <div className="rounded-xl bg-white/40 p-3 dark:bg-stone-900/40">
+        <div className="rounded-xl bg-card/60 p-3">
           <span className="text-[10px] font-bold uppercase text-stone-500">Comportamento do vento</span>
-          <div className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-stone-800 dark:text-stone-200">
+          <div className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-foreground">
             {windStatus === 'ideal' ? (
               <>
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
@@ -132,9 +132,9 @@ export function SprayingAdvisoryCard({ spraying }: SprayingAdvisoryCardProps) {
           </div>
         </div>
 
-        <div className="rounded-xl bg-white/40 p-3 dark:bg-stone-900/40">
+        <div className="rounded-xl bg-card/60 p-3">
           <span className="text-[10px] font-bold uppercase text-stone-500">Recomendação técnica</span>
-          <p className="mt-0.5 text-xs font-semibold text-stone-800 dark:text-stone-200 truncate" title={recommendation}>
+          <p className="mt-0.5 text-xs font-semibold text-foreground truncate" title={recommendation}>
             {recommendation}
           </p>
         </div>

@@ -78,7 +78,7 @@ export function SubscriptionCard({
     }
     if (isTrial) {
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-dourado-500/10 px-3 py-1 text-xs font-semibold text-dourado-400 ring-1 ring-inset ring-dourado-500/20">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 ring-1 ring-inset ring-amber-500/20">
           <Clock className="h-3.5 w-3.5" />
           Período de teste (14 dias)
         </span>
@@ -107,9 +107,9 @@ export function SubscriptionCard({
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-borda-padrao bg-superficie-elevada p-6 shadow-sm sm:p-8">
+    <div className="overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
       {errorMessage && (
-        <div className="mb-6 flex items-start gap-3 rounded-xl border border-rose-500/30 bg-rose-950/40 p-4 text-sm text-rose-300">
+          <div className="mb-6 flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
           <AlertCircle className="h-5 w-5 shrink-0 text-rose-400" />
           <div>
             <p className="font-semibold">Erro no faturamento</p>
@@ -118,25 +118,25 @@ export function SubscriptionCard({
         </div>
       )}
 
-      <div className="flex flex-col justify-between gap-6 border-b border-borda-padrao pb-6 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-6 border-b border-border pb-6 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-3">
-            <h3 className="text-xl font-bold text-texto-primario sm:text-2xl">
+            <h3 className="font-display text-xl font-semibold text-foreground sm:text-2xl">
               {isPremiumActive || isTrial ? 'Produtor Premium' : 'Plano gratuito'}
             </h3>
             {getStatusBadge()}
           </div>
-          <p className="mt-1 text-xs text-texto-secundario sm:text-sm">
-            Organização: <strong className="text-texto-primario">{organizationName}</strong>
+          <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
+            Organização: <strong className="text-foreground">{organizationName}</strong>
           </p>
         </div>
 
         <div className="text-left sm:text-right">
-          <div className="text-2xl font-extrabold text-texto-primario sm:text-3xl">
+          <div className="text-2xl font-semibold text-foreground sm:text-3xl">
             {isPremiumActive ? 'R$ 97,00' : isTrial ? 'R$ 0,00' : 'R$ 0,00'}
-            <span className="text-xs font-normal text-texto-secundario sm:text-sm"> / mês</span>
+            <span className="text-xs font-normal text-muted-foreground sm:text-sm"> / mês</span>
           </div>
-          <p className="text-xs text-texto-suave">
+          <p className="text-xs text-muted-foreground">
             {isPremiumActive
               ? 'Cobrança mensal recorrente via Mercado Pago'
               : isTrial
@@ -147,13 +147,13 @@ export function SubscriptionCard({
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="flex items-start gap-3 rounded-xl border border-borda-suave bg-superficie-base p-4">
+        <div className="flex items-start gap-3 rounded-xl border border-border bg-muted/40 p-4">
           <Calendar className="mt-0.5 h-5 w-5 text-verde-500" />
           <div>
-            <p className="text-xs font-medium text-texto-suave">
+            <p className="text-xs font-medium text-muted-foreground">
               {isTrial ? 'Fim do teste gratuito' : 'Próxima renovação'}
             </p>
-            <p className="text-sm font-semibold text-texto-primario">
+            <p className="text-sm font-semibold text-foreground">
               {isTrial && entitlement.trialEnd
                 ? formatarDataExtenso(entitlement.trialEnd)
                 : entitlement.currentPeriodEnd
@@ -163,11 +163,11 @@ export function SubscriptionCard({
           </div>
         </div>
 
-        <div className="flex items-start gap-3 rounded-xl border border-borda-suave bg-superficie-base p-4">
+        <div className="flex items-start gap-3 rounded-xl border border-border bg-muted/40 p-4">
           <CreditCard className="mt-0.5 h-5 w-5 text-verde-500" />
           <div>
-            <p className="text-xs font-medium text-texto-suave">Método de pagamento</p>
-            <p className="text-sm font-semibold text-texto-primario">
+            <p className="text-xs font-medium text-muted-foreground">Método de pagamento</p>
+            <p className="text-sm font-semibold text-foreground">
               {subscription?.mercadopago_preapproval_id
                 ? 'Cartão de crédito (Mercado Pago)'
                 : 'Nenhum cartão cadastrado'}
@@ -175,19 +175,19 @@ export function SubscriptionCard({
           </div>
         </div>
 
-        <div className="flex items-start gap-3 rounded-xl border border-borda-suave bg-superficie-base p-4">
+        <div className="flex items-start gap-3 rounded-xl border border-border bg-muted/40 p-4">
           <ShieldCheck className="mt-0.5 h-5 w-5 text-verde-500" />
           <div>
-            <p className="text-xs font-medium text-texto-suave">Garantia e cancelamento</p>
-            <p className="text-sm font-semibold text-texto-primario">
+            <p className="text-xs font-medium text-muted-foreground">Garantia e cancelamento</p>
+            <p className="text-sm font-semibold text-foreground">
               Cancele quando quiser, sem fidelidade
             </p>
           </div>
         </div>
       </div>
 
-      <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-borda-padrao pt-6 sm:flex-row">
-        <div className="flex items-center gap-2 text-xs text-texto-suave">
+      <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 sm:flex-row">
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <ShieldCheck className="h-4 w-4 text-verde-500" />
           <span>Pagamentos protegidos com criptografia de 256 bits pelo Mercado Pago.</span>
         </div>
@@ -197,7 +197,7 @@ export function SubscriptionCard({
             type="button"
             onClick={handleCheckout}
             disabled={loading}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-verde-600 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-verde-500 focus:outline-none focus:ring-2 focus:ring-verde-400 focus:ring-offset-2 disabled:opacity-60 sm:w-auto"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:opacity-60 sm:w-auto"
           >
             {loading ? (
               <>

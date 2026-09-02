@@ -22,27 +22,27 @@ export function FinancialCharts({ summary }: FinancialChartsProps) {
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       {/* Monthly Bar Flow Chart */}
       <div className="olho-surface p-5 sm:p-6">
-        <div className="flex items-center justify-between border-b border-stone-200/80 pb-4 dark:border-stone-800">
+        <div className="flex items-center justify-between border-b border-border pb-4">
           <div className="flex items-center gap-2">
-            <BarChart3 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-            <h3 className="text-sm font-bold text-stone-900 dark:text-white">
+            <BarChart3 className="h-4 w-4 text-primary" />
+            <h3 className="text-sm font-semibold text-foreground">
               Fluxo mensal (Receitas vs Despesas)
             </h3>
           </div>
           <div className="flex items-center gap-3 text-xs">
             <div className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-              <span className="text-stone-600 dark:text-stone-300">Receitas</span>
+              <span className="text-muted-foreground">Receitas</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-red-500" />
-              <span className="text-stone-600 dark:text-stone-300">Despesas</span>
+              <span className="text-muted-foreground">Despesas</span>
             </div>
           </div>
         </div>
 
         {monthlyFlow.length === 0 ? (
-          <div className="flex h-56 items-center justify-center text-xs text-stone-400">
+          <div className="flex h-56 items-center justify-center text-xs text-muted-foreground">
             Nenhum lançamento registrado nos últimos meses.
           </div>
         ) : (
@@ -67,7 +67,7 @@ export function FinancialCharts({ summary }: FinancialChartsProps) {
                       className="w-3.5 rounded-t-md bg-red-500 transition-all hover:bg-red-400 sm:w-4"
                     />
                   </div>
-                  <span className="text-[10px] font-semibold text-stone-500 dark:text-stone-400 whitespace-nowrap">
+                  <span className="text-[10px] font-semibold text-muted-foreground whitespace-nowrap">
                     {m.monthName}
                   </span>
                 </div>
@@ -79,20 +79,20 @@ export function FinancialCharts({ summary }: FinancialChartsProps) {
 
       {/* Category Expense Distribution */}
       <div className="olho-surface p-5 sm:p-6">
-        <div className="flex items-center justify-between border-b border-stone-200/80 pb-4 dark:border-stone-800">
+        <div className="flex items-center justify-between border-b border-border pb-4">
           <div className="flex items-center gap-2">
-            <PieChart className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-            <h3 className="text-sm font-bold text-stone-900 dark:text-white">
+            <PieChart className="h-4 w-4 text-primary" />
+            <h3 className="text-sm font-semibold text-foreground">
               Distribuição por centro de custo
             </h3>
           </div>
-          <span className="text-xs text-stone-500">
+          <span className="text-xs text-muted-foreground">
             Total: {formatarMoeda(totalExpenses)}
           </span>
         </div>
 
         {topCategories.length === 0 ? (
-          <div className="flex h-56 items-center justify-center text-xs text-stone-400">
+          <div className="flex h-56 items-center justify-center text-xs text-muted-foreground">
             Nenhuma despesa categorizada até o momento.
           </div>
         ) : (
@@ -111,14 +111,14 @@ export function FinancialCharts({ summary }: FinancialChartsProps) {
               return (
                 <div key={cat.category_id} className="space-y-1">
                   <div className="flex items-center justify-between text-xs font-semibold">
-                    <span className="text-stone-800 dark:text-stone-200 truncate pr-2">
+                    <span className="text-foreground truncate pr-2">
                       {cat.category_name}
                     </span>
-                    <span className="text-stone-600 dark:text-stone-400 whitespace-nowrap">
+                    <span className="text-muted-foreground whitespace-nowrap">
                       {formatarMoeda(cat.total)} ({cat.percentage.toFixed(1)}%)
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-stone-100 dark:bg-stone-800">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
                     <div
                       style={{ width: `${Math.max(2, cat.percentage)}%` }}
                       className={`h-full rounded-full ${color}`}

@@ -178,28 +178,28 @@ export function CopilotChat({ farm, entitlement }: CopilotChatProps) {
   };
 
   return (
-    <div className="flex h-[calc(100vh-8rem)] flex-col overflow-hidden rounded-3xl border border-stone-800 bg-stone-950/95 text-stone-100 shadow-2xl backdrop-blur-2xl">
+    <div className="flex h-[calc(100vh-8rem)] flex-col overflow-hidden rounded-3xl border border-border bg-card text-foreground shadow-sm">
       {/* Header Bar */}
-      <div className="flex shrink-0 items-center justify-between border-b border-stone-800/80 bg-stone-900/60 px-6 py-4 backdrop-blur-md">
+      <div className="flex shrink-0 items-center justify-between border-b border-border bg-muted/30 px-6 py-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.2)]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-primary/30 bg-primary/10 text-primary">
             <Sparkles className="h-5 w-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-base font-extrabold tracking-tight text-white">Copilot Agro</h1>
-              <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.2 text-[10px] font-bold text-emerald-400">
+              <h1 className="text-base font-semibold tracking-tight text-foreground">Copilot Agro</h1>
+              <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.2 text-[10px] font-bold text-primary">
                 Premium
               </span>
             </div>
-            <p className="text-xs text-stone-400">
+            <p className="text-xs text-muted-foreground">
               Conectado a {farm.name} • Decisões agronômicas orientadas a dados
             </p>
           </div>
         </div>
 
         {entitlement?.isTrial && (
-          <div className="hidden items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-400 sm:flex">
+          <div className="hidden items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 sm:flex">
             <Clock className="h-3.5 w-3.5" />
             <span>Teste: {entitlement.trialDaysLeft} dias restantes</span>
           </div>
@@ -219,7 +219,7 @@ export function CopilotChat({ farm, entitlement }: CopilotChatProps) {
             className={`flex items-start gap-3.5 ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
           >
             {m.role === 'assistant' && (
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-emerald-500/30 bg-emerald-950/80 text-emerald-400 shadow-sm">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-primary/30 bg-primary/10 text-primary shadow-sm">
                 <Bot className="h-5 w-5" />
               </div>
             )}
@@ -227,23 +227,23 @@ export function CopilotChat({ farm, entitlement }: CopilotChatProps) {
             <div
               className={`relative max-w-2xl rounded-2xl p-4 sm:p-5 ${
                 m.role === 'user'
-                  ? 'border border-emerald-800/50 bg-emerald-950/60 text-emerald-50 shadow-sm'
-                  : 'border border-stone-800/90 bg-stone-900/90 text-stone-100 shadow-md'
+                  ? 'border border-primary/20 bg-primary/10 text-foreground shadow-sm'
+                  : 'border border-border bg-muted/30 text-foreground shadow-sm'
               }`}
             >
               {/* Header Info for Assistant */}
               {m.role === 'assistant' && (
-                <div className="mb-2 flex items-center justify-between border-b border-stone-800/80 pb-2 text-[11px] text-stone-400">
+                <div className="mb-2 flex items-center justify-between border-b border-border pb-2 text-[11px] text-muted-foreground">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-white">Copilot Agro</span>
+                    <span className="font-semibold text-foreground">Copilot Agro</span>
                     {m.confidence && (
                       <span
                         className={`rounded-md px-1.5 py-0.2 font-medium ${
                           m.confidence === 'high'
-                            ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                            ? 'bg-primary/10 text-primary border border-primary/20'
                             : m.confidence === 'medium'
                             ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
-                            : 'bg-stone-800 text-stone-400'
+                            : 'bg-muted text-muted-foreground'
                         }`}
                       >
                         {m.confidence === 'high' ? 'Alta precisão' : 'Dados parciais'}
@@ -265,12 +265,12 @@ export function CopilotChat({ farm, entitlement }: CopilotChatProps) {
                   {m.highlights.map((h, idx) => (
                     <div
                       key={idx}
-                      className="rounded-xl border border-stone-800/80 bg-stone-950/60 p-2.5 text-xs"
+                      className="rounded-xl border border-border bg-background p-2.5 text-xs"
                     >
-                      <span className="block text-[10px] font-semibold uppercase tracking-wider text-stone-400">
+                      <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                         {h.label}
                       </span>
-                      <strong className={`mt-0.5 block font-extrabold ${h.badgeClass || 'text-white'}`}>
+                      <strong className={`mt-0.5 block font-semibold ${h.badgeClass || 'text-foreground'}`}>
                         {h.value}
                       </strong>
                     </div>
@@ -280,12 +280,12 @@ export function CopilotChat({ farm, entitlement }: CopilotChatProps) {
 
               {/* Suggested Actions CTAs */}
               {m.suggestedActions && m.suggestedActions.length > 0 && (
-                <div className="mt-4 flex flex-wrap gap-2 border-t border-stone-800/80 pt-3">
+                <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-3">
                   {m.suggestedActions.map((act) => (
                     <Link
                       key={act.id}
                       href={act.targetUrl}
-                      className="flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-950/40 px-3 py-1.5 text-xs font-bold text-emerald-300 transition hover:bg-emerald-900/50"
+                      className="flex min-h-9 items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/5 px-3 py-1.5 text-xs font-bold text-primary transition hover:bg-primary/10"
                     >
                       <span>{act.title}</span>
                       <ArrowRight className="h-3 w-3" />
@@ -301,7 +301,7 @@ export function CopilotChat({ farm, entitlement }: CopilotChatProps) {
                     {m.sourcesUsed?.map((src, idx) => (
                       <span
                         key={idx}
-                        className="rounded-md bg-stone-950/80 px-1.5 py-0.5 font-medium text-stone-400 border border-stone-800/50"
+                        className="rounded-md bg-muted px-1.5 py-0.5 font-medium text-muted-foreground border border-border"
                       >
                         {src}
                       </span>
@@ -311,7 +311,7 @@ export function CopilotChat({ farm, entitlement }: CopilotChatProps) {
                   <button
                     onClick={() => copyToClipboard(m.id, m.content)}
                     aria-label="Copiar resposta para a área de transferência"
-                    className="flex items-center gap-1 rounded-md p-1 hover:bg-stone-800 text-stone-400 hover:text-stone-200 transition"
+                    className="flex items-center gap-1 rounded-md p-1 text-muted-foreground transition hover:bg-muted hover:text-foreground"
                   >
                     {copiedMessageId === m.id ? (
                       <>
@@ -330,7 +330,7 @@ export function CopilotChat({ farm, entitlement }: CopilotChatProps) {
             </div>
 
             {m.role === 'user' && (
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-emerald-500/30 bg-emerald-900/40 text-emerald-300 shadow-sm">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-primary/30 bg-primary/10 text-primary shadow-sm">
                 <User className="h-5 w-5" />
               </div>
             )}
@@ -340,13 +340,13 @@ export function CopilotChat({ farm, entitlement }: CopilotChatProps) {
         {/* Loading Shimmer Bubble */}
         {isLoading && (
           <div className="flex items-start gap-3.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-emerald-500/30 bg-emerald-950/80 text-emerald-400 shadow-sm">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-primary/30 bg-primary/10 text-primary shadow-sm">
               <Sparkles className="h-5 w-5 animate-spin" />
             </div>
-            <div className="rounded-2xl border border-stone-800 bg-stone-900/90 p-4 text-xs text-stone-300 shadow-md sm:text-sm">
+            <div className="rounded-2xl border border-border bg-muted/30 p-4 text-xs text-muted-foreground shadow-sm sm:text-sm">
               <div className="flex items-center gap-2">
                 <span className="inline-block h-2 w-2 animate-ping rounded-full bg-emerald-400" />
-                <span className="font-semibold text-stone-300">
+                  <span className="font-semibold text-foreground">
                   Analisando telemetria e registros da fazenda...
                 </span>
               </div>
@@ -356,7 +356,7 @@ export function CopilotChat({ farm, entitlement }: CopilotChatProps) {
 
         {/* Error Notification */}
         {errorMsg && (
-          <div className="flex items-center justify-between rounded-2xl border border-red-500/30 bg-red-950/40 p-4 text-xs text-red-200">
+          <div className="flex items-center justify-between rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-xs text-destructive">
             <div className="flex items-center gap-2">
               <AlertCircle className="h-4 w-4 text-red-400 shrink-0" />
               <span>{errorMsg}</span>
@@ -375,15 +375,15 @@ export function CopilotChat({ farm, entitlement }: CopilotChatProps) {
       </div>
 
       {/* Suggestion Chips */}
-      <div className="border-t border-stone-800/80 bg-stone-950/80 px-4 py-2.5 sm:px-6">
+      <div className="border-t border-border bg-muted/20 px-4 py-2.5 sm:px-6">
         <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-          <span className="shrink-0 text-[11px] font-semibold text-stone-500">Sugestões:</span>
+          <span className="shrink-0 text-[11px] font-semibold text-muted-foreground">Sugestões:</span>
           {DEFAULT_SUGGESTION_CHIPS.map((chip, idx) => (
             <button
               key={idx}
               disabled={isLoading}
               onClick={() => handleSendMessage(chip)}
-              className="shrink-0 rounded-full border border-stone-800 bg-stone-900/80 px-3 py-1 text-xs font-medium text-stone-300 transition hover:border-emerald-500/40 hover:bg-stone-800 hover:text-white disabled:opacity-50"
+              className="min-h-9 shrink-0 rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-muted-foreground transition hover:border-primary/40 hover:bg-primary/5 hover:text-foreground disabled:opacity-50"
             >
               {chip}
             </button>
@@ -392,7 +392,7 @@ export function CopilotChat({ farm, entitlement }: CopilotChatProps) {
       </div>
 
       {/* Input Form Bar */}
-      <div className="shrink-0 border-t border-stone-800/80 bg-stone-900/90 p-3 sm:p-4">
+      <div className="shrink-0 border-t border-border bg-card p-3 sm:p-4">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -408,7 +408,7 @@ export function CopilotChat({ farm, entitlement }: CopilotChatProps) {
               onChange={(e) => setInputPrompt(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder={`Pergunte ao Copilot Agro sobre ${farm.name}... (Pressione Enter para enviar)`}
-              className="w-full resize-none rounded-2xl border border-stone-800 bg-stone-950/90 px-4 py-3 text-xs text-white placeholder-stone-500 shadow-inner focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 sm:text-sm"
+              className="w-full resize-none rounded-2xl border border-input bg-background px-4 py-3 text-xs text-foreground placeholder:text-muted-foreground shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring sm:text-sm"
               disabled={isLoading}
             />
           </div>
@@ -417,7 +417,7 @@ export function CopilotChat({ farm, entitlement }: CopilotChatProps) {
             type="submit"
             disabled={!inputPrompt.trim() || isLoading}
             aria-label="Enviar pergunta ao Copilot Agro"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-500 text-stone-950 font-bold shadow-[0_0_15px_rgba(16,185,129,0.3)] transition hover:bg-emerald-400 disabled:opacity-40 disabled:hover:bg-emerald-500"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground font-bold shadow-sm transition hover:bg-primary/90 disabled:opacity-40"
           >
             <Send className="h-4 w-4" />
           </button>

@@ -54,40 +54,40 @@ export function PlanComparison({ entitlement, organizationId }: PlanComparisonPr
   return (
     <div className="space-y-6">
       <div className="text-center">
-        <h3 className="text-xl font-bold text-texto-primario sm:text-2xl">
+        <h3 className="font-display text-xl font-semibold text-foreground sm:text-2xl">
           Compare os planos do OLHO Gestão Rural
         </h3>
-        <p className="mx-auto mt-2 max-w-2xl text-xs text-texto-secundario sm:text-sm">
+        <p className="mx-auto mt-2 max-w-2xl text-xs text-muted-foreground sm:text-sm">
           Escolha a solução ideal para a escala e complexidade da sua operação agropecuária.
         </p>
       </div>
 
       {errorMessage && (
-        <div className="mx-auto max-w-xl rounded-xl border border-rose-500/30 bg-rose-950/40 p-4 text-center text-xs text-rose-300 sm:text-sm">
+        <div className="mx-auto max-w-xl rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-center text-xs text-destructive sm:text-sm">
           {errorMessage}
         </div>
       )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Free Plan Card */}
-        <div className="relative flex flex-col justify-between rounded-2xl border border-borda-padrao bg-superficie-elevada p-6 shadow-sm sm:p-8">
+        <div className="relative flex flex-col justify-between rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
           <div>
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="text-lg font-bold text-texto-primario">{freePlan.name}</h4>
-                <p className="mt-1 text-xs text-texto-secundario">{freePlan.description}</p>
+                <h4 className="text-lg font-semibold text-foreground">{freePlan.name}</h4>
+                <p className="mt-1 text-xs text-muted-foreground">{freePlan.description}</p>
               </div>
-              <span className="rounded-full bg-superficie-base px-3 py-1 text-xs font-semibold text-texto-secundario">
+              <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
                 Essencial
               </span>
             </div>
 
-            <div className="mt-6 border-b border-borda-padrao pb-6">
-              <div className="text-3xl font-extrabold text-texto-primario">
+            <div className="mt-6 border-b border-border pb-6">
+              <div className="text-3xl font-semibold text-foreground">
                 R$ 0
-                <span className="text-sm font-normal text-texto-secundario"> / mês</span>
+                <span className="text-sm font-normal text-muted-foreground"> / mês</span>
               </div>
-              <p className="mt-1 text-xs text-texto-suave">Sem custos ou compromissos</p>
+              <p className="mt-1 text-xs text-muted-foreground">Sem custos ou compromissos</p>
             </div>
 
             <ul className="mt-6 space-y-3.5">
@@ -98,13 +98,13 @@ export function PlanComparison({ entitlement, organizationId }: PlanComparisonPr
                       <Check className="h-3.5 w-3.5" />
                     </div>
                   ) : (
-                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-superficie-base text-texto-suave">
+                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
                       <X className="h-3.5 w-3.5" />
                     </div>
                   )}
                   <span
                     className={
-                      feature.included ? 'text-texto-primario' : 'text-texto-suave line-through'
+                      feature.included ? 'text-foreground' : 'text-muted-foreground line-through'
                     }
                   >
                     {feature.name}
@@ -118,7 +118,7 @@ export function PlanComparison({ entitlement, organizationId }: PlanComparisonPr
             <button
               type="button"
               disabled
-              className="w-full rounded-xl border border-borda-padrao bg-superficie-base px-4 py-3 text-xs font-semibold text-texto-secundario sm:text-sm"
+              className="min-h-11 w-full rounded-xl border border-border bg-muted px-4 py-3 text-xs font-semibold text-muted-foreground sm:text-sm"
             >
               {!isPremiumActive && !entitlement.isTrial ? 'Plano atual' : 'Plano gratuito'}
             </button>
@@ -126,8 +126,8 @@ export function PlanComparison({ entitlement, organizationId }: PlanComparisonPr
         </div>
 
         {/* Premium Plan Card */}
-        <div className="relative flex flex-col justify-between rounded-2xl border-2 border-verde-500/50 bg-gradient-to-b from-verde-900/20 via-superficie-elevada to-superficie-elevada p-6 shadow-md sm:p-8">
-          <div className="absolute -top-3 right-6 inline-flex items-center gap-1.5 rounded-full bg-verde-600 px-3.5 py-1 text-xs font-bold text-white shadow-sm">
+        <div className="relative flex flex-col justify-between rounded-2xl border-2 border-primary/40 bg-card p-6 shadow-md sm:p-8">
+          <div className="absolute -top-3 right-6 inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-1 text-xs font-bold text-primary-foreground shadow-sm">
             <Sparkles className="h-3.5 w-3.5" />
             Recomendado
           </div>
@@ -135,17 +135,17 @@ export function PlanComparison({ entitlement, organizationId }: PlanComparisonPr
           <div>
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="text-lg font-bold text-verde-300">{premiumPlan.name}</h4>
-                <p className="mt-1 text-xs text-texto-secundario">{premiumPlan.description}</p>
+                <h4 className="text-lg font-semibold text-primary">{premiumPlan.name}</h4>
+                <p className="mt-1 text-xs text-muted-foreground">{premiumPlan.description}</p>
               </div>
             </div>
 
-            <div className="mt-6 border-b border-borda-padrao pb-6">
-              <div className="text-3xl font-extrabold text-texto-primario">
+            <div className="mt-6 border-b border-border pb-6">
+              <div className="text-3xl font-semibold text-foreground">
                 R$ 97,00
-                <span className="text-sm font-normal text-texto-secundario"> / mês</span>
+                <span className="text-sm font-normal text-muted-foreground"> / mês</span>
               </div>
-              <p className="mt-1 text-xs text-dourado-400">
+              <p className="mt-1 text-xs text-amber-700">
                 14 dias de teste sem cartão • Cancele quando quiser
               </p>
             </div>
@@ -156,7 +156,7 @@ export function PlanComparison({ entitlement, organizationId }: PlanComparisonPr
                   <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-verde-500/20 text-verde-400">
                     <Check className="h-3.5 w-3.5" />
                   </div>
-                  <span className="font-medium text-texto-primario">{feature.name}</span>
+                  <span className="font-medium text-foreground">{feature.name}</span>
                 </li>
               ))}
             </ul>
@@ -164,7 +164,7 @@ export function PlanComparison({ entitlement, organizationId }: PlanComparisonPr
 
           <div className="mt-8 pt-6">
             {isPremiumActive ? (
-              <div className="w-full rounded-xl bg-emerald-500/10 py-3 text-center text-xs font-semibold text-emerald-400 ring-1 ring-inset ring-emerald-500/20 sm:text-sm">
+              <div className="w-full rounded-xl bg-primary/10 py-3 text-center text-xs font-semibold text-primary ring-1 ring-inset ring-primary/20 sm:text-sm">
                 Seu plano atual ativo
               </div>
             ) : (
@@ -172,7 +172,7 @@ export function PlanComparison({ entitlement, organizationId }: PlanComparisonPr
                 type="button"
                 onClick={handleCheckout}
                 disabled={loading}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-verde-600 px-4 py-3 text-xs font-bold text-white shadow-md transition hover:bg-verde-500 focus:outline-none focus:ring-2 focus:ring-verde-400 focus:ring-offset-2 disabled:opacity-60 sm:text-sm"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-xs font-bold text-primary-foreground shadow-sm transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:opacity-60 sm:text-sm"
               >
                 {loading ? (
                   <>

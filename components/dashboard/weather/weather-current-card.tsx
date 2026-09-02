@@ -34,29 +34,29 @@ export function WeatherCurrentCard({
   const thiInfo = getThiLabel(current.thermalComfortIndex);
 
   return (
-    <div className="rounded-2xl border border-stone-200/80 bg-white p-6 shadow-sm dark:border-stone-800 dark:bg-stone-900/50">
-      <div className="flex flex-col justify-between gap-4 border-b border-stone-200/80 pb-5 dark:border-stone-800 sm:flex-row sm:items-center">
+    <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+      <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 sm:flex-row sm:items-center">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+          <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             Telemetria em tempo real
           </span>
-          <h2 className="text-xl font-extrabold text-stone-900 dark:text-white">
+          <h2 className="font-display text-xl font-semibold text-foreground">
             {municipality || 'Sede da Fazenda'}{stateCode ? `, ${stateCode}` : ''}
           </h2>
-          <p className="text-xs text-stone-500 dark:text-stone-400">
+          <p className="text-xs text-muted-foreground">
             {current.weatherDescription} • Atualizado recentemente
           </p>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-500 dark:bg-amber-500/20">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-700">
             {current.isDay ? <Sun className="h-8 w-8" /> : <CloudSun className="h-8 w-8" />}
           </div>
           <div>
-            <div className="text-3xl font-black tracking-tight text-stone-900 dark:text-white">
+            <div className="text-3xl font-semibold tracking-tight text-foreground">
               {current.temperatureC}°C
             </div>
-            <span className="text-xs text-stone-500">
+            <span className="text-xs text-muted-foreground">
               Ponto de orvalho: {current.dewPointC}°C
             </span>
           </div>
@@ -66,41 +66,41 @@ export function WeatherCurrentCard({
       {/* Grid of Micro-sensors */}
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
         {/* Umidade Relativa */}
-        <div className="rounded-xl border border-stone-100 bg-stone-50/70 p-3.5 dark:border-stone-800 dark:bg-stone-800/40">
+        <div className="rounded-xl border border-border bg-muted/30 p-3.5">
           <div className="flex items-center gap-1.5 text-xs text-stone-500">
             <Droplets className="h-4 w-4 text-blue-500" />
             <span>Umidade do ar</span>
           </div>
-          <div className="mt-1 text-lg font-bold text-stone-900 dark:text-white">
+          <div className="mt-1 text-lg font-semibold text-foreground">
             {current.relativeHumidity}%
           </div>
         </div>
 
         {/* Velocidade do Vento */}
-        <div className="rounded-xl border border-stone-100 bg-stone-50/70 p-3.5 dark:border-stone-800 dark:bg-stone-800/40">
+        <div className="rounded-xl border border-border bg-muted/30 p-3.5">
           <div className="flex items-center gap-1.5 text-xs text-stone-500">
             <Wind className="h-4 w-4 text-teal-500" />
             <span>Vento / Rajadas</span>
           </div>
-          <div className="mt-1 text-lg font-bold text-stone-900 dark:text-white">
+          <div className="mt-1 text-lg font-semibold text-foreground">
             {current.windSpeedKmH} <span className="text-xs font-normal text-stone-500">km/h</span>{' '}
             <span className="text-xs text-stone-400">({current.windGustsKmH} km/h)</span>
           </div>
         </div>
 
         {/* Precipitação Atual */}
-        <div className="rounded-xl border border-stone-100 bg-stone-50/70 p-3.5 dark:border-stone-800 dark:bg-stone-800/40">
+        <div className="rounded-xl border border-border bg-muted/30 p-3.5">
           <div className="flex items-center gap-1.5 text-xs text-stone-500">
             <CloudRain className="h-4 w-4 text-blue-600" />
             <span>Precipitação</span>
           </div>
-          <div className="mt-1 text-lg font-bold text-stone-900 dark:text-white">
+          <div className="mt-1 text-lg font-semibold text-foreground">
             {current.precipitationMm} <span className="text-xs font-normal text-stone-500">mm</span>
           </div>
         </div>
 
         {/* Conforto Bovino (THI) */}
-        <div className="rounded-xl border border-stone-100 bg-stone-50/70 p-3.5 dark:border-stone-800 dark:bg-stone-800/40">
+        <div className="rounded-xl border border-border bg-muted/30 p-3.5">
           <div className="flex items-center gap-1.5 text-xs text-stone-500">
             <Activity className="h-4 w-4 text-amber-500" />
             <span>Índice THI Rebanho</span>

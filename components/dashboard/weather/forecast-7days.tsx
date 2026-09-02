@@ -13,21 +13,21 @@ export function Forecast7Days({ forecast }: Forecast7DaysProps) {
   const getRiskBadge = (risk: DailyForecast['sprayingRisk']) => {
     switch (risk) {
       case 'ideal':
-        return <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">Pulverização Ideal</span>;
+        return <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[9px] font-bold text-primary">Pulverização Ideal</span>;
       case 'moderado':
-        return <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[9px] font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">Atenção</span>;
+        return <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[9px] font-bold text-amber-800">Atenção</span>;
       case 'alto':
       case 'critico':
       default:
-        return <span className="rounded-full bg-red-100 px-2 py-0.5 text-[9px] font-bold text-red-800 dark:bg-red-950/60 dark:text-red-300">Evitar</span>;
+        return <span className="rounded-full bg-red-50 px-2 py-0.5 text-[9px] font-bold text-red-800">Evitar</span>;
     }
   };
 
   return (
-    <div className="rounded-2xl border border-stone-200/80 bg-white p-6 shadow-sm dark:border-stone-800 dark:bg-stone-900/50">
-      <div className="flex items-center gap-2 border-b border-stone-200/80 pb-4 dark:border-stone-800">
-        <Calendar className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-        <h3 className="text-sm font-bold text-stone-900 dark:text-white">
+    <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+      <div className="flex items-center gap-2 border-b border-border pb-4">
+        <Calendar className="h-4 w-4 text-primary" />
+        <h3 className="text-sm font-semibold text-foreground">
           Previsão estendida para 7 dias & Janelas operacionais
         </h3>
       </div>
@@ -36,10 +36,10 @@ export function Forecast7Days({ forecast }: Forecast7DaysProps) {
         {forecast.map((day) => (
           <div
             key={day.date}
-            className="flex flex-col items-center justify-between rounded-xl border border-stone-100 bg-stone-50/70 p-3 text-center transition hover:border-emerald-500 hover:bg-white dark:border-stone-800 dark:bg-stone-800/40 dark:hover:border-emerald-500"
+            className="flex flex-col items-center justify-between rounded-xl border border-border bg-muted/30 p-3 text-center transition hover:border-primary hover:bg-card"
           >
             <div>
-              <span className="text-xs font-bold text-stone-900 dark:text-white">
+              <span className="text-xs font-semibold text-foreground">
                 {day.weekday}
               </span>
               <p className="text-[10px] text-stone-400">
@@ -49,13 +49,13 @@ export function Forecast7Days({ forecast }: Forecast7DaysProps) {
 
             <div className="my-3 flex flex-col items-center">
               <div className="flex flex-col items-end gap-0.5 text-sm sm:flex-row sm:items-baseline sm:gap-2">
-                <span className="font-semibold text-stone-800 dark:text-stone-200">{day.tempMaxC}º</span>
+                <span className="font-semibold text-foreground">{day.tempMaxC}º</span>
                 <span className="text-xs text-stone-400 sm:text-sm">{day.tempMinC}º</span>
               </div>
             </div>
 
             <div className="space-y-1.5 w-full">
-              <div className="flex items-center justify-center gap-1 text-[10px] text-blue-600 dark:text-blue-400">
+              <div className="flex items-center justify-center gap-1 text-[10px] text-sky-700">
                 <CloudRain className="h-3 w-3" />
                 <span>{day.precipitationSumMm} mm</span>
               </div>

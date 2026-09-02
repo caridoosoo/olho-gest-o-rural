@@ -64,7 +64,7 @@ export const Dialog: React.FC<DialogProps> = ({
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-stone-950/60 backdrop-blur-sm transition-opacity animate-fade-in"
+        className="fixed inset-0 bg-[rgb(12_28_20_/_0.58)] transition-opacity animate-fade-in"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -72,7 +72,7 @@ export const Dialog: React.FC<DialogProps> = ({
       {/* Dialog container */}
       <div
         ref={dialogRef}
-        className={`relative w-full ${maxWidths[maxWidth]} bg-[var(--surface-card)] border border-[var(--color-creme-400)]/80 rounded-2xl shadow-xl z-10 my-8 overflow-hidden animate-slide-up dark:bg-[var(--surface-card)] dark:border-[var(--color-verde-750)]`}
+        className={`relative z-10 my-8 w-full ${maxWidths[maxWidth]} overflow-hidden rounded-2xl border border-[var(--olho-line)] bg-[var(--surface-card)] shadow-[var(--shadow-lg)] animate-slide-up`}
       >
         {/* Header */}
         {(title || showCloseButton) && (
@@ -81,7 +81,7 @@ export const Dialog: React.FC<DialogProps> = ({
               {title && (
                 <h3
                   id={titleId}
-                  className="text-lg font-semibold text-[var(--color-cinza-900)] dark:text-[var(--color-creme-50)]"
+                  className="text-lg font-semibold text-[var(--olho-ink-900)]"
                 >
                   {title}
                 </h3>

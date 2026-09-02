@@ -32,7 +32,7 @@ export const Skeleton: React.FC<SkeletonProps> = ({
       aria-hidden="true"
       aria-busy="true"
       style={customStyle}
-      className={`animate-pulse bg-[var(--color-creme-300)]/70 dark:bg-[var(--color-verde-900)]/60 ${variants[variant]} ${className}`}
+      className={`animate-pulse bg-[var(--olho-mist)] ${variants[variant]} ${className}`}
       {...props}
     />
   );

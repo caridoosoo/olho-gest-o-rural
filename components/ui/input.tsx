@@ -41,7 +41,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-xs font-semibold text-[var(--color-cinza-700)] dark:text-[var(--color-creme-200)]"
+            className="block text-xs font-semibold text-[var(--olho-ink-900)]"
           >
             {label}
             {required && <span className="text-[var(--color-perigo-500)] ml-0.5">*</span>}
@@ -63,13 +63,13 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             required={required}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? errorId : helperText ? helperId : undefined}
-            className={`w-full rounded-lg border bg-[var(--surface-card)] text-sm text-[var(--color-cinza-900)] placeholder:text-[var(--color-cinza-400)] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-[var(--color-creme-200)] dark:bg-[var(--surface-card)] dark:text-[var(--color-creme-50)] dark:placeholder:text-[var(--color-cinza-500)] ${
+            className={`w-full rounded-xl border bg-[var(--surface-card)] text-sm text-[var(--olho-ink-900)] placeholder:text-[var(--olho-ink-600)] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-[var(--olho-mist)] ${
               addonLeft ? 'pl-10' : 'pl-3.5'
             } ${addonRight || isPassword ? 'pr-10' : 'pr-3.5'} ${
               error
-                ? 'border-[var(--color-perigo-500)] focus:border-[var(--color-perigo-500)] focus:ring-[var(--color-perigo-500)]/30'
-                : 'border-[var(--color-creme-400)] hover:border-[var(--color-creme-500)] focus:border-[var(--color-verde-600)] focus:ring-[var(--color-verde-600)]/25 dark:border-[var(--color-verde-750)] dark:hover:border-[var(--color-verde-600)]'
-            } py-2.5 h-10 ${className}`}
+                ? 'border-[var(--olho-clay-600)] focus:border-[var(--olho-clay-600)] focus:ring-[var(--olho-clay-600)]/30'
+                : 'border-[var(--olho-line)] hover:border-[var(--olho-sage-500)] focus:border-[var(--olho-pine-700)]'
+            } py-2.5 min-h-11 ${className}`}
             {...props}
           />
 
@@ -92,7 +92,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         </div>
 
         {error && (
-          <p id={errorId} role="alert" className="text-xs text-[var(--color-perigo-500)] font-medium">
+            <p id={errorId} role="alert" className="text-xs font-medium text-[var(--olho-clay-600)]">
             {error}
           </p>
         )}
