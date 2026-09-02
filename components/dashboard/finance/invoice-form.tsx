@@ -172,14 +172,14 @@ export function InvoiceForm({ farmId, categories, initialParsedData }: InvoiceFo
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Type Toggle */}
-      <div className="flex rounded-xl bg-muted p-1">
+      <div className="flex rounded-xl bg-[var(--olho-mist)] p-1">
         <button
           type="button"
           onClick={() => setEntryType('expense')}
           className={`flex-1 rounded-lg py-2 text-xs font-bold transition ${
             entryType === 'expense'
-              ? 'bg-red-600 text-white shadow-sm'
-              : 'text-muted-foreground hover:text-foreground'
+              ? 'bg-[var(--olho-clay-600)] text-white shadow-[var(--shadow-xs)]'
+              : 'text-[var(--olho-ink-600)] hover:text-[var(--olho-ink-900)]'
           }`}
         >
           Despesa (Saída)
@@ -189,8 +189,8 @@ export function InvoiceForm({ farmId, categories, initialParsedData }: InvoiceFo
           onClick={() => setEntryType('revenue')}
           className={`flex-1 rounded-lg py-2 text-xs font-bold transition ${
             entryType === 'revenue'
-              ? 'bg-emerald-600 text-white shadow-sm'
-              : 'text-muted-foreground hover:text-foreground'
+              ? 'bg-[var(--olho-pine-700)] text-white shadow-[var(--shadow-xs)]'
+              : 'text-[var(--olho-ink-600)] hover:text-[var(--olho-ink-900)]'
           }`}
         >
           Receita (Entrada)
@@ -199,9 +199,9 @@ export function InvoiceForm({ farmId, categories, initialParsedData }: InvoiceFo
 
       {/* Suggested Category Banner */}
       {suggestedCatId && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--olho-amber-500)]/30 bg-[var(--olho-amber-500)]/10 p-3 text-xs text-[var(--olho-amber-500)]">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-amber-700 shrink-0" />
+            <Sparkles className="h-4 w-4 shrink-0" />
             <span>
               Sugestão automática:{' '}
               <strong>
@@ -212,7 +212,7 @@ export function InvoiceForm({ farmId, categories, initialParsedData }: InvoiceFo
           <button
             type="button"
             onClick={() => applySuggestion(suggestedCatId)}
-            className="min-h-9 rounded-lg bg-amber-600 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-amber-700"
+            className="min-h-9 rounded-lg bg-[var(--olho-amber-500)] px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-[var(--olho-amber-500)]/90"
           >
             Aplicar
           </button>
@@ -220,11 +220,11 @@ export function InvoiceForm({ farmId, categories, initialParsedData }: InvoiceFo
       )}
 
       {/* Grid of Inputs */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="col-span-full border-b border-border pb-2 pt-1"><p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Identificação do documento</p></div>
+<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="col-span-full border-b border-[var(--olho-line)] pb-2 pt-1"><p className="text-[10px] font-bold uppercase tracking-wider text-[var(--olho-ink-600)]">Identificação do documento</p></div>
         {/* Document Number */}
         <div>
-          <label className="block text-xs font-semibold text-foreground">
+          <label className="block text-xs font-semibold text-[var(--olho-ink-900)]">
             Número da NF / Documento *
           </label>
           <input
@@ -233,13 +233,13 @@ export function InvoiceForm({ farmId, categories, initialParsedData }: InvoiceFo
             value={documentNumber}
             onChange={(e) => setDocumentNumber(e.target.value)}
             placeholder="Ex: 001.245 ou Recibo 42"
-          className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
+            className="mt-1 w-full rounded-xl border border-[var(--olho-line)] bg-[var(--olho-paper-50)] px-3 py-2 text-xs font-medium text-[var(--olho-ink-900)] shadow-[var(--shadow-xs)] outline-none transition focus:border-[var(--olho-pine-700)] focus:ring-1 focus:ring-[var(--olho-pine-700)]"
           />
         </div>
 
         {/* Issue Date */}
         <div>
-          <label className="block text-xs font-semibold text-foreground">
+          <label className="block text-xs font-semibold text-[var(--olho-ink-900)]">
             Data de emissão *
           </label>
           <input
@@ -247,13 +247,13 @@ export function InvoiceForm({ farmId, categories, initialParsedData }: InvoiceFo
             required
             value={issueDate}
             onChange={(e) => setIssueDate(e.target.value)}
-          className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
+            className="mt-1 w-full rounded-xl border border-[var(--olho-line)] bg-[var(--olho-paper-50)] px-3 py-2 text-xs font-medium text-[var(--olho-ink-900)] shadow-[var(--shadow-xs)] outline-none transition focus:border-[var(--olho-pine-700)] focus:ring-1 focus:ring-[var(--olho-pine-700)]"
           />
         </div>
 
         {/* Total Amount */}
         <div>
-          <label className="block text-xs font-semibold text-foreground">
+          <label className="block text-xs font-semibold text-[var(--olho-ink-900)]">
             Valor total (R$) *
           </label>
           <input
@@ -262,14 +262,14 @@ export function InvoiceForm({ farmId, categories, initialParsedData }: InvoiceFo
             value={totalAmount}
             onChange={(e) => setTotalAmount(e.target.value)}
             placeholder="Ex: 1540.50"
-          className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
+            className="mt-1 w-full rounded-xl border border-[var(--olho-line)] bg-[var(--olho-paper-50)] px-3 py-2 text-xs font-medium text-[var(--olho-ink-900)] shadow-[var(--shadow-xs)] outline-none transition focus:border-[var(--olho-pine-700)] focus:ring-1 focus:ring-[var(--olho-pine-700)]"
           />
         </div>
 
         {/* Party Name */}
-        <div className="col-span-full border-b border-border pb-2 pt-2"><p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Origem e classificação</p></div>
+        <div className="col-span-full border-b border-[var(--olho-line)] pb-2 pt-2"><p className="text-[10px] font-bold uppercase tracking-wider text-[var(--olho-ink-600)]">Origem e classificação</p></div>
         <div>
-          <label className="block text-xs font-semibold text-foreground">
+          <label className="block text-xs font-semibold text-[var(--olho-ink-900)]">
             {entryType === 'expense' ? 'Fornecedor' : 'Cliente / Comprador'}
           </label>
           <input
@@ -277,13 +277,13 @@ export function InvoiceForm({ farmId, categories, initialParsedData }: InvoiceFo
             value={partyName}
             onChange={(e) => setPartyName(e.target.value)}
             placeholder="Ex: Agropecuária Centro-Oeste"
-          className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
+            className="mt-1 w-full rounded-xl border border-[var(--olho-line)] bg-[var(--olho-paper-50)] px-3 py-2 text-xs font-medium text-[var(--olho-ink-900)] shadow-[var(--shadow-xs)] outline-none transition focus:border-[var(--olho-pine-700)] focus:ring-1 focus:ring-[var(--olho-pine-700)]"
           />
         </div>
 
         {/* Party CNPJ/CPF */}
         <div>
-          <label className="block text-xs font-semibold text-foreground">
+          <label className="block text-xs font-semibold text-[var(--olho-ink-900)]">
             CPF / CNPJ (Opcional)
           </label>
           <input
@@ -291,7 +291,7 @@ export function InvoiceForm({ farmId, categories, initialParsedData }: InvoiceFo
             value={partyTaxId}
             onChange={(e) => setPartyTaxId(e.target.value)}
             placeholder="Ex: 00.000.000/0001-00"
-          className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
+            className="mt-1 w-full rounded-xl border border-[var(--olho-line)] bg-[var(--olho-paper-50)] px-3 py-2 text-xs font-medium text-[var(--olho-ink-900)] shadow-[var(--shadow-xs)] outline-none transition focus:border-[var(--olho-pine-700)] focus:ring-1 focus:ring-[var(--olho-pine-700)]"
           />
         </div>
 
@@ -299,14 +299,14 @@ export function InvoiceForm({ farmId, categories, initialParsedData }: InvoiceFo
 
         {/* Subitem Name */}
         <div>
-          <label className="block text-xs font-semibold text-foreground">
+          <label className="block text-xs font-semibold text-[var(--olho-ink-900)]">
             Subitem / Insumo
           </label>
           {subitems.length > 0 ? (
             <select
               value={subitemName}
               onChange={(e) => setSubitemName(e.target.value)}
-          className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
+              className="mt-1 w-full rounded-xl border border-[var(--olho-line)] bg-[var(--olho-paper-50)] px-3 py-2 text-xs font-medium text-[var(--olho-ink-900)] shadow-[var(--shadow-xs)] outline-none transition focus:border-[var(--olho-pine-700)] focus:ring-1 focus:ring-[var(--olho-pine-700)]"
             >
               <option value="">Selecione ou digite abaixo...</option>
               {subitems.map((it) => (
@@ -321,14 +321,14 @@ export function InvoiceForm({ farmId, categories, initialParsedData }: InvoiceFo
               value={subitemName}
               onChange={(e) => setSubitemName(e.target.value)}
               placeholder="Ex: Sal mineral 60kg"
-          className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
+              className="mt-1 w-full rounded-xl border border-[var(--olho-line)] bg-[var(--olho-paper-50)] px-3 py-2 text-xs font-medium text-[var(--olho-ink-900)] shadow-[var(--shadow-xs)] outline-none transition focus:border-[var(--olho-pine-700)] focus:ring-1 focus:ring-[var(--olho-pine-700)]"
             />
           )}
         </div>
 
         {/* Quantity */}
         <div>
-          <label className="block text-xs font-semibold text-foreground">
+          <label className="block text-xs font-semibold text-[var(--olho-ink-900)]">
             Quantidade
           </label>
           <input
@@ -337,13 +337,13 @@ export function InvoiceForm({ farmId, categories, initialParsedData }: InvoiceFo
             step="any"
             value={quantity}
             onChange={(e) => setQuantity(e.target.value)}
-          className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
+            className="mt-1 w-full rounded-xl border border-[var(--olho-line)] bg-[var(--olho-paper-50)] px-3 py-2 text-xs font-medium text-[var(--olho-ink-900)] shadow-[var(--shadow-xs)] outline-none transition focus:border-[var(--olho-pine-700)] focus:ring-1 focus:ring-[var(--olho-pine-700)]"
           />
         </div>
 
         {/* Unit */}
         <div>
-          <label className="block text-xs font-semibold text-foreground">
+          <label className="block text-xs font-semibold text-[var(--olho-ink-900)]">
             Unidade
           </label>
           <input
@@ -351,14 +351,14 @@ export function InvoiceForm({ farmId, categories, initialParsedData }: InvoiceFo
             value={unit}
             onChange={(e) => setUnit(e.target.value)}
             placeholder="Ex: sc, kg, L, unid, cab"
-          className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
+            className="mt-1 w-full rounded-xl border border-[var(--olho-line)] bg-[var(--olho-paper-50)] px-3 py-2 text-xs font-medium text-[var(--olho-ink-900)] shadow-[var(--shadow-xs)] outline-none transition focus:border-[var(--olho-pine-700)] focus:ring-1 focus:ring-[var(--olho-pine-700)]"
           />
         </div>
       </div>
 
       {/* Description */}
       <div>
-        <label className="block text-xs font-semibold text-foreground">
+        <label className="block text-xs font-semibold text-[var(--olho-ink-900)]">
           Descrição dos produtos / serviços
         </label>
         <input
@@ -366,13 +366,13 @@ export function InvoiceForm({ farmId, categories, initialParsedData }: InvoiceFo
           value={description}
           onChange={handleDescriptionChange}
           placeholder="Ex: Aquisição de suplementos minerais para pasto 4"
-          className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
+          className="mt-1 w-full rounded-xl border border-[var(--olho-line)] bg-[var(--olho-paper-50)] px-3 py-2 text-xs font-medium text-[var(--olho-ink-900)] shadow-[var(--shadow-xs)] outline-none transition focus:border-[var(--olho-pine-700)] focus:ring-1 focus:ring-[var(--olho-pine-700)]"
         />
       </div>
 
       {/* Notes */}
       <div>
-        <label className="block text-xs font-semibold text-foreground">
+        <label className="block text-xs font-semibold text-[var(--olho-ink-900)]">
           Observações adicionais
         </label>
         <textarea
@@ -380,21 +380,21 @@ export function InvoiceForm({ farmId, categories, initialParsedData }: InvoiceFo
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder="Detalhes operacionais, condição de pagamento, etc."
-          className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
+          className="mt-1 w-full rounded-xl border border-[var(--olho-line)] bg-[var(--olho-paper-50)] px-3 py-2 text-xs font-medium text-[var(--olho-ink-900)] shadow-[var(--shadow-xs)] outline-none transition focus:border-[var(--olho-pine-700)] focus:ring-1 focus:ring-[var(--olho-pine-700)]"
         />
       </div>
 
       {/* Feedback Messages */}
       {successMessage && (
-        <div className="flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 p-3 text-xs text-primary">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />
+        <div className="flex items-center gap-2 rounded-xl border border-[var(--olho-pine-700)]/30 bg-[var(--olho-pine-700)]/5 p-3 text-xs text-[var(--olho-pine-700)]">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{successMessage}</span>
         </div>
       )}
 
       {errorMessage && (
-        <div className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive">
-          <AlertCircle className="h-4 w-4 shrink-0 text-red-500" />
+        <div className="flex items-center gap-2 rounded-xl border border-[var(--olho-clay-600)]/30 bg-[var(--olho-clay-600)]/5 p-3 text-xs text-[var(--olho-clay-600)]">
+          <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{errorMessage}</span>
         </div>
       )}
@@ -405,7 +405,7 @@ export function InvoiceForm({ farmId, categories, initialParsedData }: InvoiceFo
           type="button"
           onClick={handleReset}
           disabled={isPending}
-          className="min-h-10 flex items-center gap-1.5 rounded-xl border border-border px-4 py-2 text-xs font-semibold text-muted-foreground transition hover:bg-muted"
+          className="min-h-10 flex items-center gap-1.5 rounded-xl border border-[var(--olho-line)] bg-[var(--olho-paper-50)] px-4 py-2 text-xs font-semibold text-[var(--olho-ink-600)] transition hover:bg-[var(--olho-mist)]"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           <span>Limpar</span>
@@ -414,7 +414,7 @@ export function InvoiceForm({ farmId, categories, initialParsedData }: InvoiceFo
         <button
           type="submit"
           disabled={isPending}
-          className="min-h-10 flex items-center gap-1.5 rounded-xl bg-primary px-6 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 disabled:opacity-50"
+          className="min-h-10 flex items-center gap-1.5 rounded-xl bg-[var(--olho-pine-700)] px-6 py-2 text-xs font-semibold text-white shadow-[var(--shadow-xs)] transition hover:bg-[var(--olho-pine-600)] disabled:opacity-50"
         >
           <Save className="h-3.5 w-3.5" />
           <span>{isPending ? 'Salvando...' : 'Gravar lançamento'}</span>
