@@ -6,6 +6,7 @@ import { createFinancialEntryAction } from '@/app/actions/finance.actions';
 import type { FinanceCategory, FinancialEntryType } from '@/types/finance.types';
 import type { ParsedNFeData } from '@/lib/utils/validators';
 import { sugerirCategoriaPorTexto, CATEGORIAS_SISTEMA } from '@/lib/constants/categories';
+import { CategoryPicker } from './category-picker';
 import { Sparkles, CheckCircle2, AlertCircle, RefreshCw, Save } from 'lucide-react';
 
 interface InvoiceFormProps {
@@ -220,6 +221,7 @@ export function InvoiceForm({ farmId, categories, initialParsedData }: InvoiceFo
 
       {/* Grid of Inputs */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="col-span-full border-b border-border pb-2 pt-1"><p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Identificação do documento</p></div>
         {/* Document Number */}
         <div>
           <label className="block text-xs font-semibold text-foreground">
@@ -265,6 +267,7 @@ export function InvoiceForm({ farmId, categories, initialParsedData }: InvoiceFo
         </div>
 
         {/* Party Name */}
+        <div className="col-span-full border-b border-border pb-2 pt-2"><p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Origem e classificação</p></div>
         <div>
           <label className="block text-xs font-semibold text-foreground">
             {entryType === 'expense' ? 'Fornecedor' : 'Cliente / Comprador'}
@@ -292,25 +295,7 @@ export function InvoiceForm({ farmId, categories, initialParsedData }: InvoiceFo
           />
         </div>
 
-        {/* Category Select */}
-        <div>
-          <label className="block text-xs font-semibold text-foreground">
-            Categoria contábil *
-          </label>
-          <select
-            required
-            value={categoryId}
-            onChange={(e) => setCategoryId(e.target.value)}
-          className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
-          >
-            <option value="">Selecione a categoria...</option>
-            {categories.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                {cat.code} - {cat.name}
-              </option>
-            ))}
-          </select>
-        </div>
+        <CategoryPicker categories={categories} value={categoryId} onChange={setCategoryId} required />
 
         {/* Subitem Name */}
         <div>

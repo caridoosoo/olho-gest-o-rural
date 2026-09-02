@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { saveCustomItemAction, deleteCustomItemAction } from '@/app/actions/finance.actions';
 import type { FinanceCategory, FinanceCategoryItem } from '@/types/finance.types';
 import { Plus, Trash2, Layers, Search, AlertCircle, CheckCircle2, X } from 'lucide-react';
+import { CategoryPicker } from './category-picker';
 
 interface CustomItemsManagerProps {
   farmId: string;
@@ -222,24 +223,7 @@ export function CustomItemsManager({ farmId, categories }: CustomItemsManagerPro
             </div>
 
             <form onSubmit={handleCreate} className="mt-4 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-foreground">
-                  Categoria contábil *
-                </label>
-                <select
-                  required
-                  value={categoryId}
-                  onChange={(e) => setCategoryId(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
-                >
-                  <option value="">Selecione a categoria...</option>
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.code} - {c.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <CategoryPicker categories={categories} value={categoryId} onChange={setCategoryId} label="Categoria contábil" required />
 
               <div>
                 <label className="block text-xs font-semibold text-foreground">

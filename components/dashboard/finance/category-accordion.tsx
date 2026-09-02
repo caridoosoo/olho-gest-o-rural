@@ -63,11 +63,17 @@ export function CategoryAccordion({ categories, entries }: CategoryAccordionProp
     const matchesItems = cat.items?.some((i) => i.name.toLowerCase().includes(term));
     return matchesName || matchesItems;
   });
+  const customItemsCount = categories.reduce((total, category) => total + (category.items?.filter((item) => item.is_custom).length ?? 0), 0);
 
   return (
     <div className="space-y-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm"><span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Plano ativo</span><p className="mt-1 text-xl font-semibold text-foreground">{categories.length}</p><span className="text-[10px] text-muted-foreground">categorias disponíveis</span></div>
+        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm"><span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Vocabulário da fazenda</span><p className="mt-1 text-xl font-semibold text-primary">{customItemsCount}</p><span className="text-[10px] text-muted-foreground">itens personalizados</span></div>
+        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm"><span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Visualização</span><p className="mt-1 text-xl font-semibold text-foreground">{filteredCategories.length}</p><span className="text-[10px] text-muted-foreground">categorias após o filtro</span></div>
+      </div>
       {/* Controls Bar */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-stone-400" />
           <input
@@ -79,7 +85,7 @@ export function CategoryAccordion({ categories, entries }: CategoryAccordionProp
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={expandAll}
             className="min-h-9 rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-semibold text-muted-foreground transition hover:bg-muted"
@@ -97,7 +103,7 @@ export function CategoryAccordion({ categories, entries }: CategoryAccordionProp
             className="min-h-9 flex items-center gap-1 rounded-xl bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition hover:bg-primary/90"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>Gerenciar itens personalizados</span>
+            <span>Itens personalizados</span>
           </Link>
         </div>
       </div>

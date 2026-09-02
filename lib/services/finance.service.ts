@@ -81,7 +81,12 @@ export class FinanceService {
       items: itemsByCatId.get(cat.id) || [],
     }));
 
-    return categories;
+    return categories.sort((a, b) => {
+      const aNumber = Number.parseFloat(a.code);
+      const bNumber = Number.parseFloat(b.code);
+      if (Number.isFinite(aNumber) && Number.isFinite(bNumber) && aNumber !== bNumber) return aNumber - bNumber;
+      return a.code.localeCompare(b.code, 'pt-BR');
+    });
   }
 
   /**
