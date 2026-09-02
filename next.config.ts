@@ -9,7 +9,7 @@ const cspHeader = `
   script-src 'self' 'unsafe-eval' 'unsafe-inline' https://cdn.jsdelivr.net;
   style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
   font-src 'self' https://fonts.gstatic.com data:;
-  img-src 'self' data: blob: https://zncniqqaneltlerbgxxj.supabase.co https://*.supabase.co https://*.tile.openstreetmap.org;
+  img-src 'self' data: blob: https://zncniqqaneltlerbgxxj.supabase.co https://*.supabase.co https://*.tile.openstreetmap.org https://server.arcgisonline.com;
   connect-src 'self' https://zncniqqaneltlerbgxxj.supabase.co wss://zncniqqaneltlerbgxxj.supabase.co https://*.supabase.co wss://*.supabase.co https://api.open-meteo.com https://geocoding-api.open-meteo.com https://api.openai.com https://api.mercadopago.com;
   manifest-src 'self';
   worker-src 'self' blob:;
