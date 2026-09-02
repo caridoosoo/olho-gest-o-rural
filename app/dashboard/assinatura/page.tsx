@@ -122,8 +122,8 @@ export default async function AssinaturaPage({ searchParams }: AssinaturaPagePro
 
       {/* Success Notice after Mercado Pago return */}
       {billingSuccess && (
-        <div className="flex items-start gap-3.5 rounded-2xl border border-primary/30 bg-primary/5 p-5 text-primary shadow-sm">
-          <CheckCircle2 className="h-6 w-6 shrink-0 text-emerald-400" />
+        <div className="flex items-start gap-3.5 rounded-2xl border border-olho-pine-700/30 bg-olho-pine-700/5 p-5 text-olho-pine-700 shadow-sm">
+          <CheckCircle2 className="h-6 w-6 shrink-0 text-olho-pine-700" />
           <div>
               <h3 className="font-semibold text-primary">
               Assinatura iniciada com sucesso no Mercado Pago!
@@ -153,8 +153,8 @@ export default async function AssinaturaPage({ searchParams }: AssinaturaPagePro
 
       {/* Billing Events & Audit Log */}
       <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
-        <div className="flex items-center gap-3 border-b border-border pb-4">
-          <History className="h-5 w-5 text-verde-500" />
+        <div className="flex items-center gap-3 border-b border-olho-line pb-4">
+          <History className="h-5 w-5 text-olho-pine-700" />
           <div>
           <h3 className="text-lg font-semibold text-foreground">Histórico de faturamento</h3>
           <p className="text-xs text-muted-foreground">
@@ -202,7 +202,7 @@ export default async function AssinaturaPage({ searchParams }: AssinaturaPagePro
       {/* FAQ & Security Assurance */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         <div className="rounded-xl border border-border bg-card p-5">
-          <div className="flex items-center gap-2.5 text-verde-500">
+          <div className="flex items-center gap-2.5 text-olho-pine-700">
             <CreditCard className="h-5 w-5" />
             <h4 className="font-semibold text-foreground">Cobrança transparente</h4>
           </div>
@@ -213,7 +213,7 @@ export default async function AssinaturaPage({ searchParams }: AssinaturaPagePro
         </div>
 
         <div className="rounded-xl border border-border bg-card p-5">
-          <div className="flex items-center gap-2.5 text-verde-500">
+          <div className="flex items-center gap-2.5 text-olho-pine-700">
             <RefreshCcw className="h-5 w-5" />
             <h4 className="font-semibold text-foreground">Cancele quando quiser</h4>
           </div>
@@ -224,7 +224,7 @@ export default async function AssinaturaPage({ searchParams }: AssinaturaPagePro
         </div>
 
         <div className="rounded-xl border border-border bg-card p-5">
-          <div className="flex items-center gap-2.5 text-verde-500">
+          <div className="flex items-center gap-2.5 text-olho-pine-700">
             <Shield className="h-5 w-5" />
             <h4 className="font-semibold text-foreground">Segurança Mercado Pago</h4>
           </div>

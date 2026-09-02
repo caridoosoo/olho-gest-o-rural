@@ -23,14 +23,14 @@ export function ResetPasswordForm() {
       {state?.error && (
         <div
           role="alert"
-          className="mb-5 flex items-start gap-3 rounded-lg border border-rose-500/30 bg-rose-950/40 p-4 text-sm text-rose-300"
+          className="mb-5 flex items-start gap-3 rounded-lg border border-[var(--olho-clay-600)]/30 bg-[var(--olho-clay-600)]/10 p-4 text-sm text-[var(--olho-clay-600)]"
         >
-          <AlertCircle className="h-5 w-5 shrink-0 text-rose-400" />
+          <AlertCircle className="h-5 w-5 shrink-0 text-[var(--olho-clay-600)]" />
           <div className="text-xs sm:text-sm">{state.error}</div>
         </div>
       )}
 
-      <p className="mb-5 text-xs text-zinc-400 sm:text-sm">
+      <p className="mb-5 text-xs text-[var(--olho-ink-600)] sm:text-sm">
         Defina uma nova senha de alta segurança para acessar o sistema OLHO Gestão Rural.
       </p>
 
@@ -39,12 +39,12 @@ export function ResetPasswordForm() {
         <div className="space-y-1.5">
           <label
             htmlFor="password"
-            className="block text-xs font-medium text-zinc-300 sm:text-sm"
+            className="block text-xs font-medium text-[var(--olho-ink-600)] sm:text-sm"
           >
             Nova senha (mínimo 12 caracteres)
           </label>
           <div className="relative">
-            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-zinc-500">
+            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[var(--olho-ink-600)]">
               <Lock className="h-4 w-4" />
             </div>
             <input
@@ -57,16 +57,16 @@ export function ResetPasswordForm() {
               onChange={(e) => setPasswordValue(e.target.value)}
               aria-invalid={!!state?.fieldErrors?.password}
               placeholder="••••••••••••"
-              className={`w-full rounded-lg border bg-zinc-950/60 py-2.5 pl-10 pr-10 text-sm text-zinc-100 placeholder-zinc-500 backdrop-blur-md transition-colors focus:outline-none focus:ring-2 ${
+              className={`w-full rounded-lg border bg-[var(--olho-paper-50)] py-2.5 pl-10 pr-10 text-sm text-[var(--olho-ink-900)] placeholder-[var(--olho-ink-600)] transition-colors focus:outline-none focus:ring-2 ${
                 state?.fieldErrors?.password
-                  ? 'border-rose-500/60 focus:border-rose-500 focus:ring-rose-500/30'
-                  : 'border-zinc-800 focus:border-emerald-500 focus:ring-emerald-500/30'
+                  ? 'border-[var(--olho-clay-600)]/60 focus:border-[var(--olho-clay-600)] focus:ring-[var(--olho-clay-600)]/30'
+                  : 'border-[var(--olho-line)] focus:border-[var(--olho-pine-700)] focus:ring-[var(--olho-pine-700)]/30'
               }`}
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-zinc-500 transition-colors hover:text-zinc-300 focus:outline-none"
+              className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-[var(--olho-ink-600)] transition-colors hover:text-[var(--olho-ink-900)] focus:outline-none"
               aria-label={showPassword ? 'Ocultar senha' : 'Exibir senha'}
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -76,7 +76,7 @@ export function ResetPasswordForm() {
           <PasswordStrengthMeter password={passwordValue} />
 
           {state?.fieldErrors?.password && (
-            <p className="text-xs text-rose-400">{state.fieldErrors.password}</p>
+            <p className="text-xs text-[var(--olho-clay-600)]">{state.fieldErrors.password}</p>
           )}
         </div>
 
@@ -84,12 +84,12 @@ export function ResetPasswordForm() {
         <div className="space-y-1.5">
           <label
             htmlFor="confirmPassword"
-            className="block text-xs font-medium text-zinc-300 sm:text-sm"
+            className="block text-xs font-medium text-[var(--olho-ink-600)] sm:text-sm"
           >
             Confirmar nova senha
           </label>
           <div className="relative">
-            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-zinc-500">
+            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[var(--olho-ink-600)]">
               <Lock className="h-4 w-4" />
             </div>
             <input
@@ -105,27 +105,27 @@ export function ResetPasswordForm() {
                 (confirmPasswordValue !== '' && passwordValue !== confirmPasswordValue)
               }
               placeholder="••••••••••••"
-              className={`w-full rounded-lg border bg-zinc-950/60 py-2.5 pl-10 pr-10 text-sm text-zinc-100 placeholder-zinc-500 backdrop-blur-md transition-colors focus:outline-none focus:ring-2 ${
+              className={`w-full rounded-lg border bg-[var(--olho-paper-50)] py-2.5 pl-10 pr-10 text-sm text-[var(--olho-ink-900)] placeholder-[var(--olho-ink-600)] transition-colors focus:outline-none focus:ring-2 ${
                 state?.fieldErrors?.confirmPassword ||
                 (confirmPasswordValue && passwordValue !== confirmPasswordValue)
-                  ? 'border-rose-500/60 focus:border-rose-500 focus:ring-rose-500/30'
-                  : 'border-zinc-800 focus:border-emerald-500 focus:ring-emerald-500/30'
+                  ? 'border-[var(--olho-clay-600)]/60 focus:border-[var(--olho-clay-600)] focus:ring-[var(--olho-clay-600)]/30'
+                  : 'border-[var(--olho-line)] focus:border-[var(--olho-pine-700)] focus:ring-[var(--olho-pine-700)]/30'
               }`}
             />
             <button
               type="button"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-              className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-zinc-500 transition-colors hover:text-zinc-300 focus:outline-none"
+              className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-[var(--olho-ink-600)] transition-colors hover:text-[var(--olho-ink-900)] focus:outline-none"
               aria-label={showConfirmPassword ? 'Ocultar senha' : 'Exibir senha'}
             >
               {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
           {state?.fieldErrors?.confirmPassword && (
-            <p className="text-xs text-rose-400">{state.fieldErrors.confirmPassword}</p>
+            <p className="text-xs text-[var(--olho-clay-600)]">{state.fieldErrors.confirmPassword}</p>
           )}
           {confirmPasswordValue && passwordValue !== confirmPasswordValue && (
-            <p className="text-xs text-rose-400">As senhas não coincidem.</p>
+            <p className="text-xs text-[var(--olho-clay-600)]">As senhas não coincidem.</p>
           )}
         </div>
 
@@ -133,7 +133,7 @@ export function ResetPasswordForm() {
         <button
           type="submit"
           disabled={isPending}
-          className="relative mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-900/30 transition-all duration-200 hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.99]"
+          className="relative mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--olho-pine-700)] px-4 py-3 text-sm font-semibold text-white shadow-[var(--shadow-sm)] transition-all duration-200 hover:bg-[var(--olho-pine-600)] focus:outline-none focus:ring-2 focus:ring-[var(--olho-pine-700)]/50 disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.99]"
         >
           {isPending ? (
             <>
@@ -147,11 +147,11 @@ export function ResetPasswordForm() {
       </form>
 
       {/* Back to Login */}
-      <div className="mt-6 text-center text-xs text-zinc-400">
+      <div className="mt-6 text-center text-xs text-[var(--olho-ink-600)]">
         Lembrou da senha antiga?{' '}
         <Link
           href="/login"
-          className="font-medium text-emerald-400 transition-colors hover:text-emerald-300 hover:underline"
+          className="font-medium text-[var(--olho-pine-700)] transition-colors hover:text-[var(--olho-pine-600)] hover:underline"
         >
           Voltar para o login
         </Link>

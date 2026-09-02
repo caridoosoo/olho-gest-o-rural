@@ -94,11 +94,11 @@ export function PlanComparison({ entitlement, organizationId }: PlanComparisonPr
               {freePlan.features.map((feature, idx) => (
                 <li key={idx} className="flex items-start gap-3 text-xs sm:text-sm">
                   {feature.included ? (
-                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400">
+                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-olho-sage-200 text-olho-pine-700">
                       <Check className="h-3.5 w-3.5" />
                     </div>
                   ) : (
-                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-olho-mist text-olho-ink-600">
                       <X className="h-3.5 w-3.5" />
                     </div>
                   )}
@@ -153,7 +153,7 @@ export function PlanComparison({ entitlement, organizationId }: PlanComparisonPr
             <ul className="mt-6 space-y-3.5">
               {premiumPlan.features.map((feature, idx) => (
                 <li key={idx} className="flex items-start gap-3 text-xs sm:text-sm">
-                  <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-verde-500/20 text-verde-400">
+                  <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-olho-pine-700/10 text-olho-pine-700">
                     <Check className="h-3.5 w-3.5" />
                   </div>
                   <span className="font-medium text-foreground">{feature.name}</span>

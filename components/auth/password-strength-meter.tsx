@@ -13,15 +13,15 @@ export function PasswordStrengthMeter({ password }: PasswordStrengthMeterProps) 
 
   if (!password) {
     return (
-      <div className="mt-2 text-xs text-zinc-400">
-        <p className="font-medium text-zinc-300">Requisitos de segurança da senha:</p>
-        <ul className="mt-1 space-y-1 text-zinc-400">
+      <div className="mt-2 text-xs text-[var(--olho-ink-600)]">
+        <p className="font-medium text-[var(--olho-ink-900)]">Requisitos de segurança da senha:</p>
+        <ul className="mt-1 space-y-1 text-[var(--olho-ink-600)]">
           <li className="flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-zinc-600" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--olho-line)]" />
             Mínimo de 12 caracteres
           </li>
           <li className="flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-zinc-600" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--olho-line)]" />
             Letras maiúsculas, minúsculas, números e símbolos
           </li>
         </ul>
@@ -30,18 +30,18 @@ export function PasswordStrengthMeter({ password }: PasswordStrengthMeterProps) 
   }
 
   return (
-    <div className="mt-2 space-y-2.5 rounded-lg border border-zinc-800/80 bg-zinc-900/60 p-3 backdrop-blur-md">
+    <div className="mt-2 space-y-2.5 rounded-lg border border-[var(--olho-line)] bg-[var(--olho-paper-50)] p-3">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-zinc-300">Segurança da senha</span>
+        <span className="text-xs font-medium text-[var(--olho-ink-900)]">Segurança da senha</span>
         <span
           className={`text-xs font-semibold ${
             strength.score >= 4
-              ? 'text-emerald-400'
+              ? 'text-[var(--olho-pine-700)]'
               : strength.score === 3
-                ? 'text-teal-400'
+                ? 'text-[var(--olho-sky-600)]'
                 : strength.score === 2
-                  ? 'text-amber-400'
-                  : 'text-rose-400'
+                  ? 'text-[var(--olho-amber-500)]'
+                  : 'text-[var(--olho-clay-600)]'
           }`}
         >
           {strength.label}
@@ -52,12 +52,12 @@ export function PasswordStrengthMeter({ password }: PasswordStrengthMeterProps) 
       <div className="grid grid-cols-5 gap-1.5">
         {[0, 1, 2, 3, 4].map((index) => {
           const isFilled = index < strength.score + 1 && strength.percentage > 0;
-          let barBg = 'bg-zinc-800';
+          let barBg = 'bg-[var(--olho-line)]';
           if (isFilled) {
-            if (strength.score >= 4) barBg = 'bg-emerald-500';
-            else if (strength.score === 3) barBg = 'bg-teal-500';
-            else if (strength.score === 2) barBg = 'bg-amber-500';
-            else barBg = 'bg-rose-500';
+            if (strength.score >= 4) barBg = 'bg-[var(--olho-pine-700)]';
+            else if (strength.score === 3) barBg = 'bg-[var(--olho-sky-600)]';
+            else if (strength.score === 2) barBg = 'bg-[var(--olho-amber-500)]';
+            else barBg = 'bg-[var(--olho-clay-600)]';
           }
           return (
             <div
@@ -74,13 +74,13 @@ export function PasswordStrengthMeter({ password }: PasswordStrengthMeterProps) 
           <li
             key={criterion.id}
             className={`flex items-center gap-1.5 transition-colors duration-200 ${
-              criterion.met ? 'text-emerald-400' : 'text-zinc-500'
+              criterion.met ? 'text-[var(--olho-pine-700)]' : 'text-[var(--olho-ink-600)]'
             }`}
           >
             {criterion.met ? (
-              <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+              <Check className="h-3.5 w-3.5 shrink-0 text-[var(--olho-pine-700)]" />
             ) : (
-              <X className="h-3.5 w-3.5 shrink-0 text-zinc-600" />
+              <X className="h-3.5 w-3.5 shrink-0 text-[var(--olho-line)]" />
             )}
             <span>{criterion.label}</span>
           </li>

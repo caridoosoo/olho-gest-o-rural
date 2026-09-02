@@ -72,10 +72,10 @@ export const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>
         aria-selected={isSelected}
         disabled={disabled}
         onClick={() => context.onValueChange(value)}
-        className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-verde-600)] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none ${
+        className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--olho-pine-700)] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none ${
           isSelected
-          ? 'bg-card text-foreground shadow-xs'
-            : 'text-muted-foreground hover:text-foreground hover:bg-card/60'
+          ? 'bg-[var(--olho-paper-50)] text-[var(--olho-ink-900)] shadow-[var(--shadow-xs)]'
+            : 'text-[var(--olho-ink-600)] hover:text-[var(--olho-ink-900)] hover:bg-[var(--olho-paper-50)]/60'
         } ${className}`}
         {...props}
       >

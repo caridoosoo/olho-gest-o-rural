@@ -64,16 +64,12 @@
     --shadow-md: 0 16px 35px rgb(23 33 27 / 0.09);
     --shadow-lg: 0 24px 52px rgb(23 33 27 / 0.12);
 
-    /* Compatibility aliases for routes that have not yet been converted. */
-    --verde: var(--olho-pine-700); --verde-med: var(--olho-pine-600); --verde-light: var(--olho-sage-500); --verde-bg: var(--olho-sage-200);
-    --terra: var(--olho-clay-600); --terra-light: #c97962; --dourado: var(--olho-amber-500);
-    --creme: var(--olho-paper-100); --creme-dark: var(--olho-paper-200); --branco: var(--olho-paper-50);
-    --cinza: var(--olho-ink-600); --cinza-light: #77857b; --cinza-borda: var(--olho-line); --perigo: var(--olho-clay-600); --info: var(--olho-sky-600);
-    --color-cinza-900: var(--olho-ink-900); --color-cinza-700: #344238; --color-cinza-600: var(--olho-ink-600); --color-cinza-500: #68766d; --color-cinza-400: #849087; --color-cinza-300: #bac3bb; --color-cinza-200: var(--olho-line); --color-cinza-100: var(--olho-mist);
-    --color-creme-50: var(--olho-paper-50); --color-creme-100: var(--olho-paper-100); --color-creme-200: var(--olho-paper-200); --color-creme-300: #e4e1d7; --color-creme-400: var(--olho-line);
-    --color-verde-950: var(--olho-pine-950); --color-verde-900: var(--olho-pine-900); --color-verde-800: #153d2a; --color-verde-750: #194a33; --color-verde-700: var(--olho-pine-700); --color-verde-600: var(--olho-pine-600); --color-verde-500: #49926b; --color-verde-400: var(--olho-sage-500); --color-verde-300: #9fc3a1; --color-verde-200: var(--olho-sage-200);
-    --color-perigo-500: var(--olho-clay-600);
-    --chart-color-1: var(--olho-pine-700); --chart-color-2: var(--olho-sky-600); --chart-color-3: var(--olho-amber-500); --chart-color-4: var(--olho-clay-600); --chart-color-5: #67557d; --chart-color-6: var(--olho-sage-500);
+    --chart-color-1: var(--olho-pine-700);
+    --chart-color-2: var(--olho-sky-600);
+    --chart-color-3: var(--olho-amber-500);
+    --chart-color-4: var(--olho-clay-600);
+    --chart-color-5: #67557d;
+    --chart-color-6: var(--olho-sage-500);
   }
 
   * { border-color: var(--border); }

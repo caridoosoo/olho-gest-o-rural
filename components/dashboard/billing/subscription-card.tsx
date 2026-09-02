@@ -70,7 +70,7 @@ export function SubscriptionCard({
   const getStatusBadge = () => {
     if (isPremiumActive) {
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-400 ring-1 ring-inset ring-emerald-500/20">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-olho-sage-200 text-olho-pine-700 ring-1 ring-inset ring-olho-sage-500/20 px-3 py-1 text-xs font-semibold">
           <CheckCircle2 className="h-3.5 w-3.5" />
           Ativa
         </span>
@@ -78,7 +78,7 @@ export function SubscriptionCard({
     }
     if (isTrial) {
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 ring-1 ring-inset ring-amber-500/20">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-olho-amber-500/10 px-3 py-1 text-xs font-semibold text-olho-amber-500 ring-1 ring-inset ring-olho-amber-500/20">
           <Clock className="h-3.5 w-3.5" />
           Período de teste (14 dias)
         </span>
@@ -86,7 +86,7 @@ export function SubscriptionCard({
     }
     if (entitlement.status === 'past_due') {
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-400 ring-1 ring-inset ring-amber-500/20">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-olho-amber-500/10 px-3 py-1 text-xs font-semibold text-olho-amber-500 ring-1 ring-inset ring-olho-amber-500/20">
           <AlertCircle className="h-3.5 w-3.5" />
           Pagamento pendente
         </span>
@@ -94,13 +94,13 @@ export function SubscriptionCard({
     }
     if (entitlement.status === 'cancelled') {
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-500/10 px-3 py-1 text-xs font-semibold text-zinc-400 ring-1 ring-inset ring-zinc-500/20">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-olho-mist px-3 py-1 text-xs font-semibold text-olho-ink-600 ring-1 ring-inset ring-olho-line">
           Cancelada
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-500/10 px-3 py-1 text-xs font-semibold text-zinc-400 ring-1 ring-inset ring-zinc-500/20">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-olho-mist px-3 py-1 text-xs font-semibold text-olho-ink-600 ring-1 ring-inset ring-olho-line">
         Plano gratuito
       </span>
     );
@@ -147,8 +147,8 @@ export function SubscriptionCard({
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="flex items-start gap-3 rounded-xl border border-border bg-muted/40 p-4">
-          <Calendar className="mt-0.5 h-5 w-5 text-verde-500" />
+        <div className="flex items-start gap-3 rounded-xl border border-olho-line bg-olho-paper-100/50 p-4">
+          <Calendar className="mt-0.5 h-5 w-5 text-olho-pine-700" />
           <div>
             <p className="text-xs font-medium text-muted-foreground">
               {isTrial ? 'Fim do teste gratuito' : 'Próxima renovação'}
@@ -163,8 +163,8 @@ export function SubscriptionCard({
           </div>
         </div>
 
-        <div className="flex items-start gap-3 rounded-xl border border-border bg-muted/40 p-4">
-          <CreditCard className="mt-0.5 h-5 w-5 text-verde-500" />
+        <div className="flex items-start gap-3 rounded-xl border border-olho-line bg-olho-paper-100/50 p-4">
+          <CreditCard className="mt-0.5 h-5 w-5 text-olho-pine-700" />
           <div>
             <p className="text-xs font-medium text-muted-foreground">Método de pagamento</p>
             <p className="text-sm font-semibold text-foreground">
@@ -175,8 +175,8 @@ export function SubscriptionCard({
           </div>
         </div>
 
-        <div className="flex items-start gap-3 rounded-xl border border-border bg-muted/40 p-4">
-          <ShieldCheck className="mt-0.5 h-5 w-5 text-verde-500" />
+        <div className="flex items-start gap-3 rounded-xl border border-olho-line bg-olho-paper-100/50 p-4">
+          <ShieldCheck className="mt-0.5 h-5 w-5 text-olho-pine-700" />
           <div>
             <p className="text-xs font-medium text-muted-foreground">Garantia e cancelamento</p>
             <p className="text-sm font-semibold text-foreground">
@@ -187,8 +187,8 @@ export function SubscriptionCard({
       </div>
 
       <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 sm:flex-row">
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <ShieldCheck className="h-4 w-4 text-verde-500" />
+        <div className="flex items-center gap-2 text-xs text-olho-ink-600">
+          <ShieldCheck className="h-4 w-4 text-olho-pine-700" />
           <span>Pagamentos protegidos com criptografia de 256 bits pelo Mercado Pago.</span>
         </div>
 

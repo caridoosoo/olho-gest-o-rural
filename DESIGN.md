@@ -273,7 +273,7 @@ Evitar:
 - pacote `motion` instalado para Motion.dev.
 - skill oficial `figma` instalada.
 - skill oficial `frontend-design` da Anthropic instalada.
-- Figma MCP instalado e exposto nesta sessão.
+- Figma MCP precisa estar conectado e exposto na sessão que for consumir ou comparar arquivos Figma; não estava exposto nesta auditoria.
 - Mobbin MCP foi encontrado no catálogo remoto, mas não foi exposto como plugin instalável nesta sessão; não é tratado como instalado.
 - A lógica de Supabase, autenticação, MercadoPago, schemas e factories Autonoma permanece fora do escopo visual.
 
@@ -442,6 +442,8 @@ As ferramentas não substituem direção de arte; cada uma tem uma responsabilid
 
 O fluxo ideal é: definir direção → criar tokens → montar biblioteca → construir uma superfície → validar no navegador → capturar feedback → consolidar no código e no Figma. Não gerar dezenas de variações sem critério de seleção.
 
+Para uma superfície ser consolidada, a mesma versão de tokens, componente e conteúdo deve existir no código e na biblioteca Figma. Se o Figma MCP não estiver exposto, registrar a comparação como pendente; não afirmar paridade visual por suposição.
+
 ## 22. Critérios anti-IA
 
 O produto será considerado visualmente coerente quando:
@@ -465,18 +467,26 @@ O sinal de qualidade não é parecer feito por IA nem parecer futurista. É pare
 - [x] `components.json` inicializado para shadcn/ui;
 - [x] pacote `motion` instalado;
 - [x] Figma Skill instalada;
-- [x] Figma MCP disponível;
+- [ ] Figma MCP disponível nesta sessão;
 - [x] Frontend Design Skill da Anthropic instalada;
 - [x] Impeccable disponível;
 - [x] skill de geração de imagens disponível.
+- [x] browser disponível para inspeção e validação local;
+- [x] Fraunces, Geist Sans e IBM Plex Mono conectadas em `app/layout.tsx`;
+- [x] tokens OLHO mapeados para os tokens semânticos do shadcn/ui;
+- [x] estrutura inicial do shell responsivo implantada (rail, topbar, seletor de fazenda, busca e modo campo);
+- [x] rotas da fatia Dashboard → Financeiro → Lançar NF e seus componentes principais criados;
+- [x] briefs iniciais de superfície centralizados em `docs/SURFACE_BRIEFS.md`;
+- [x] brief executável da Home pública definido com imagem editorial, motion, tipografia, ícones, prompt inicial e critérios de aceite;
+- [x] diagrama funcional Linha de Horizonte e a estrutura de governança de assets criados;
+- [x] homepage usa Motion.dev para entrada e feedback visual, com fallback global para `prefers-reduced-motion`;
+- [x] Lucide é a biblioteca de ícones de base e o diagrama da homepage tem texto alternativo;
+- [x] `type-check` e `build` executados com sucesso em 2026-09-02.
 
 ### Ainda necessário antes do lançamento visual
 
-- [ ] conectar Fraunces, Geist Sans e IBM Plex Mono em `app/layout.tsx`;
 - [ ] substituir o sistema antigo de tokens por tokens OLHO sem duplicidade;
-- [ ] mapear os tokens OLHO para os tokens semânticos do shadcn;
 - [ ] migrar os primitivos e seus estados;
-- [ ] implantar o shell responsivo;
 - [ ] criar a primeira fatia Dashboard → Financeiro → Lançar NF;
 - [ ] definir briefs de todas as superfícies;
 - [ ] criar biblioteca de componentes e variáveis no Figma;
@@ -488,10 +498,64 @@ O sinal de qualidade não é parecer feito por IA nem parecer futurista. É pare
 - [ ] rodar `type-check`, `build` e a validação visual consolidada;
 - [ ] revalidar fluxos Autonoma quando qualquer modelo ou caminho de criação for alterado.
 
-## 24. Homepage — implementação da direção Pulso de Campo (2026-09-02)
+### Lacunas de aceite que bloqueiam os itens parciais
+
+- [ ] remover aliases `verde/cinza/creme` e classes ad hoc (`stone`, `emerald`, `zinc`, `purple` e `violet`) para eliminar os dois sistemas concorrentes de cor;
+- [ ] fechar a matriz de estados dos primitivos: teclado, foco, Escape e foco retido em diálogos, erro anunciado, loading, disabled e mobile;
+- [ ] completar o status do shell com `Online`, `Sincronizando` e `Offline`, incluindo recuperação após perda de rede;
+- [ ] validar a fatia vertical contra dados reais em todos os estados e confirmar o contrato do Copilot (fonte, contexto, confiança, ação e insuficiência de dados);
+- [ ] completar cada brief com objetivo, componentes proprietários, conteúdo, critérios de aceite e viewports de validação;
+- [ ] publicar variáveis, componentes e variantes correspondentes no Figma e comparar uma tela composta por superfície;
+- [ ] documentar origem/licença, alt text, proporção e uso de cada asset publicado;
+- [ ] executar validação visual consolidada em desktop e mobile, com teclado, contraste, zoom, modo campo, baixa conectividade e `prefers-reduced-motion`;
+- [ ] medir orçamento de performance por superfície (LCP, INP, CLS, peso de imagem e comportamento em rede lenta);
+- [ ] acionar e registrar o ciclo completo criar → usar → teardown do endpoint Autonoma quando houver alteração de modelo ou caminho de criação.
+
+### Imagens, motion, tipografia e ícones
+
+- [ ] definir um brief editorial por imagem antes de gerar: superfície, mensagem, proporção, espaço negativo, público, risco de representação e critério de seleção;
+- [ ] produzir no máximo uma imagem editorial candidata por superfície inicial, revisar origem, alt text, recorte, WebP/AVIF e peso antes de publicar; não preencher telas do produto com raster decorativo;
+- [ ] registrar o prompt final, a indicação de geração ou licença e a decisão de uso de cada imagem em `public/assets/olho/editorial/`;
+- [ ] substituir ou justificar a deriva infinita do dossiê da homepage: movimento contínuo só é aceito se comunicar estado; caso contrário, usar entrada de contexto estática após a chegada;
+- [ ] criar um registro de motion por componente contendo gatilho, duração, easing, estado estático equivalente e teste com `prefers-reduced-motion`;
+- [ ] limitar `animate-pulse` e `animate-ping` a atualização real, processamento ou indisponibilidade; nenhum alerta deve piscar sem mudança de estado;
+- [ ] transformar a escala tipográfica em tokens reutilizáveis (papel, tamanho, line-height, tracking e breakpoint), em vez de depender apenas de classes locais;
+- [ ] auditar títulos, labels, tabelas e números para garantir Fraunces apenas em pausa editorial, Geist na operação e Plex Mono em dados comparáveis;
+- [ ] criar a família de ícones OLHO que ainda não existe em `public/assets/olho/icons/`, começando por fazenda, talhão, lote, caixa, documento, NF, fornecedor, clima, rebanho, mapa, alerta, sincronização e decisão;
+- [ ] substituir cores e metáforas genéricas remanescentes nos ícones e indicadores por tokens e estados OLHO, mantendo Lucide quando o significado já existir.
+
+## 24. Critérios de aceite ainda ausentes do sistema
+
+As diretrizes acima definem uma identidade forte; os contratos abaixo impedem que ela se perca na implementação. Cada superfície nova deve responder a estes pontos no seu brief e na revisão de PR.
+
+### Acessibilidade e operação em campo
+
+- navegação integral por teclado, ordem de foco coerente e foco visível em qualquer contraste;
+- diálogo, drawer e busca fecham com `Escape`, devolvem o foco ao gatilho e não deixam o foco escapar para trás;
+- mensagens de loading, sucesso, erro, sincronização e atualização são anunciadas sem depender apenas de cor ou animação;
+- mapa e gráfico têm resumo textual, tabela ou lista equivalentes quando a visualização não for operável;
+- em modo campo e a 200% de zoom, a tarefa principal continua legível, tocável e executável;
+- quando estiver offline, o usuário sabe o que foi salvo localmente, o que aguarda envio, a última atualização e como resolver conflito de sincronização.
+
+### Confiança, permissões e Copilot
+
+- toda recomendação do Copilot informa fonte com link ao registro, recorte temporal, atualização, confiança, limitação e ação reversível quando aplicável;
+- dados insuficientes, fonte indisponível ou confiança baixa impedem linguagem prescritiva e oferecem um próximo passo verificável;
+- o estado de permissão explica por que uma ação está indisponível e direciona ao responsável, sem revelar dados de outra fazenda;
+- ações destrutivas explicam impacto, pedem confirmação proporcional e oferecem desfazer ou histórico quando tecnicamente possível.
+
+### Qualidade de implementação e validação
+
+- cada superfície define os viewports de aceite: `320px`, `768px`, `1024px` e `1440px`, além de modo campo quando aplicável;
+- contraste de texto e controles deve atender WCAG AA; estados sem cor têm rótulo, ícone ou padrão equivalente;
+- toda tela declara uma fonte de verdade de dados e um estado vazio honesto; demonstrações públicas não exibem métricas, pessoas ou resultados fabricados;
+- a validação de lançamento combina `type-check`, build, testes de fluxo relevantes, auditoria de acessibilidade/performance e screenshots comparativos aprovados;
+- qualquer alteração em schema, modelo ou fluxo que crie dados atualiza a factory/recipe correspondente e revalida o ciclo Autonoma completo.
+
+## 25. Homepage — implementação da direção Pulso de Campo (2026-09-02)
 
 A homepage agora apresenta a operação por contexto, sem métricas demonstrativas, depoimentos ou promessas sem fonte. O primeiro viewport usa a composição “Dossiê de operação”: headline editorial à esquerda e um painel de origem → conferência → conexão → rastreabilidade à direita. A linha de horizonte é o diagrama SVG funcional `public/assets/olho/diagrams/field-horizon.svg`, com alt text e sem texto comercial embutido.
 
-As interações principais são o menu responsivo, abas de fluxos operacionais e FAQ com estados ARIA. A motion grammar aplicada é: entrada curta de contexto, deriva contínua do dossiê e pulso no estado de disponibilidade; todas respeitam `prefers-reduced-motion` pelo reset global de animações. A superfície usa `motion/react` apenas no movimento do dossiê, mantendo a informação legível sem animação.
+As interações principais são o menu responsivo, abas de fluxos operacionais e FAQ com estados ARIA. A homepage já aplica entrada curta de contexto e pulso de disponibilidade, ambos com estado estático equivalente em `prefers-reduced-motion`. A deriva contínua atual do dossiê precisa ser convertida em movimento ligado a estado ou removida antes do lançamento visual, pois não pode existir apenas como atmosfera. A superfície usa `motion/react` apenas no dossiê, mantendo a informação legível sem animação.
 
 O asset é autorado como diagrama vetorial de produto (não raster gerado): origem, leitura, contexto e ação são os únicos marcadores. A geração raster editorial fica reservada para quando o ambiente de ImageGen estiver disponível; nenhum placeholder fotográfico ou imagem genérica foi usado como promessa.

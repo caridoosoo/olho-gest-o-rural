@@ -45,7 +45,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
             className="block text-xs font-semibold text-[var(--olho-ink-900)]"
           >
             {label}
-            {required && <span className="text-[var(--color-perigo-500)] ml-0.5">*</span>}
+            {required && <span className="text-[var(--olho-clay-600)] ml-0.5">*</span>}
           </label>
         )}
 
@@ -84,7 +84,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
         </div>
 
         {error && (
-          <p id={errorId} role="alert" className="text-xs text-[var(--color-perigo-500)] font-medium">
+          <p id={errorId} role="alert" className="text-xs text-[var(--olho-clay-600)] font-medium">
             {error}
           </p>
         )}

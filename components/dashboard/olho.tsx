@@ -7,9 +7,9 @@ type SignalTone = 'healthy' | 'attention' | 'risk' | 'context';
 
 const toneClass: Record<SignalTone, string> = {
   healthy: 'border-[var(--olho-sage-500)] bg-[var(--olho-sage-200)] text-[var(--olho-pine-900)]',
-  attention: 'border-[var(--olho-amber-500)] bg-[#fbf2df] text-[#70430a]',
-  risk: 'border-[var(--olho-clay-600)] bg-[#f8e5df] text-[#752f22]',
-  context: 'border-[var(--olho-sky-600)] bg-[#e5f0f2] text-[#24515d]',
+  attention: 'border-[var(--olho-amber-500)] bg-[var(--olho-amber-500)]/10 text-[var(--olho-amber-500)]',
+  risk: 'border-[var(--olho-clay-600)] bg-[var(--olho-clay-600)]/10 text-[var(--olho-clay-600)]',
+  context: 'border-[var(--olho-sky-600)] bg-[var(--olho-sky-600)]/10 text-[var(--olho-sky-600)]',
 };
 
 export function PulseHeader({

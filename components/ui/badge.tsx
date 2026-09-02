@@ -23,48 +23,48 @@ export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
     const variants: Record<NonNullable<BadgeProps['variant']>, { badge: string; dot: string }> = {
       default: {
         badge:
-          'bg-muted text-foreground',
-        dot: 'bg-[var(--color-cinza-500)]',
+          'bg-[var(--olho-mist)] text-[var(--olho-ink-900)]',
+        dot: 'bg-[var(--olho-ink-600)]',
       },
       secondary: {
         badge:
-          'bg-muted/70 text-muted-foreground',
-        dot: 'bg-[var(--color-cinza-400)]',
+          'bg-[var(--olho-mist)]/70 text-[var(--olho-ink-600)]',
+        dot: 'bg-[var(--olho-line)]',
       },
       success: {
         badge:
-          'bg-primary/10 text-primary border border-primary/20',
-        dot: 'bg-[var(--color-verde-500)]',
+          'bg-[var(--olho-sage-200)] text-[var(--olho-pine-700)] border border-[var(--olho-sage-500)]/30',
+        dot: 'bg-[var(--olho-pine-700)]',
       },
       warning: {
         badge:
-          'bg-amber-50 text-amber-900 border border-amber-200',
-        dot: 'bg-[var(--color-dourado-500)]',
+          'bg-[#fff8e1] text-[#70430a] border border-[var(--olho-amber-500)]/30',
+        dot: 'bg-[var(--olho-amber-500)]',
       },
       destructive: {
         badge:
-          'bg-destructive/5 text-destructive border border-destructive/20',
-        dot: 'bg-[var(--color-perigo-500)]',
+          'bg-[#f8e5df] text-[var(--olho-clay-600)] border border-[var(--olho-clay-600)]/20',
+        dot: 'bg-[var(--olho-clay-600)]',
       },
       info: {
         badge:
-          'bg-sky-50 text-sky-900 border border-sky-200',
-        dot: 'bg-[var(--color-info-500)]',
+          'bg-[#e5f0f2] text-[#24515d] border border-[var(--olho-sky-600)]/30',
+        dot: 'bg-[var(--olho-sky-600)]',
       },
       terra: {
         badge:
-          'bg-orange-50 text-orange-900 border border-orange-200',
-        dot: 'bg-[var(--color-terra-500)]',
+          'bg-[#fdf2e9] text-[#88522e] border border-[var(--olho-clay-600)]/30',
+        dot: 'bg-[var(--olho-clay-600)]',
       },
       dourado: {
         badge:
-          'bg-amber-50 text-amber-900 border border-amber-200',
-        dot: 'bg-[var(--color-dourado-500)]',
+          'bg-[#fff8e1] text-[#70430a] border border-[var(--olho-amber-500)]/30',
+        dot: 'bg-[var(--olho-amber-500)]',
       },
       outline: {
         badge:
-          'border border-border text-muted-foreground bg-transparent',
-        dot: 'bg-[var(--color-cinza-500)]',
+          'border border-[var(--olho-line)] text-[var(--olho-ink-600)] bg-transparent',
+        dot: 'bg-[var(--olho-ink-600)]',
       },
     };
 
