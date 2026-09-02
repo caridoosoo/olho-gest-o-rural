@@ -115,14 +115,14 @@ export function CustomItemsManager({ farmId, categories }: CustomItemsManagerPro
               placeholder="Buscar item personalizado..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full rounded-xl border border-stone-300 bg-white py-2 pl-9 pr-4 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-900 dark:text-white"
+              className="w-full rounded-xl border border-input bg-background py-2 pl-9 pr-4 text-xs font-medium text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
             />
           </div>
 
           <select
             value={selectedCategoryFilter}
             onChange={(e) => setSelectedCategoryFilter(e.target.value)}
-            className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300"
+            className="rounded-xl border border-input bg-background px-3 py-2 text-xs font-semibold text-foreground outline-none"
           >
             <option value="all">Todas as categorias</option>
             {categories.map((c) => (
@@ -138,7 +138,7 @@ export function CustomItemsManager({ farmId, categories }: CustomItemsManagerPro
             setErrorMessage(null);
             setIsModalOpen(true);
           }}
-          className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700"
+          className="min-h-10 flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90"
         >
           <Plus className="h-4 w-4" />
           <span>Novo item personalizado</span>
@@ -146,9 +146,9 @@ export function CustomItemsManager({ farmId, categories }: CustomItemsManagerPro
       </div>
 
       {/* Table */}
-      <div className="rounded-2xl border border-stone-200/80 bg-white p-6 shadow-sm dark:border-stone-800 dark:bg-stone-900/50">
+      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
         {filteredItems.length === 0 ? (
-          <div className="py-12 text-center text-xs text-stone-400">
+          <div className="py-12 text-center text-xs text-muted-foreground">
             {allCustomItems.length === 0
               ? 'Nenhum item personalizado cadastrado nesta fazenda. Crie novos insumos específicos para sua operação.'
               : 'Nenhum item encontrado com os filtros selecionados.'}
@@ -157,7 +157,7 @@ export function CustomItemsManager({ farmId, categories }: CustomItemsManagerPro
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-stone-200/80 text-stone-400 dark:border-stone-800">
+                <tr className="border-b border-border text-muted-foreground">
                   <th className="pb-3 font-semibold">Nome do item</th>
                   <th className="pb-3 font-semibold">Categoria vinculada</th>
                   <th className="pb-3 font-semibold">Unidade padrão</th>
@@ -165,21 +165,21 @@ export function CustomItemsManager({ farmId, categories }: CustomItemsManagerPro
                   <th className="pb-3 text-right font-semibold">Ações</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100 dark:divide-stone-800">
+              <tbody className="divide-y divide-border">
                 {filteredItems.map((item) => (
-                  <tr key={item.id} className="transition hover:bg-stone-50/50 dark:hover:bg-stone-800/30">
-                    <td className="py-3 font-bold text-stone-900 dark:text-white">
+                  <tr key={item.id} className="transition hover:bg-muted/40">
+                    <td className="py-3 font-semibold text-foreground">
                       {item.name}
                     </td>
-                    <td className="py-3 text-stone-700 dark:text-stone-300">
-                      <span className="rounded-md bg-stone-100 px-2 py-0.5 text-[11px] font-semibold text-stone-800 dark:bg-stone-800 dark:text-stone-200">
+                    <td className="py-3 text-muted-foreground">
+                      <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-semibold text-foreground">
                         {item.categoryCode} - {item.categoryName}
                       </span>
                     </td>
-                    <td className="py-3 text-stone-600 dark:text-stone-400">
+                    <td className="py-3 text-muted-foreground">
                       {item.default_unit || '-'}
                     </td>
-                    <td className="py-3 text-stone-500 dark:text-stone-400">
+                    <td className="py-3 text-muted-foreground">
                       {item.notes || '-'}
                     </td>
                     <td className="py-3 text-right">
@@ -187,7 +187,7 @@ export function CustomItemsManager({ farmId, categories }: CustomItemsManagerPro
                         onClick={() => handleDelete(item.id)}
                         disabled={isPending}
                         title="Excluir item personalizado"
-                        className="rounded-lg p-1.5 text-stone-400 transition hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/50"
+                        className="min-h-9 min-w-9 rounded-lg p-1.5 text-muted-foreground transition hover:bg-red-50 hover:text-red-600"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -202,20 +202,20 @@ export function CustomItemsManager({ farmId, categories }: CustomItemsManagerPro
 
       {/* Modal Creator */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-stone-200/80 bg-white p-6 shadow-xl dark:border-stone-800 dark:bg-stone-900">
-            <div className="flex items-center justify-between border-b border-stone-200/80 pb-4 dark:border-stone-800">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--olho-pine-950)]/45 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl">
+            <div className="flex items-center justify-between border-b border-border pb-4">
               <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <Layers className="h-4 w-4" />
                 </div>
-                <h3 className="text-base font-bold text-stone-900 dark:text-white">
+                <h3 className="text-base font-semibold text-foreground">
                   Novo item personalizado
                 </h3>
               </div>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="rounded-lg p-1 text-stone-400 hover:text-stone-700 dark:hover:text-white"
+                className="min-h-9 min-w-9 rounded-lg p-1 text-muted-foreground hover:text-foreground"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -223,14 +223,14 @@ export function CustomItemsManager({ farmId, categories }: CustomItemsManagerPro
 
             <form onSubmit={handleCreate} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
+                <label className="block text-xs font-semibold text-foreground">
                   Categoria contábil *
                 </label>
                 <select
                   required
                   value={categoryId}
                   onChange={(e) => setCategoryId(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-800 dark:text-white"
+                  className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
                 >
                   <option value="">Selecione a categoria...</option>
                   {categories.map((c) => (
@@ -242,7 +242,7 @@ export function CustomItemsManager({ farmId, categories }: CustomItemsManagerPro
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
+                <label className="block text-xs font-semibold text-foreground">
                   Nome do item / insumo *
                 </label>
                 <input
@@ -251,12 +251,12 @@ export function CustomItemsManager({ farmId, categories }: CustomItemsManagerPro
                   placeholder="Ex: Sal mineral específico 60kg"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-800 dark:text-white"
+                  className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
+                <label className="block text-xs font-semibold text-foreground">
                   Unidade de medida padrão
                 </label>
                 <input
@@ -264,12 +264,12 @@ export function CustomItemsManager({ farmId, categories }: CustomItemsManagerPro
                   placeholder="Ex: sc, kg, L, unid, dose"
                   value={defaultUnit}
                   onChange={(e) => setDefaultUnit(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-800 dark:text-white"
+                  className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
+                <label className="block text-xs font-semibold text-foreground">
                   Observações / especificação técnica
                 </label>
                 <textarea
@@ -277,12 +277,12 @@ export function CustomItemsManager({ farmId, categories }: CustomItemsManagerPro
                   placeholder="Especificações do produto, dosagem recomendada, etc."
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-800 dark:text-white"
+                  className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
                 />
               </div>
 
               {errorMessage && (
-                <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-900/40 dark:bg-red-950/40 dark:text-red-300">
+                <div className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive">
                   <AlertCircle className="h-4 w-4 shrink-0 text-red-500" />
                   <span>{errorMessage}</span>
                 </div>
@@ -292,14 +292,14 @@ export function CustomItemsManager({ farmId, categories }: CustomItemsManagerPro
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="rounded-xl border border-stone-300 px-4 py-2 text-xs font-bold text-stone-700 transition hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
+                  className="min-h-10 rounded-xl border border-border px-4 py-2 text-xs font-semibold text-muted-foreground transition hover:bg-muted"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="rounded-xl bg-emerald-600 px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-50"
+                  className="min-h-10 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 disabled:opacity-50"
                 >
                   {isPending ? 'Salvando...' : 'Cadastrar item'}
                 </button>

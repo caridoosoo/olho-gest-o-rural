@@ -81,7 +81,7 @@ export function FinancialLedgerTable({ farmId, initialEntries }: FinancialLedger
   return (
     <div className="olho-surface p-5 sm:p-6">
       {/* Controls Bar */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-stone-200/80 pb-4 dark:border-stone-800">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
         <div className="flex flex-1 items-center gap-3">
           {/* Search Box */}
           <div className="relative flex-1 max-w-sm">
@@ -91,18 +91,18 @@ export function FinancialLedgerTable({ farmId, initialEntries }: FinancialLedger
               placeholder="Buscar por NF, fornecedor ou item..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full rounded-xl border border-stone-300 bg-stone-50/50 py-2 pl-9 pr-4 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-800 dark:text-white"
+              className="w-full rounded-xl border border-input bg-background py-2 pl-9 pr-4 text-xs font-medium text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
             />
           </div>
 
           {/* Type Filter */}
-          <div className="flex rounded-xl bg-stone-100 p-1 dark:bg-stone-800">
+          <div className="flex rounded-xl bg-muted p-1">
             <button
               onClick={() => setTypeFilter('all')}
               className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                 typeFilter === 'all'
-                  ? 'bg-white text-stone-900 shadow-xs dark:bg-stone-700 dark:text-white'
-                  : 'text-stone-500 hover:text-stone-900 dark:hover:text-white'
+                  ? 'bg-card text-foreground shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               Todos
@@ -112,7 +112,7 @@ export function FinancialLedgerTable({ farmId, initialEntries }: FinancialLedger
               className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                 typeFilter === 'expense'
                   ? 'bg-red-600 text-white shadow-xs'
-                  : 'text-stone-500 hover:text-stone-900 dark:hover:text-white'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               Despesas
@@ -121,8 +121,8 @@ export function FinancialLedgerTable({ farmId, initialEntries }: FinancialLedger
               onClick={() => setTypeFilter('revenue')}
               className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                 typeFilter === 'revenue'
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'text-stone-500 hover:text-stone-900 dark:hover:text-white'
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               Receitas
@@ -134,7 +134,7 @@ export function FinancialLedgerTable({ farmId, initialEntries }: FinancialLedger
         <button
           onClick={handleExportCSV}
           disabled={filteredEntries.length === 0}
-          className="flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-bold text-stone-700 shadow-xs transition hover:bg-stone-50 disabled:opacity-50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
+          className="min-h-10 flex items-center gap-1.5 rounded-xl border border-border bg-background px-3.5 py-2 text-xs font-semibold text-muted-foreground shadow-sm transition hover:bg-muted disabled:opacity-50"
         >
           <Download className="h-3.5 w-3.5" />
           <span>Exportar CSV</span>
@@ -143,14 +143,14 @@ export function FinancialLedgerTable({ farmId, initialEntries }: FinancialLedger
 
       {/* Table */}
       {filteredEntries.length === 0 ? (
-        <div className="py-12 text-center text-xs text-stone-400">
+        <div className="py-12 text-center text-xs text-muted-foreground">
           Nenhum lançamento financeiro encontrado com os filtros selecionados.
         </div>
       ) : (
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-stone-200/80 text-stone-400 dark:border-stone-800">
+              <tr className="border-b border-border text-muted-foreground">
                 <th className="pb-3 font-semibold">Data</th>
                 <th className="pb-3 font-semibold">Tipo</th>
                 <th className="pb-3 font-semibold">NF / Doc</th>
@@ -161,37 +161,37 @@ export function FinancialLedgerTable({ farmId, initialEntries }: FinancialLedger
                 <th className="pb-3 text-right font-semibold">Ações</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100 dark:divide-stone-800">
+            <tbody className="divide-y divide-border">
               {filteredEntries.map((e) => (
-                <tr key={e.id} className="transition hover:bg-stone-50/50 dark:hover:bg-stone-800/30">
-                  <td className="py-3 font-medium text-stone-600 dark:text-stone-300">
+                <tr key={e.id} className="transition hover:bg-muted/40">
+                  <td className="py-3 font-medium text-muted-foreground">
                     {formatarData(e.issue_date)}
                   </td>
                   <td className="py-3">
                     {e.entry_type === 'revenue' ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
                         <ArrowDownLeft className="h-3 w-3" /> Receita
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-800 dark:bg-red-950/50 dark:text-red-300">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-700">
                         <ArrowUpRight className="h-3 w-3" /> Despesa
                       </span>
                     )}
                   </td>
-                  <td className="py-3 font-bold text-stone-900 dark:text-white">
+                  <td className="py-3 font-semibold text-foreground">
                     {e.document_number}
                   </td>
-                  <td className="py-3 text-stone-700 dark:text-stone-300">
+                  <td className="py-3 text-muted-foreground">
                     {e.party_name || '-'}
                   </td>
-                  <td className="py-3 text-stone-700 dark:text-stone-300">
+                  <td className="py-3 text-muted-foreground">
                     {e.category_name || '-'}
                   </td>
-                  <td className="py-3 text-stone-500 dark:text-stone-400">
+                  <td className="py-3 text-muted-foreground">
                     {e.category_item_name || e.description || '-'}
                   </td>
-                  <td className="py-3 text-right font-bold text-stone-900 dark:text-white">
-                    <span className={e.entry_type === 'revenue' ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}>
+                  <td className="py-3 text-right font-semibold text-foreground">
+                    <span className={e.entry_type === 'revenue' ? 'text-primary' : 'text-red-700'}>
                       {formatarMoeda(e.total_amount)}
                     </span>
                   </td>
@@ -200,7 +200,7 @@ export function FinancialLedgerTable({ farmId, initialEntries }: FinancialLedger
                       onClick={() => handleDelete(e.id)}
                       disabled={isPending}
                       title="Excluir lançamento"
-                      className="rounded-lg p-1.5 text-stone-400 transition hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/50"
+                      className="min-h-9 min-w-9 rounded-lg p-1.5 text-muted-foreground transition hover:bg-red-50 hover:text-red-600"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

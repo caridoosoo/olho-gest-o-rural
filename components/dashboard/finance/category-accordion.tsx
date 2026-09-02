@@ -75,26 +75,26 @@ export function CategoryAccordion({ categories, entries }: CategoryAccordionProp
             placeholder="Filtrar entre as 27 categorias rurais..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full rounded-xl border border-stone-300 bg-white py-2 pl-9 pr-4 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-900 dark:text-white"
+            className="w-full rounded-xl border border-input bg-background py-2 pl-9 pr-4 text-xs font-medium text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
           />
         </div>
 
         <div className="flex items-center gap-2">
           <button
             onClick={expandAll}
-            className="rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700"
+            className="min-h-9 rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-semibold text-muted-foreground transition hover:bg-muted"
           >
             Expandir todas
           </button>
           <button
             onClick={collapseAll}
-            className="rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:bg-stone-50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700"
+            className="min-h-9 rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-semibold text-muted-foreground transition hover:bg-muted"
           >
             Recolher todas
           </button>
           <Link
             href="/dashboard/itens-manuais"
-            className="flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
+            className="min-h-9 flex items-center gap-1 rounded-xl bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition hover:bg-primary/90"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Gerenciar itens personalizados</span>
@@ -112,23 +112,23 @@ export function CategoryAccordion({ categories, entries }: CategoryAccordionProp
           return (
             <div
               key={cat.id}
-              className="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-xs dark:border-stone-800 dark:bg-stone-900/50"
+              className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
             >
               {/* Accordion Header */}
               <button
                 type="button"
                 onClick={() => toggleCategory(cat.id)}
-                className="flex w-full items-center justify-between p-4 text-left transition hover:bg-stone-50/70 dark:hover:bg-stone-800/40"
+                className="flex w-full items-center justify-between p-4 text-left transition hover:bg-muted/40"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold dark:bg-emerald-950/60 dark:text-emerald-300">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary text-xs font-bold">
                     {cat.code}
                   </div>
                   <div>
-                    <h3 className="text-xs font-bold text-stone-900 dark:text-white sm:text-sm">
+                    <h3 className="text-xs font-semibold text-foreground sm:text-sm">
                       {cat.name}
                     </h3>
-                    <span className="text-[11px] text-stone-500 dark:text-stone-400">
+                    <span className="text-[11px] text-muted-foreground">
                       {items.length} {items.length === 1 ? 'item cadastrado' : 'itens cadastrados'}
                     </span>
                   </div>
@@ -136,7 +136,7 @@ export function CategoryAccordion({ categories, entries }: CategoryAccordionProp
 
                 <div className="flex items-center gap-4">
                   <div className="text-right">
-                    <div className="text-xs font-bold text-stone-900 dark:text-white sm:text-sm">
+                    <div className="text-xs font-semibold text-foreground sm:text-sm">
                       {formatarMoeda(catStat.total)}
                     </div>
                     <span className="text-[10px] text-stone-500">
@@ -154,9 +154,9 @@ export function CategoryAccordion({ categories, entries }: CategoryAccordionProp
 
               {/* Accordion Subitems Content */}
               {isOpen && (
-                <div className="border-t border-stone-100 bg-stone-50/50 p-4 dark:border-stone-800/60 dark:bg-stone-900/20">
+                <div className="border-t border-border bg-muted/30 p-4">
                   {items.length === 0 ? (
-                    <div className="py-2 text-xs text-stone-400">
+                    <div className="py-2 text-xs text-muted-foreground">
                       Nenhum subitem específico vinculado a esta categoria.
                     </div>
                   ) : (
@@ -168,15 +168,15 @@ export function CategoryAccordion({ categories, entries }: CategoryAccordionProp
                         return (
                           <div
                             key={item.id}
-                            className="flex items-center justify-between rounded-xl border border-stone-200/60 bg-white p-3 shadow-xs dark:border-stone-800 dark:bg-stone-800/40"
+                            className="flex items-center justify-between rounded-xl border border-border bg-card p-3 shadow-sm"
                           >
                             <div className="min-w-0 flex-1 pr-2">
                               <div className="flex items-center gap-1.5">
-                                <span className="text-xs font-semibold text-stone-900 dark:text-white truncate">
+                                <span className="text-xs font-semibold text-foreground truncate">
                                   {item.name}
                                 </span>
                                 {item.is_custom && (
-                                  <span className="rounded-md bg-emerald-100 px-1.5 py-0.2 text-[9px] font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                  <span className="rounded-md bg-primary/10 px-1.5 py-0.2 text-[9px] font-bold text-primary">
                                     Custom
                                   </span>
                                 )}
@@ -189,7 +189,7 @@ export function CategoryAccordion({ categories, entries }: CategoryAccordionProp
                             </div>
 
                             <div className="text-right whitespace-nowrap">
-                              <div className="text-xs font-bold text-stone-700 dark:text-stone-300">
+                              <div className="text-xs font-semibold text-foreground">
                                 {formatarMoeda(subStat.total)}
                               </div>
                               <span className="text-[10px] text-stone-400">
