@@ -23,47 +23,47 @@ export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
     const variants: Record<NonNullable<BadgeProps['variant']>, { badge: string; dot: string }> = {
       default: {
         badge:
-          'bg-[var(--color-creme-300)] text-[var(--color-cinza-800)] dark:bg-[var(--color-verde-850)] dark:text-[var(--color-creme-100)]',
+          'bg-muted text-foreground',
         dot: 'bg-[var(--color-cinza-500)]',
       },
       secondary: {
         badge:
-          'bg-[var(--color-creme-200)] text-[var(--color-cinza-700)] dark:bg-[var(--color-verde-900)] dark:text-[var(--color-creme-200)]',
+          'bg-muted/70 text-muted-foreground',
         dot: 'bg-[var(--color-cinza-400)]',
       },
       success: {
         badge:
-          'bg-[var(--color-verde-50)] text-[var(--color-verde-800)] border border-[var(--color-verde-200)]/60 dark:bg-[var(--color-verde-900)] dark:text-[var(--color-verde-300)] dark:border-[var(--color-verde-700)]/60',
+          'bg-primary/10 text-primary border border-primary/20',
         dot: 'bg-[var(--color-verde-500)]',
       },
       warning: {
         badge:
-          'bg-[var(--color-dourado-100)] text-[var(--color-dourado-900)] border border-[var(--color-dourado-300)]/60 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60',
+          'bg-amber-50 text-amber-900 border border-amber-200',
         dot: 'bg-[var(--color-dourado-500)]',
       },
       destructive: {
         badge:
-          'bg-[var(--color-perigo-50)] text-[var(--color-perigo-700)] border border-[var(--color-perigo-100)] dark:bg-red-950/60 dark:text-red-300 dark:border-red-800/60',
+          'bg-destructive/5 text-destructive border border-destructive/20',
         dot: 'bg-[var(--color-perigo-500)]',
       },
       info: {
         badge:
-          'bg-[var(--color-info-50)] text-[var(--color-info-700)] border border-[var(--color-info-100)] dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800/60',
+          'bg-sky-50 text-sky-900 border border-sky-200',
         dot: 'bg-[var(--color-info-500)]',
       },
       terra: {
         badge:
-          'bg-[var(--color-terra-100)] text-[var(--color-terra-900)] border border-[var(--color-terra-200)] dark:bg-stone-900 dark:text-[var(--color-terra-300)] dark:border-[var(--color-terra-700)]',
+          'bg-orange-50 text-orange-900 border border-orange-200',
         dot: 'bg-[var(--color-terra-500)]',
       },
       dourado: {
         badge:
-          'bg-[var(--color-dourado-50)] text-[var(--color-dourado-900)] border border-[var(--color-dourado-300)] dark:bg-amber-950/40 dark:text-amber-200',
+          'bg-amber-50 text-amber-900 border border-amber-200',
         dot: 'bg-[var(--color-dourado-500)]',
       },
       outline: {
         badge:
-          'border border-[var(--color-creme-400)] text-[var(--color-cinza-700)] bg-transparent dark:border-[var(--color-verde-750)] dark:text-[var(--color-creme-200)]',
+          'border border-border text-muted-foreground bg-transparent',
         dot: 'bg-[var(--color-cinza-500)]',
       },
     };

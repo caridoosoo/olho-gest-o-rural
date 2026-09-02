@@ -13,24 +13,24 @@ export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
     const ariaLive = isError ? 'assertive' : 'polite';
 
     const defaultIcons: Record<NonNullable<AlertProps['variant']>, React.ReactNode> = {
-      default: <Info className="w-5 h-5 text-[var(--color-cinza-700)] shrink-0" />,
-      info: <Info className="w-5 h-5 text-[var(--color-info-600)] shrink-0" />,
-      success: <CheckCircle2 className="w-5 h-5 text-[var(--color-verde-600)] shrink-0" />,
-      warning: <AlertTriangle className="w-5 h-5 text-[var(--color-dourado-500)] shrink-0" />,
-      destructive: <AlertCircle className="w-5 h-5 text-[var(--color-perigo-500)] shrink-0" />,
+      default: <Info className="w-5 h-5 text-muted-foreground shrink-0" />,
+      info: <Info className="w-5 h-5 text-sky-700 shrink-0" />,
+      success: <CheckCircle2 className="w-5 h-5 text-primary shrink-0" />,
+      warning: <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0" />,
+      destructive: <AlertCircle className="w-5 h-5 text-destructive shrink-0" />,
     };
 
     const variants: Record<NonNullable<AlertProps['variant']>, string> = {
       default:
-        'bg-[var(--surface-secondary)]/50 border-[var(--color-creme-400)] text-[var(--color-cinza-900)] dark:bg-[var(--color-verde-950)]/40 dark:border-[var(--color-verde-850)] dark:text-[var(--color-creme-50)]',
+        'bg-muted/40 border-border text-foreground',
       info:
-        'bg-[var(--color-info-50)] border-[var(--color-info-100)] text-[var(--color-info-700)] dark:bg-sky-950/40 dark:border-sky-800/60 dark:text-sky-200',
+        'bg-sky-50 border-sky-200 text-sky-900',
       success:
-        'bg-[var(--color-verde-50)] border-[var(--color-verde-200)] text-[var(--color-verde-900)] dark:bg-[var(--color-verde-900)]/40 dark:border-[var(--color-verde-700)] dark:text-[var(--color-verde-200)]',
+        'bg-primary/5 border-primary/20 text-primary',
       warning:
-        'bg-[var(--color-dourado-50)] border-[var(--color-dourado-200)] text-[var(--color-dourado-900)] dark:bg-amber-950/40 dark:border-amber-800/60 dark:text-amber-200',
+        'bg-amber-50 border-amber-200 text-amber-900',
       destructive:
-        'bg-[var(--color-perigo-50)] border-[var(--color-perigo-100)] text-[var(--color-perigo-700)] dark:bg-red-950/40 dark:border-red-800/60 dark:text-red-200',
+        'bg-destructive/5 border-destructive/20 text-destructive',
     };
 
     const renderedIcon = icon !== undefined ? icon : defaultIcons[variant];

@@ -46,7 +46,7 @@ export const TabsList = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HT
     <div
       ref={ref}
       role="tablist"
-      className={`inline-flex items-center justify-start rounded-xl bg-[var(--surface-secondary)]/70 p-1 text-[var(--color-cinza-700)] dark:bg-[var(--color-verde-950)] dark:text-[var(--color-creme-300)] ${className}`}
+      className={`inline-flex items-center justify-start rounded-xl bg-muted p-1 text-muted-foreground ${className}`}
       {...props}
     />
   )
@@ -74,8 +74,8 @@ export const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>
         onClick={() => context.onValueChange(value)}
         className={`inline-flex items-center justify-center whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-verde-600)] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none ${
           isSelected
-            ? 'bg-[var(--surface-card)] text-[var(--color-cinza-900)] shadow-xs dark:bg-[var(--surface-card)] dark:text-[var(--color-creme-50)]'
-            : 'text-[var(--color-cinza-600)] hover:text-[var(--color-cinza-900)] hover:bg-[var(--surface-card)]/40 dark:text-[var(--color-creme-400)] dark:hover:text-[var(--color-creme-100)]'
+          ? 'bg-card text-foreground shadow-xs'
+            : 'text-muted-foreground hover:text-foreground hover:bg-card/60'
         } ${className}`}
         {...props}
       >

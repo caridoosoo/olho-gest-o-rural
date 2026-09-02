@@ -103,10 +103,10 @@ export const Dropzone: React.FC<DropzoneProps> = ({
         onClick={() => !isLoading && fileInputRef.current?.click()}
         className={`relative flex flex-col items-center justify-center p-8 rounded-2xl border-2 border-dashed transition-all duration-200 cursor-pointer text-center ${
           isLoading
-            ? 'opacity-70 pointer-events-none border-[var(--color-creme-400)] bg-[var(--surface-card)]'
+            ? 'opacity-70 pointer-events-none border-border bg-card'
             : isDragOver
-            ? 'border-[var(--color-verde-600)] bg-[var(--color-verde-50)]/60 dark:bg-[var(--color-verde-900)]/40 scale-[1.01]'
-            : 'border-[var(--color-creme-400)] hover:border-[var(--color-verde-600)] bg-[var(--surface-card)] hover:bg-[var(--color-creme-100)]/50 dark:border-[var(--color-verde-750)] dark:bg-[var(--surface-card)] dark:hover:bg-[var(--color-verde-950)]/50'
+            ? 'border-primary bg-primary/5 scale-[1.01]'
+            : 'border-border hover:border-primary bg-card hover:bg-muted/40'
         }`}
       >
         <input
@@ -121,17 +121,17 @@ export const Dropzone: React.FC<DropzoneProps> = ({
 
         {isLoading ? (
           <div className="flex flex-col items-center space-y-3">
-            <Loader2 className="w-10 h-10 animate-spin text-[var(--color-verde-600)]" />
-            <p className="text-sm font-semibold text-[var(--color-cinza-800)] dark:text-[var(--color-creme-100)]">
+            <Loader2 className="w-10 h-10 animate-spin text-primary" />
+            <p className="text-sm font-semibold text-foreground">
               Processando arquivo...
             </p>
           </div>
         ) : selectedFile ? (
-          <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--color-verde-50)] border border-[var(--color-verde-200)] text-[var(--color-verde-900)] dark:bg-[var(--color-verde-900)]/40 dark:border-[var(--color-verde-700)] dark:text-[var(--color-verde-200)] max-w-full">
-            <FileText className="w-6 h-6 text-[var(--color-verde-600)] shrink-0" />
+          <div className="flex items-center gap-3 p-3 rounded-xl bg-primary/5 border border-primary/20 text-primary max-w-full">
+            <FileText className="w-6 h-6 text-primary shrink-0" />
             <div className="min-w-0 text-left">
               <p className="text-sm font-semibold truncate">{selectedFile.name}</p>
-              <p className="text-xs text-[var(--color-verde-700)] dark:text-[var(--color-verde-300)]">
+              <p className="text-xs text-primary/80">
                 {(selectedFile.size / 1024).toFixed(1)} KB
               </p>
             </div>
@@ -144,7 +144,7 @@ export const Dropzone: React.FC<DropzoneProps> = ({
                   if (fileInputRef.current) fileInputRef.current.value = '';
                   onClearFile();
                 }}
-                className="p-1 rounded-md hover:bg-[var(--color-verde-200)] dark:hover:bg-[var(--color-verde-800)] transition-colors ml-2"
+                className="min-h-9 min-w-9 p-1 rounded-md hover:bg-primary/10 transition-colors ml-2"
                 aria-label="Remover arquivo selecionado"
               >
                 <X className="w-4 h-4" />
@@ -153,13 +153,13 @@ export const Dropzone: React.FC<DropzoneProps> = ({
           </div>
         ) : (
           <>
-            <div className="w-12 h-12 rounded-full bg-[var(--color-verde-50)] text-[var(--color-verde-700)] flex items-center justify-center mb-3 dark:bg-[var(--color-verde-900)] dark:text-[var(--color-verde-300)]">
+            <div className="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-3">
               <UploadCloud className="w-6 h-6" />
             </div>
-            <p className="text-sm font-semibold text-[var(--color-cinza-800)] dark:text-[var(--color-creme-100)]">
+            <p className="text-sm font-semibold text-foreground">
               {label}
             </p>
-            <p className="text-xs text-[var(--color-cinza-500)] dark:text-[var(--color-creme-400)] mt-1">
+            <p className="text-xs text-muted-foreground mt-1">
               {hint}
             </p>
           </>
@@ -169,7 +169,7 @@ export const Dropzone: React.FC<DropzoneProps> = ({
       {localError && (
         <div
           role="alert"
-          className="flex items-center gap-2 text-xs text-[var(--color-perigo-500)] font-medium mt-1.5"
+          className="flex items-center gap-2 text-xs text-destructive font-medium mt-1.5"
         >
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{localError}</span>
