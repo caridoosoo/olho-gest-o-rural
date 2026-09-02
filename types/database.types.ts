@@ -154,6 +154,64 @@ export interface Database {
           }
         ];
       };
+      farm_areas: {
+        Row: {
+          id: string;
+          farm_id: string;
+          name: string;
+          area_type: 'curral' | 'lavoura' | 'pastagem' | 'reserva' | 'sede' | 'estrada' | 'agua' | 'outro';
+          crop: string | null;
+          notes: string | null;
+          color: string;
+          geometry: Json;
+          created_by: string;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          farm_id: string;
+          name: string;
+          area_type: 'curral' | 'lavoura' | 'pastagem' | 'reserva' | 'sede' | 'estrada' | 'agua' | 'outro';
+          crop?: string | null;
+          notes?: string | null;
+          color?: string;
+          geometry: Json;
+          created_by: string;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Update: {
+          id?: string;
+          farm_id?: string;
+          name?: string;
+          area_type?: 'curral' | 'lavoura' | 'pastagem' | 'reserva' | 'sede' | 'estrada' | 'agua' | 'outro';
+          crop?: string | null;
+          notes?: string | null;
+          color?: string;
+          geometry?: Json;
+          created_by?: string;
+          created_at?: string;
+          updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'farm_areas_farm_id_fkey';
+            columns: ['farm_id'];
+            referencedRelation: 'farms';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'farm_areas_created_by_fkey';
+            columns: ['created_by'];
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
       farm_members: {
         Row: {
           id: string;

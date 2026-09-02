@@ -18,6 +18,7 @@
 - [x] `financial_entry_items` covered by the `financial_entries` side effect.
 - [x] `animals` covered by `HerdService.saveAnimal`.
 - [x] `documents` covered by `DocumentsService.saveDocument`.
+- [x] `farm_areas` covered by `FarmAreasService.saveArea`, including GeoJSON geometry and soft-archive.
 - [x] `subscriptions` covered by the organization trigger and scoped update.
 - [x] `subscription_events` covered by the scoped copy of the webhook's inline audit insert.
 - [x] Teardown scoped to the created organization, seeded users, and exact created IDs.

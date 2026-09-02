@@ -6,6 +6,7 @@ import { DocumentsService } from '@/lib/services/documents.service';
 import { FinanceService } from '@/lib/services/finance.service';
 import { HerdService } from '@/lib/services/herd.service';
 import { TenantService } from '@/lib/services/tenant.service';
+import { FarmAreasService } from '@/lib/services/farm-areas.service';
 import type { Database } from '@/types/database.types';
 
 const TEST_PASSWORD = 'Autonoma-OLHO-Test-2026!';
@@ -401,6 +402,31 @@ const Documents = defineFactory({
   },
 });
 
+const farmAreaInput = z.object({
+  farmId: z.string().uuid(), createdBy: z.string().uuid(), name: z.string().min(1).max(120),
+  areaType: z.enum(['curral', 'lavoura', 'pastagem', 'reserva', 'sede', 'estrada', 'agua', 'outro']),
+  crop: z.string().max(120).nullable().optional(), notes: z.string().max(2000).nullable().optional(),
+  color: z.string().regex(/^#[0-9a-f]{6}$/i).default('#1F6B49'),
+  geometry: z.object({ type: z.literal('Polygon'), coordinates: z.array(z.array(z.tuple([z.number(), z.number()]))).length(1) }),
+});
+const farmAreaRef = z.object({ id: z.string().uuid(), farmId: z.string().uuid() });
+
+const FarmAreas = defineFactory({
+  inputSchema: farmAreaInput,
+  refSchema: farmAreaRef,
+  create: async (data, context) => {
+    const area = await new FarmAreasService(await getAuthenticatedClient(data.createdBy, context)).saveArea({
+      farmId: data.farmId, name: data.name, areaType: data.areaType, crop: data.crop ?? null,
+      notes: data.notes ?? null, color: data.color, geometry: data.geometry as any,
+    }, data.createdBy);
+    return { id: area.id, farmId: area.farm_id };
+  },
+  teardown: async (record) => {
+    const { error } = await getAdminClient().from('farm_areas').delete().eq('id', record.id);
+    if (error) throw error;
+  },
+});
+
 const subscriptionInput = z.object({
   organizationId: z.string().uuid(), plan: z.enum(['free', 'premium']), status: z.enum(['trial', 'active', 'past_due', 'cancelled', 'expired']),
   trialStart: z.string().datetime(), trialEnd: z.string().datetime(), mercadopagoPreapprovalId: z.string().max(120).nullable().optional(),
@@ -464,6 +490,7 @@ export const autonomaFactories = {
   financial_entries: FinancialEntries,
   animals: Animals,
   documents: Documents,
+  farm_areas: FarmAreas,
   subscriptions: Subscriptions,
   subscription_events: SubscriptionEvents,
 };

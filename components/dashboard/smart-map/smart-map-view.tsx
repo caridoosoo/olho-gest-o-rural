@@ -1,233 +1,139 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import 'leaflet/dist/leaflet.css';
+import type { Map as LeafletMap, LayerGroup } from 'leaflet';
 import type { Farm } from '@/types/tenant.types';
 import type { Animal } from '@/types/herd.types';
-import { formatarHectares, formatarNumero } from '@/lib/utils/formatters';
-import { Map, Trees, ExternalLink, Activity, ArrowRightLeft, Layers, Compass } from 'lucide-react';
+import type { FarmArea, FarmAreaGeometry, FarmAreaType, GeoPoint, SaveFarmAreaDTO } from '@/types/farm-area.types';
+import { deleteFarmAreaAction, saveFarmAreaAction } from '@/app/actions/farm-areas.actions';
+import { formatarHectares } from '@/lib/utils/formatters';
+import { Compass, ExternalLink, Layers, MapPinned, Pencil, Plus, Save, Trash2, X } from 'lucide-react';
 
-interface SmartMapViewProps {
-  farm: Farm;
-  animals: Animal[];
+interface SmartMapViewProps { farm: Farm; animals: Animal[]; initialAreas: FarmArea[]; canEdit: boolean; }
+
+const AREA_TYPE_LABELS: Record<FarmAreaType, string> = {
+  curral: 'Curral / instalações', lavoura: 'Lavoura', pastagem: 'Pastagem', reserva: 'Reserva / APP',
+  sede: 'Sede', estrada: 'Estrada', agua: 'Água', outro: 'Outro',
+};
+const AREA_COLORS: Record<FarmAreaType, string> = {
+  curral: '#A35B21', lavoura: '#D28A17', pastagem: '#1F6B49', reserva: '#138A8A',
+  sede: '#6D4AFF', estrada: '#8B8178', agua: '#2D83C5', outro: '#6B7280',
+};
+
+function geometryAreaHectares(geometry: FarmAreaGeometry): number {
+  const ring = geometry.coordinates[0];
+  if (ring.length < 4) return 0;
+  const latitude = ring.reduce((sum, [, pointLat]) => sum + pointLat, 0) / ring.length;
+  const metersPerDegreeX = 111320 * Math.cos((latitude * Math.PI) / 180);
+  const metersPerDegreeY = 110540;
+  let area = 0;
+  for (let index = 0; index < ring.length - 1; index += 1) {
+    const [lngA, latA] = ring[index]; const [lngB, latB] = ring[index + 1];
+    area += (lngA * metersPerDegreeX) * (latB * metersPerDegreeY) - (lngB * metersPerDegreeX) * (latA * metersPerDegreeY);
+  }
+  return Math.abs(area / 2) / 10000;
 }
 
-export function SmartMapView({ farm, animals }: SmartMapViewProps) {
-  const areaTotal = farm.area_hectares ?? 0;
-  const areaPastagem = farm.pasture_hectares ?? 0;
-  const areaReserva = Math.round(areaTotal * 0.2); // 20% legal reserve estimate
-  const areaLavoura = Math.max(0, areaTotal - areaPastagem - areaReserva);
+function toGeometry(points: GeoPoint[]): FarmAreaGeometry {
+  const first = points[0]; const last = points[points.length - 1];
+  const ring = first && last && first[0] === last[0] && first[1] === last[1] ? points : [...points, first];
+  return { type: 'Polygon', coordinates: [ring] };
+}
 
-  const activeAnimals = animals.filter((a) => a.status === 'Ativo');
-  const totalCabecas = activeAnimals.length;
-  const taxaLotacao = areaPastagem > 0 ? (totalCabecas / areaPastagem).toFixed(2) : '0.00';
+export function SmartMapView({ farm, animals, initialAreas, canEdit }: SmartMapViewProps) {
+  const [areas, setAreas] = useState(initialAreas);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [drawing, setDrawing] = useState(false);
+  const [mapReady, setMapReady] = useState(false);
+  const [draftPoints, setDraftPoints] = useState<GeoPoint[]>([]);
+  const [draft, setDraft] = useState<Partial<SaveFarmAreaDTO>>({ areaType: 'outro', color: AREA_COLORS.outro });
+  const [busy, setBusy] = useState(false); const [message, setMessage] = useState<string | null>(null);
+  const mapElementRef = useRef<HTMLDivElement>(null); const mapRef = useRef<LeafletMap | null>(null);
+  const layersRef = useRef<LayerGroup | null>(null); const drawingRef = useRef(false); const pointsRef = useRef<GeoPoint[]>([]);
 
-  // Dynamic Paddock calculation
-  const p1Area = Math.round(areaPastagem * 0.3);
-  const p2Area = Math.round(areaPastagem * 0.25);
-  const p3Area = Math.round(areaPastagem * 0.25);
-  const p4Area = Math.max(0, areaPastagem - p1Area - p2Area - p3Area);
+  const activeAnimals = animals.filter((animal) => animal.status === 'Ativo').length;
+  const mappedByType = useMemo(() => areas.reduce((result, area) => {
+    result[area.area_type] = (result[area.area_type] ?? 0) + geometryAreaHectares(area.geometry); return result;
+  }, {} as Partial<Record<FarmAreaType, number>>), [areas]);
+  const areaTotal = farm.area_hectares ?? 0; const areaPastagem = mappedByType.pastagem || farm.pasture_hectares || 0;
+  const areaReserva = mappedByType.reserva ?? 0; const areaLavoura = mappedByType.lavoura ?? 0;
+  const taxaLotacao = areaPastagem > 0 ? (activeAnimals / areaPastagem).toFixed(2) : '0.00';
+  const lat = farm.latitude as number; const lng = farm.longitude as number;
+  const selectedArea = areas.find((area) => area.id === selectedId) ?? null;
 
-  const piquetes = [
-    {
-      id: 1,
-      nome: 'Piquete 1 — Sede & Maternidade',
-      areaHa: p1Area,
-      forrageira: 'Brachiaria Brizantha (Marandu)',
-      status: 'Em Pastejo',
-      animais: Math.round(totalCabecas * 0.4),
-      diasOcupacao: 5,
-      diasDescanso: 0,
-    },
-    {
-      id: 2,
-      nome: 'Piquete 2 — Represa & Baixada',
-      areaHa: p2Area,
-      forrageira: 'Panicum Maximum (Mombaça)',
-      status: 'Em Descanso',
-      animais: 0,
-      diasOcupacao: 0,
-      diasDescanso: 18,
-    },
-    {
-      id: 3,
-      nome: 'Piquete 3 — Chapadão Alto',
-      areaHa: p3Area,
-      forrageira: 'Brachiaria Brizantha',
-      status: 'Em Pastejo',
-      animais: Math.round(totalCabecas * 0.6),
-      diasOcupacao: 8,
-      diasDescanso: 0,
-    },
-    {
-      id: 4,
-      nome: 'Piquete 4 — Divisa Sul',
-      areaHa: p4Area,
-      forrageira: 'Brachiaria Piatã',
-      status: 'Vedação / Adubação',
-      animais: 0,
-      diasOcupacao: 0,
-      diasDescanso: 35,
-    },
-  ];
+  useEffect(() => {
+    let disposed = false;
+    void import('leaflet').then((L) => {
+      if (disposed || !mapElementRef.current || mapRef.current) return;
+      const map = L.map(mapElementRef.current, { doubleClickZoom: false }).setView([lat, lng], 15);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors', maxZoom: 19 }).addTo(map);
+      layersRef.current = L.layerGroup().addTo(map);
+      map.on('click', (event) => {
+        if (!drawingRef.current) return;
+        const next = [...pointsRef.current, [event.latlng.lng, event.latlng.lat] as GeoPoint]; pointsRef.current = next; setDraftPoints(next);
+      });
+      mapRef.current = map; setMapReady(true); setTimeout(() => map.invalidateSize(), 100);
+    });
+    return () => { disposed = true; mapRef.current?.remove(); mapRef.current = null; };
+  }, [lat, lng]);
 
-  const lat = farm.latitude ?? -11.7297;
-  const lng = farm.longitude ?? -49.0678;
+  useEffect(() => {
+    let disposed = false;
+    void import('leaflet').then((L) => {
+      if (disposed || !layersRef.current || !mapRef.current) return;
+      layersRef.current.clearLayers();
+      areas.forEach((area) => {
+        const polygon = L.polygon(area.geometry.coordinates[0].map(([areaLng, areaLat]) => [areaLat, areaLng] as [number, number]), { color: area.color, fillColor: area.color, fillOpacity: selectedId === area.id ? 0.42 : 0.2, weight: selectedId === area.id ? 4 : 2 });
+        polygon.bindTooltip(`${area.name} · ${AREA_TYPE_LABELS[area.area_type]}`, { sticky: true });
+        polygon.on('click', () => { setSelectedId(area.id); setDraft({ ...area, farmId: farm.id, areaType: area.area_type }); }); polygon.addTo(layersRef.current!);
+      });
+      if (draftPoints.length >= 2) L.polyline(draftPoints.map(([pointLng, pointLat]) => [pointLat, pointLng] as [number, number]), { color: '#111827', dashArray: '6 6' }).addTo(layersRef.current!);
+    });
+    return () => { disposed = true; };
+  }, [areas, selectedId, draftPoints, farm.id, mapReady]);
 
-  return (
-    <div className="space-y-6">
-      {/* 1. Spatial Land Use Metrics Cards */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            Área total da fazenda
-          </span>
-          <div className="mt-1 text-xl font-semibold text-foreground">
-            {formatarHectares(areaTotal)}
-          </div>
-          <span className="text-[10px] text-stone-400">100% território</span>
-        </div>
+  function startDrawing(area?: FarmArea) {
+    if (!canEdit) return;
+    const points = area ? area.geometry.coordinates[0].slice(0, -1) : []; pointsRef.current = points; setDraftPoints(points);
+    setDraft(area ? { ...area, farmId: farm.id, areaType: area.area_type } : { farmId: farm.id, areaType: 'outro', color: AREA_COLORS.outro }); setSelectedId(area?.id ?? null);
+    drawingRef.current = true; setDrawing(true); setMessage(area ? 'Clique no mapa para redesenhar os limites. Depois conclua o desenho.' : 'Clique no mapa para adicionar os pontos da área.');
+  }
+  function cancelDrawing() { drawingRef.current = false; pointsRef.current = []; setDraftPoints([]); setDrawing(false); setMessage(null); }
+  function finishDrawing() { if (draftPoints.length < 3) return; drawingRef.current = false; setDrawing(false); setDraft((current) => ({ ...current, geometry: toGeometry(draftPoints), color: current.color || AREA_COLORS[current.areaType || 'outro'] })); setMessage('Revise os dados ao lado e salve a área.'); }
+  async function saveDraft() {
+    if (!draft.name?.trim() || !draft.geometry || !draft.areaType) { setMessage('Informe um nome e conclua o desenho antes de salvar.'); return; }
+    setBusy(true);
+    const payload: SaveFarmAreaDTO = { id: draft.id, farmId: farm.id, name: draft.name, areaType: draft.areaType, crop: draft.crop ?? null, notes: draft.notes ?? null, color: draft.color || AREA_COLORS[draft.areaType], geometry: draft.geometry };
+    const result = await saveFarmAreaAction(payload); setBusy(false);
+    if (!result.success || !result.data) { setMessage(result.error ?? 'Não foi possível salvar a área.'); return; }
+    setAreas((current) => draft.id ? current.map((area) => area.id === result.data!.id ? result.data! : area) : [...current, result.data!]); setSelectedId(result.data.id); cancelDrawing(); setDraft({ ...result.data, farmId: farm.id, areaType: result.data.area_type }); setMessage('Área salva com sucesso.');
+  }
+  async function archiveSelected() {
+    if (!selectedArea || !window.confirm(`Arquivar a área “${selectedArea.name}”?`)) return;
+    setBusy(true); const result = await deleteFarmAreaAction(farm.id, selectedArea.id); setBusy(false);
+    if (!result.success) { setMessage(result.error ?? 'Não foi possível arquivar a área.'); return; }
+    setAreas((current) => current.filter((area) => area.id !== selectedArea.id)); setSelectedId(null); setDraft({ areaType: 'outro', color: AREA_COLORS.outro }); setMessage('Área arquivada.');
+  }
 
-        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            Pastagens formadas
-          </span>
-          <div className="mt-1 text-xl font-semibold text-primary">
-            {formatarHectares(areaPastagem)}
-          </div>
-          <span className="text-[10px] text-stone-400">
-            {areaTotal > 0 ? `${((areaPastagem / areaTotal) * 100).toFixed(0)}% da propriedade` : 'Área não informada'}
-          </span>
-        </div>
-
-        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            Reserva legal & APP
-          </span>
-          <div className="mt-1 text-xl font-semibold text-teal-700">
-            {formatarHectares(areaReserva)}
-          </div>
-          <span className="text-[10px] text-stone-400">Compliance Código Florestal</span>
-        </div>
-
-        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            Lavouras / Outras
-          </span>
-          <div className="mt-1 text-xl font-semibold text-amber-700">
-            {formatarHectares(areaLavoura)}
-          </div>
-          <span className="text-[10px] text-stone-400">Agricultura e ILP</span>
-        </div>
-
-        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            Taxa de lotação atual
-          </span>
-          <div className="mt-1 text-xl font-semibold text-violet-700">
-            {taxaLotacao} <span className="text-xs font-normal">cab/ha</span>
-          </div>
-          <span className="text-[10px] text-stone-400">{totalCabecas} cabeças ativas</span>
-        </div>
-      </div>
-
-      {/* 2. Satellite Coordinates Banner */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm sm:flex-row sm:items-center">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <Compass className="h-5 w-5" />
-          </div>
-          <div>
-            <h3 className="text-sm font-semibold text-foreground">
-              Sede e coordenadas geodésicas (SIRGAS 2000)
-            </h3>
-            <p className="text-xs text-muted-foreground">
-              Latitude: <strong>{lat.toFixed(4)}</strong> • Longitude: <strong>{lng.toFixed(4)}</strong> • {farm.municipality || 'Gurupi'}/{farm.state_code || 'TO'}
-            </p>
-          </div>
-        </div>
-
-        <a
-          href={`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`}
-          target="_blank"
-          rel="noreferrer"
-          className="min-h-10 flex items-center gap-1.5 rounded-xl border border-border bg-muted px-4 py-2 text-xs font-semibold text-muted-foreground transition hover:bg-muted/70"
-        >
-          <ExternalLink className="h-3.5 w-3.5" />
-          <span>Visualizar no satélite Google Earth / Maps</span>
-        </a>
-      </div>
-
-      {/* 3. Paddock Cards Grid */}
-      <div className="space-y-4">
-        <div className="flex items-center gap-2">
-          <Layers className="h-4 w-4 text-primary" />
-          <h3 className="text-sm font-semibold text-foreground">
-            Topologia de piquetes e manejo rotacionado de pastagens
-          </h3>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {piquetes.map((p) => (
-            <div
-              key={p.id}
-              className="flex flex-col justify-between rounded-2xl border border-border bg-card p-5 shadow-sm transition hover:border-primary/50"
-            >
-              <div>
-                <div className="flex items-start justify-between gap-2 border-b border-border pb-3">
-                  <h4 className="text-xs font-semibold text-foreground leading-snug">
-                    {p.nome}
-                  </h4>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[9px] font-bold whitespace-nowrap ${
-                      p.status === 'Em Pastejo'
-                        ? 'bg-primary/10 text-primary'
-                        : p.status === 'Em Descanso'
-                          ? 'bg-sky-50 text-sky-700'
-                          : 'bg-amber-50 text-amber-800'
-                    }`}
-                  >
-                    {p.status}
-                  </span>
-                </div>
-
-                <div className="mt-4 space-y-2 text-xs">
-                  <div className="flex justify-between text-muted-foreground">
-                    <span>Área:</span>
-                    <strong className="text-foreground">{p.areaHa} ha</strong>
-                  </div>
-                  <div className="flex justify-between text-muted-foreground">
-                    <span>Forrageira:</span>
-                    <strong className="text-foreground text-[11px] truncate max-w-[130px]" title={p.forrageira}>
-                      {p.forrageira}
-                    </strong>
-                  </div>
-                  <div className="flex justify-between text-muted-foreground">
-                    <span>Lotação:</span>
-                    <strong className="text-foreground">
-                      {p.animais > 0 ? `${p.animais} animais` : 'Pasto em repouso'}
-                    </strong>
-                  </div>
-                  <div className="flex justify-between text-muted-foreground">
-                    <span>Manejo rotativo:</span>
-                    <strong className="text-foreground">
-                      {p.animais > 0 ? `${p.diasOcupacao}d ocupação` : `${p.diasDescanso}d descanso`}
-                    </strong>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-5 border-t border-border pt-3">
-                <div className="flex items-center justify-between text-[11px] font-semibold text-primary">
-                  <span className="flex items-center gap-1">
-                    <ArrowRightLeft className="h-3 w-3" /> Rotacionar lote
-                  </span>
-                  <span>Capim vigoroso</span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+  return <div className="space-y-6">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <Metric label="Área total da fazenda" value={formatarHectares(areaTotal)} detail="Informada no cadastro" />
+      <Metric label="Pastagens mapeadas" value={formatarHectares(areaPastagem)} detail={mappedByType.pastagem ? 'Calculada pelos desenhos' : 'Cadastro da fazenda'} primary />
+      <Metric label="Reserva legal & APP" value={formatarHectares(areaReserva)} detail={areaReserva ? 'Áreas desenhadas' : 'Nenhuma área classificada'} teal />
+      <Metric label="Lavouras mapeadas" value={formatarHectares(areaLavoura)} detail={areaLavoura ? 'Áreas desenhadas' : 'Nenhuma área classificada'} amber />
+      <Metric label="Taxa de lotação atual" value={`${taxaLotacao} cab/ha`} detail={`${activeAnimals} cabeças ativas`} violet />
     </div>
-  );
+    <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm sm:flex-row sm:items-center"><div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary"><Compass className="h-5 w-5" /></div><div><h3 className="text-sm font-semibold text-foreground">Sede e coordenadas geodésicas (SIRGAS 2000)</h3><p className="text-xs text-muted-foreground">Latitude: <strong>{lat.toFixed(4)}</strong> • Longitude: <strong>{lng.toFixed(4)}</strong> • {farm.municipality || 'Município não informado'}/{farm.state_code || 'UF'}</p></div></div><a href={`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`} target="_blank" rel="noreferrer" className="min-h-10 flex items-center gap-1.5 rounded-xl border border-border bg-muted px-4 py-2 text-xs font-semibold text-muted-foreground transition hover:bg-muted/70"><ExternalLink className="h-3.5 w-3.5" /> Visualizar no satélite Google Earth / Maps</a></div>
+    <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm"><div className="flex flex-col gap-3 border-b border-border p-5 sm:flex-row sm:items-center sm:justify-between"><div className="flex items-center gap-2"><Layers className="h-4 w-4 text-primary" /><div><h3 className="text-sm font-semibold text-foreground">Mapa editável da propriedade</h3><p className="text-xs text-muted-foreground">Desenhe cada área diretamente sobre o mapa e classifique seu uso.</p></div></div>{canEdit && <button type="button" onClick={() => startDrawing()} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition hover:bg-primary/90"><Plus className="h-4 w-4" /> Nova área</button>}</div>
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_320px]"><div className="relative min-h-[560px] bg-stone-100"><div ref={mapElementRef} className="absolute inset-0 z-0" />{drawing && <div className="absolute left-4 top-4 z-[500] flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card/95 p-3 text-xs shadow-lg"><MapPinned className="h-4 w-4 text-primary" /><span>{draftPoints.length} ponto(s) marcado(s)</span><button type="button" onClick={finishDrawing} disabled={draftPoints.length < 3} className="rounded-lg bg-primary px-3 py-1.5 font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-40">Concluir desenho</button><button type="button" onClick={cancelDrawing} className="rounded-lg border border-border px-3 py-1.5 font-semibold">Cancelar</button></div>}</div>
+        <aside className="border-t border-border p-5 lg:border-l lg:border-t-0"><div className="mb-4 flex items-center justify-between"><h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Áreas cadastradas ({areas.length})</h4>{!canEdit && <span className="text-[10px] text-muted-foreground">Somente leitura</span>}</div>{areas.length === 0 ? <div className="rounded-xl border border-dashed border-border p-5 text-center"><MapPinned className="mx-auto mb-2 h-5 w-5 text-muted-foreground" /><p className="text-xs text-muted-foreground">Nenhuma área desenhada ainda.</p><p className="mt-1 text-[11px] text-muted-foreground">A conta mestre ou o gestor pode começar pelo botão “Nova área”.</p></div> : <div className="space-y-2">{areas.map((area) => <button key={area.id} type="button" onClick={() => { setSelectedId(area.id); setDraft({ ...area, farmId: farm.id, areaType: area.area_type }); }} className={`w-full rounded-xl border p-3 text-left transition ${selectedId === area.id ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/40'}`}><div className="flex items-start justify-between gap-2"><span className="text-sm font-semibold text-foreground">{area.name}</span><span className="mt-1 h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: area.color }} /></div><span className="text-[11px] text-muted-foreground">{AREA_TYPE_LABELS[area.area_type]} · {geometryAreaHectares(area.geometry).toFixed(2)} ha</span>{area.crop && <span className="mt-1 block text-[11px] text-muted-foreground">Cultura: {area.crop}</span>}</button>)}</div>}{(selectedArea || draft.geometry) && <div className="mt-5 border-t border-border pt-4"><div className="mb-3 flex items-center justify-between"><h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Detalhes da área</h4><button type="button" onClick={() => { setSelectedId(null); setDraft({ areaType: 'outro', color: AREA_COLORS.outro }); }} aria-label="Fechar detalhes"><X className="h-4 w-4 text-muted-foreground" /></button></div>{canEdit ? <><label className="mb-3 block text-xs font-medium">Nome<input value={draft.name ?? ''} onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))} placeholder="Ex.: Curral principal" className="mt-1 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm" /></label><label className="mb-3 block text-xs font-medium">Tipo<select value={draft.areaType ?? 'outro'} onChange={(event) => { const type = event.target.value as FarmAreaType; setDraft((current) => ({ ...current, areaType: type, color: AREA_COLORS[type] })); }} className="mt-1 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm">{Object.entries(AREA_TYPE_LABELS).map(([type, label]) => <option key={type} value={type}>{label}</option>)}</select></label><label className="mb-3 block text-xs font-medium">Cultura / uso específico<input value={draft.crop ?? ''} onChange={(event) => setDraft((current) => ({ ...current, crop: event.target.value }))} placeholder="Ex.: Soja, milho, capim..." className="mt-1 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm" /></label><label className="mb-3 block text-xs font-medium">Observações<textarea value={draft.notes ?? ''} onChange={(event) => setDraft((current) => ({ ...current, notes: event.target.value }))} rows={2} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" /></label><div className="flex gap-2"><button type="button" onClick={saveDraft} disabled={busy || !draft.geometry} className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-50"><Save className="h-3.5 w-3.5" /> {busy ? 'Salvando...' : 'Salvar área'}</button>{selectedArea && <button type="button" onClick={() => startDrawing(selectedArea)} disabled={busy} className="inline-flex min-h-10 items-center justify-center rounded-lg border border-border px-3 py-2 text-xs font-semibold" title="Redesenhar limites"><Pencil className="h-3.5 w-3.5" /></button>}{selectedArea && <button type="button" onClick={archiveSelected} disabled={busy} className="inline-flex min-h-10 items-center justify-center rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700"><Trash2 className="h-3.5 w-3.5" /></button>}</div></> : <p className="text-xs text-muted-foreground">Você pode visualizar os limites e detalhes. A edição está liberada para proprietário e gestor.</p>}</div>}{message && <p className="mt-4 rounded-lg bg-muted p-3 text-xs text-muted-foreground">{message}</p>}</aside>
+      </div>
+    </section>
+  </div>;
+}
+
+function Metric({ label, value, detail, primary, teal, amber, violet }: { label: string; value: string; detail: string; primary?: boolean; teal?: boolean; amber?: boolean; violet?: boolean }) {
+  const color = primary ? 'text-primary' : teal ? 'text-teal-700' : amber ? 'text-amber-700' : violet ? 'text-violet-700' : 'text-foreground';
+  return <div className="rounded-2xl border border-border bg-card p-4 shadow-sm"><span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{label}</span><div className={`mt-1 text-xl font-semibold ${color}`}>{value}</div><span className="text-[10px] text-stone-400">{detail}</span></div>;
 }
