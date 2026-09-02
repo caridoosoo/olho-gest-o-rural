@@ -13,24 +13,24 @@ export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
     const ariaLive = isError ? 'assertive' : 'polite';
 
     const defaultIcons: Record<NonNullable<AlertProps['variant']>, React.ReactNode> = {
-      default: <Info className="w-5 h-5 text-muted-foreground shrink-0" />,
-      info: <Info className="w-5 h-5 text-sky-700 shrink-0" />,
-      success: <CheckCircle2 className="w-5 h-5 text-primary shrink-0" />,
-      warning: <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0" />,
-      destructive: <AlertCircle className="w-5 h-5 text-destructive shrink-0" />,
+      default: <Info className="w-5 h-5 text-[var(--olho-ink-600)] shrink-0" />,
+      info: <Info className="w-5 h-5 text-[var(--olho-sky-600)] shrink-0" />,
+      success: <CheckCircle2 className="w-5 h-5 text-[var(--olho-pine-700)] shrink-0" />,
+      warning: <AlertTriangle className="w-5 h-5 text-[var(--olho-amber-500)] shrink-0" />,
+      destructive: <AlertCircle className="w-5 w-5 text-[var(--olho-clay-600)] shrink-0" />,
     };
 
     const variants: Record<NonNullable<AlertProps['variant']>, string> = {
       default:
-        'bg-muted/40 border-border text-foreground',
+        'bg-[var(--olho-mist)]/40 border-[var(--olho-line)] text-[var(--olho-ink-900)]',
       info:
-        'bg-sky-50 border-sky-200 text-sky-900',
+        'bg-[var(--olho-sky-600)]/10 border-[var(--olho-sky-600)]/30 text-[var(--olho-sky-600)]',
       success:
-        'bg-primary/5 border-primary/20 text-primary',
+        'bg-[var(--olho-pine-700)]/5 border-[var(--olho-pine-700)]/20 text-[var(--olho-pine-700)]',
       warning:
-        'bg-amber-50 border-amber-200 text-amber-900',
+        'bg-[var(--olho-amber-500)]/10 border-[var(--olho-amber-500)]/30 text-[var(--olho-amber-500)]',
       destructive:
-        'bg-destructive/5 border-destructive/20 text-destructive',
+        'bg-[var(--olho-clay-600)]/5 border-[var(--olho-clay-600)]/20 text-[var(--olho-clay-600)]',
     };
 
     const renderedIcon = icon !== undefined ? icon : defaultIcons[variant];
