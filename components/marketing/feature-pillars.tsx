@@ -21,7 +21,7 @@ export const FeaturePillars: React.FC = () => {
       badge: 'Gestão fiscal',
       title: 'Inteligência fiscal e NF-e sem digitação',
       description:
-        'Elimine horas de digitação manual de notas fiscais. Arraste o arquivo XML ou PDF da SEFAZ e o OLHO extrai emitente, produtos, valores e classifica automaticamente nas 27 contas rurais.',
+        'Elimine horas de digitação manual de notas fiscais. Envie o XML da SEFAZ e o OLHO extrai emitente, produtos e valores para você revisar antes de classificar nas 27 contas rurais. PDFs podem ser consultados e registrados manualmente.',
       icon: <FileCode className="h-6 w-6 text-primary" />,
       features: [
         'Leitor automático de XML SEFAZ com validação instantânea',

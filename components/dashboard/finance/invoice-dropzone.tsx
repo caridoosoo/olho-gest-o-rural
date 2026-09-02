@@ -93,7 +93,7 @@ export function InvoiceDropzone({ onParsedData }: InvoiceDropzoneProps) {
         </div>
 
         <h2 className="mt-4 text-sm font-semibold text-[var(--olho-ink-900)]">
-          Arraste o arquivo XML da NF-e ou PDF aqui
+          Arraste o arquivo XML da NF-e aqui
         </h2>
         <p className="mt-1 text-xs text-[var(--olho-ink-600)]">
           Suporte a arquivos padrão SEFAZ Brasil até 10 MB. Preenchimento instantâneo.

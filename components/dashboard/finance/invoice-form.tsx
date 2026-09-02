@@ -20,7 +20,10 @@ export function InvoiceForm({ farmId, categories, initialParsedData }: InvoiceFo
 
   const [entryType, setEntryType] = useState<FinancialEntryType>('expense');
   const [documentNumber, setDocumentNumber] = useState('');
-  const [issueDate, setIssueDate] = useState(() => new Date().toISOString().substring(0, 10));
+  // Keep the initial render deterministic across server and browser. The current
+  // date is filled after hydration so timezone differences cannot trigger a
+  // React hydration mismatch on the invoice form.
+  const [issueDate, setIssueDate] = useState('');
   const [partyName, setPartyName] = useState('');
   const [partyTaxId, setPartyTaxId] = useState('');
   const [categoryId, setCategoryId] = useState('');
@@ -37,6 +40,10 @@ export function InvoiceForm({ farmId, categories, initialParsedData }: InvoiceFo
 
   // Sync when initialParsedData changes from Dropzone
   useEffect(() => {
+    if (!initialParsedData?.data) {
+      setIssueDate(new Date().toISOString().substring(0, 10));
+    }
+
     if (initialParsedData) {
       if (initialParsedData.numero) setDocumentNumber(initialParsedData.numero);
       if (initialParsedData.data) setIssueDate(initialParsedData.data);
