@@ -78,20 +78,20 @@ export function DocumentDialog({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-2xl border border-stone-200/80 bg-white p-6 shadow-xl dark:border-stone-800 dark:bg-stone-900">
-        <div className="flex items-center justify-between border-b border-stone-200/80 pb-4 dark:border-stone-800">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--olho-pine-950)]/45 p-4 backdrop-blur-sm">
+      <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-xl">
+        <div className="flex items-center justify-between border-b border-border pb-4">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <FileCheck className="h-4 w-4" />
             </div>
-            <h3 className="text-base font-bold text-stone-900 dark:text-white">
+            <h3 className="text-base font-semibold text-foreground">
               {documentToEdit ? 'Editar documento de compliance' : 'Cadastrar novo documento'}
             </h3>
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1 text-stone-400 hover:text-stone-700 dark:hover:text-white"
+            className="min-h-9 min-w-9 rounded-lg p-1 text-muted-foreground hover:text-foreground"
           >
             <X className="h-5 w-5" />
           </button>
@@ -99,14 +99,14 @@ export function DocumentDialog({
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div>
-            <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
+            <label className="block text-xs font-semibold text-foreground">
               Tipo do documento *
             </label>
             <select
               required
               value={documentType}
               onChange={(e) => setDocumentType(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-800 dark:text-white"
+              className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
             >
               {DOCUMENT_TYPES.map((t) => (
                 <option key={t} value={t}>
@@ -117,7 +117,7 @@ export function DocumentDialog({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
+            <label className="block text-xs font-semibold text-foreground">
               Número / código / protocolo
             </label>
             <input
@@ -125,38 +125,38 @@ export function DocumentDialog({
               placeholder="Ex: 123.456.789-0 ou Protocolo 2026/08"
               value={documentNumber}
               onChange={(e) => setDocumentNumber(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-800 dark:text-white"
+              className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
             />
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
+              <label className="block text-xs font-semibold text-foreground">
                 Data de emissão
               </label>
               <input
                 type="date"
                 value={issuedOn}
                 onChange={(e) => setIssuedOn(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-800 dark:text-white"
+                className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
+              <label className="block text-xs font-semibold text-foreground">
                 Data de vencimento / validade
               </label>
               <input
                 type="date"
                 value={expiresOn}
                 onChange={(e) => setExpiresOn(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-800 dark:text-white"
+                className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-stone-700 dark:text-stone-300">
+            <label className="block text-xs font-semibold text-foreground">
               Observações / órgão emissor
             </label>
             <textarea
@@ -164,12 +164,12 @@ export function DocumentDialog({
               placeholder="Ex: Emitido pelo INCRA / Órgão Estadual do Meio Ambiente. Renovação anual."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-800 dark:text-white"
+              className="mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
             />
           </div>
 
           {errorMessage && (
-            <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-900/40 dark:bg-red-950/40 dark:text-red-300">
+            <div className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive">
               <AlertCircle className="h-4 w-4 shrink-0 text-red-500" />
               <span>{errorMessage}</span>
             </div>
@@ -179,14 +179,14 @@ export function DocumentDialog({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-stone-300 px-4 py-2 text-xs font-bold text-stone-700 transition hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
+              className="min-h-10 rounded-xl border border-border px-4 py-2 text-xs font-semibold text-muted-foreground transition hover:bg-muted"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={isPending}
-              className="rounded-xl bg-emerald-600 px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-50"
+              className="min-h-10 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90 disabled:opacity-50"
             >
               {isPending ? 'Salvando...' : 'Salvar documento'}
             </button>

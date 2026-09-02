@@ -81,7 +81,7 @@ export function AnimalTable({ farmId, initialAnimals }: AnimalTableProps) {
               placeholder="Buscar por brinco, raça..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full rounded-xl border border-stone-300 bg-white py-2 pl-9 pr-4 text-xs font-medium text-stone-900 outline-none transition focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 dark:border-stone-700 dark:bg-stone-900 dark:text-white"
+              className="w-full rounded-xl border border-input bg-background py-2 pl-9 pr-4 text-xs font-medium text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-ring"
             />
           </div>
 
@@ -89,7 +89,7 @@ export function AnimalTable({ farmId, initialAnimals }: AnimalTableProps) {
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value as AnimalCategory | 'all')}
-            className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300"
+            className="rounded-xl border border-input bg-background px-3 py-2 text-xs font-semibold text-foreground outline-none"
           >
             <option value="all">Todas as categorias</option>
             <option value="Vaca">Vacas</option>
@@ -105,7 +105,7 @@ export function AnimalTable({ farmId, initialAnimals }: AnimalTableProps) {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as AnimalStatus | 'all')}
-            className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300"
+            className="rounded-xl border border-input bg-background px-3 py-2 text-xs font-semibold text-foreground outline-none"
           >
             <option value="all">Todos os status</option>
             <option value="Ativo">Ativos</option>
@@ -118,7 +118,7 @@ export function AnimalTable({ farmId, initialAnimals }: AnimalTableProps) {
           <button
             onClick={handleExportCSV}
             disabled={filteredAnimals.length === 0}
-            className="flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-bold text-stone-700 shadow-xs transition hover:bg-stone-50 disabled:opacity-50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
+            className="min-h-10 flex items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-2 text-xs font-semibold text-muted-foreground shadow-sm transition hover:bg-muted disabled:opacity-50"
           >
             <Download className="h-3.5 w-3.5" />
             <span>Exportar CSV</span>
@@ -129,7 +129,7 @@ export function AnimalTable({ farmId, initialAnimals }: AnimalTableProps) {
               setEditingAnimal(null);
               setIsDialogOpen(true);
             }}
-            className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700"
+            className="min-h-10 flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90"
           >
             <Plus className="h-4 w-4" />
             <span>Novo animal</span>
@@ -138,7 +138,7 @@ export function AnimalTable({ farmId, initialAnimals }: AnimalTableProps) {
       </div>
 
       {/* Table */}
-      <div className="rounded-2xl border border-stone-200/80 bg-white p-6 shadow-sm dark:border-stone-800 dark:bg-stone-900/50">
+      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
         {filteredAnimals.length === 0 ? (
           <div className="py-12 text-center text-xs text-stone-400">
             Nenhum animal registrado no rebanho com os filtros selecionados.
@@ -147,7 +147,7 @@ export function AnimalTable({ farmId, initialAnimals }: AnimalTableProps) {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-stone-200/80 text-stone-400 dark:border-stone-800">
+                <tr className="border-b border-border text-muted-foreground">
                   <th className="pb-3 font-semibold">Brinco / Tag</th>
                   <th className="pb-3 font-semibold">Categoria</th>
                   <th className="pb-3 font-semibold">Raça</th>
@@ -157,34 +157,34 @@ export function AnimalTable({ farmId, initialAnimals }: AnimalTableProps) {
                   <th className="pb-3 text-right font-semibold">Ações</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100 dark:divide-stone-800">
+              <tbody className="divide-y divide-border">
                 {filteredAnimals.map((a) => (
-                  <tr key={a.id} className="transition hover:bg-stone-50/50 dark:hover:bg-stone-800/30">
-                    <td className="py-3 font-bold text-stone-900 dark:text-white">
+                  <tr key={a.id} className="transition hover:bg-muted/40">
+                    <td className="py-3 font-semibold text-foreground">
                       {a.tag_number}
                     </td>
-                    <td className="py-3 text-stone-700 dark:text-stone-300">
-                      <span className="rounded-md bg-stone-100 px-2 py-0.5 text-[11px] font-semibold text-stone-800 dark:bg-stone-800 dark:text-stone-200">
+                    <td className="py-3 text-muted-foreground">
+                      <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-semibold text-foreground">
                         {a.category}
                       </span>
                     </td>
-                    <td className="py-3 text-stone-600 dark:text-stone-400">
+                    <td className="py-3 text-muted-foreground">
                       {a.breed || '-'}
                     </td>
-                    <td className="py-3 font-semibold text-stone-900 dark:text-white">
+                    <td className="py-3 font-semibold text-foreground">
                       {a.weight_kg != null ? formatarKg(a.weight_kg) : '-'}
                     </td>
-                    <td className="py-3 text-stone-600 dark:text-stone-400">
+                    <td className="py-3 text-muted-foreground">
                       {formatarData(a.birth_date)}
                     </td>
                     <td className="py-3">
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                           a.status === 'Ativo'
-                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                            ? 'bg-primary/10 text-primary'
                             : a.status === 'Vendido'
-                              ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300'
-                              : 'bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300'
+                              ? 'bg-sky-50 text-sky-700'
+                              : 'bg-red-50 text-red-700'
                         }`}
                       >
                         {a.status}
@@ -197,7 +197,7 @@ export function AnimalTable({ farmId, initialAnimals }: AnimalTableProps) {
                             setEditingAnimal(a);
                             setIsDialogOpen(true);
                           }}
-                          className="rounded-lg p-1.5 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700 dark:hover:bg-stone-800 dark:hover:text-white"
+                          className="min-h-9 min-w-9 rounded-lg p-1.5 text-muted-foreground transition hover:bg-muted hover:text-foreground"
                           title="Editar animal"
                         >
                           <Edit2 className="h-3.5 w-3.5" />
@@ -205,7 +205,7 @@ export function AnimalTable({ farmId, initialAnimals }: AnimalTableProps) {
                         <button
                           onClick={() => handleDelete(a.id)}
                           disabled={isPending}
-                          className="rounded-lg p-1.5 text-stone-400 transition hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/50"
+                          className="min-h-9 min-w-9 rounded-lg p-1.5 text-muted-foreground transition hover:bg-red-50 hover:text-red-600"
                           title="Excluir animal"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
