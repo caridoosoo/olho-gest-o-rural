@@ -4,31 +4,31 @@ import { Sprout, ShieldCheck, Mail, Phone, Lock } from 'lucide-react';
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="border-t border-[var(--color-creme-300)] bg-[var(--surface-card)] text-[var(--color-cinza-700)] dark:border-[var(--color-verde-850)] dark:bg-[var(--color-verde-950)] dark:text-[var(--color-creme-300)]">
+    <footer className="border-t border-border bg-card text-foreground">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
           {/* Column 1: Brand & Identity */}
           <div className="lg:col-span-2 space-y-4">
             <Link href="/" className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[var(--color-verde-700)] text-white flex items-center justify-center shadow-sm">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
                 <Sprout className="w-6 h-6" />
               </div>
               <div className="flex flex-col">
-                <span className="text-xl font-bold tracking-tight text-[var(--color-cinza-900)] dark:text-white">
+                <span className="text-xl font-bold tracking-tight text-foreground">
                   OLHO<span className="text-[var(--color-terra-400)]">.</span>
                 </span>
-                <span className="text-[10px] font-semibold tracking-wider text-[var(--color-cinza-500)] dark:text-[var(--color-creme-400)] -mt-1 uppercase">
+                <span className="-mt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Gestão rural
                 </span>
               </div>
             </Link>
 
-            <p className="text-xs sm:text-sm text-[var(--color-cinza-600)] dark:text-[var(--color-creme-400)] max-w-sm leading-relaxed">
+            <p className="max-w-sm text-xs leading-relaxed text-muted-foreground sm:text-sm">
               Plataforma inteligente de gestão agropecuária: automação fiscal de NF-e, controle zootécnico de
               rebanho, psicrometria agrícola e Copilot Agro com IA para produtores rurais de alta performance.
             </p>
 
-            <div className="flex items-center gap-3 text-xs text-[var(--color-cinza-600)] dark:text-[var(--color-creme-400)] pt-2">
+            <div className="flex items-center gap-3 pt-2 text-xs text-muted-foreground">
               <Lock className="w-4 h-4 text-[var(--color-verde-600)]" />
               <span>Ambiente seguro com criptografia e RLS</span>
             </div>
@@ -36,7 +36,7 @@ export const Footer: React.FC = () => {
 
           {/* Column 2: Recursos */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--color-cinza-900)] dark:text-[var(--color-creme-100)]">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-foreground">
               Recursos
             </h4>
             <ul className="space-y-2 text-xs">
@@ -70,7 +70,7 @@ export const Footer: React.FC = () => {
 
           {/* Column 3: Inteligência & Planos */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--color-cinza-900)] dark:text-[var(--color-creme-100)]">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-foreground">
               Inteligência e planos
             </h4>
             <ul className="space-y-2 text-xs">
@@ -104,7 +104,7 @@ export const Footer: React.FC = () => {
 
           {/* Column 4: Legal & Suporte */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--color-cinza-900)] dark:text-[var(--color-creme-100)]">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-foreground">
               Legal e segurança
             </h4>
             <ul className="space-y-2 text-xs">
@@ -126,7 +126,7 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom copyright line */}
-        <div className="mt-12 pt-8 border-t border-[var(--color-creme-300)]/60 dark:border-[var(--color-verde-850)] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--color-cinza-500)] dark:text-[var(--color-creme-400)]">
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border/60 pt-8 text-xs text-muted-foreground sm:flex-row">
           <p>© 2026 OLHO Gestão Rural. Todos os direitos reservados.</p>
           <p className="flex items-center gap-1">
             <span>Desenvolvido para a agricultura e pecuária de precisão no Brasil.</span>

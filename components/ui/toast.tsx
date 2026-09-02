@@ -129,30 +129,30 @@ export const ToastCard: React.FC<{ toast: ToastItem; onRemove: () => void }> = (
   onRemove,
 }) => {
   const icons: Record<ToastType, React.ReactNode> = {
-    success: <CheckCircle2 className="w-5 h-5 text-[var(--color-verde-600)] shrink-0" />,
-    error: <AlertCircle className="w-5 h-5 text-[var(--color-perigo-500)] shrink-0" />,
-    warning: <AlertTriangle className="w-5 h-5 text-[var(--color-dourado-500)] shrink-0" />,
-    info: <Info className="w-5 h-5 text-[var(--color-info-600)] shrink-0" />,
+    success: <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" />,
+    error: <AlertCircle className="h-5 w-5 shrink-0 text-destructive" />,
+    warning: <AlertTriangle className="h-5 w-5 shrink-0 text-[var(--olho-amber-500)]" />,
+    info: <Info className="h-5 w-5 shrink-0 text-[var(--olho-sky-600)]" />,
   };
 
   const borders: Record<ToastType, string> = {
-    success: 'border-l-4 border-l-[var(--color-verde-600)]',
-    error: 'border-l-4 border-l-[var(--color-perigo-500)]',
-    warning: 'border-l-4 border-l-[var(--color-dourado-500)]',
-    info: 'border-l-4 border-l-[var(--color-info-600)]',
+    success: 'border-l-4 border-l-primary',
+    error: 'border-l-4 border-l-destructive',
+    warning: 'border-l-4 border-l-[var(--olho-amber-500)]',
+    info: 'border-l-4 border-l-[var(--olho-sky-600)]',
   };
 
   return (
     <div
       role="status"
       aria-live="polite"
-      className={`pointer-events-auto flex items-start gap-3 p-4 rounded-xl bg-[var(--surface-card)] border border-[var(--color-creme-400)]/80 shadow-lg animate-slide-up text-[var(--color-cinza-900)] dark:bg-[var(--surface-card)] dark:border-[var(--color-verde-750)] dark:text-[var(--color-creme-50)] ${borders[toast.type]}`}
+      className={`pointer-events-auto flex items-start gap-3 rounded-2xl border border-border bg-card p-4 text-foreground shadow-sm animate-slide-up ${borders[toast.type]}`}
     >
       {icons[toast.type]}
       <div className="flex-1 min-w-0 pr-1">
         <h4 className="text-sm font-semibold leading-tight">{toast.title}</h4>
         {toast.message && (
-          <p className="text-xs text-[var(--color-cinza-600)] dark:text-[var(--color-creme-400)] mt-0.5 leading-normal">
+          <p className="mt-0.5 text-xs leading-normal text-muted-foreground">
             {toast.message}
           </p>
         )}
@@ -160,7 +160,7 @@ export const ToastCard: React.FC<{ toast: ToastItem; onRemove: () => void }> = (
       <button
         type="button"
         onClick={onRemove}
-        className="text-[var(--color-cinza-400)] hover:text-[var(--color-cinza-700)] dark:hover:text-[var(--color-creme-200)] transition-colors p-1 rounded-md"
+        className="rounded-md p-1 text-muted-foreground transition-colors hover:text-foreground"
         aria-label="Fechar notificação"
       >
         <X className="w-4 h-4" />

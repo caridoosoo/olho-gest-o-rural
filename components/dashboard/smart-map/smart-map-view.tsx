@@ -12,9 +12,9 @@ interface SmartMapViewProps {
 }
 
 export function SmartMapView({ farm, animals }: SmartMapViewProps) {
-  const areaTotal = farm.area_hectares || 1200;
-  const areaPastagem = farm.pasture_hectares || Math.round(areaTotal * 0.65);
-  const areaReserva = Math.round(areaTotal * 0.2); // 20% legal reserve
+  const areaTotal = farm.area_hectares ?? 0;
+  const areaPastagem = farm.pasture_hectares ?? 0;
+  const areaReserva = Math.round(areaTotal * 0.2); // 20% legal reserve estimate
   const areaLavoura = Math.max(0, areaTotal - areaPastagem - areaReserva);
 
   const activeAnimals = animals.filter((a) => a.status === 'Ativo');
@@ -25,7 +25,7 @@ export function SmartMapView({ farm, animals }: SmartMapViewProps) {
   const p1Area = Math.round(areaPastagem * 0.3);
   const p2Area = Math.round(areaPastagem * 0.25);
   const p3Area = Math.round(areaPastagem * 0.25);
-  const p4Area = Math.max(1, areaPastagem - p1Area - p2Area - p3Area);
+  const p4Area = Math.max(0, areaPastagem - p1Area - p2Area - p3Area);
 
   const piquetes = [
     {
@@ -95,7 +95,7 @@ export function SmartMapView({ farm, animals }: SmartMapViewProps) {
             {formatarHectares(areaPastagem)}
           </div>
           <span className="text-[10px] text-stone-400">
-            {((areaPastagem / areaTotal) * 100).toFixed(0)}% da propriedade
+            {areaTotal > 0 ? `${((areaPastagem / areaTotal) * 100).toFixed(0)}% da propriedade` : 'Área não informada'}
           </span>
         </div>
 

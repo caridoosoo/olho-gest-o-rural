@@ -92,7 +92,7 @@ export const DropdownMenuContent: React.FC<DropdownMenuContentProps> = ({
   return (
     <div
       role="menu"
-      className={`absolute ${alignClass} z-50 mt-2 ${width} rounded-xl bg-[var(--surface-card)] p-1.5 shadow-lg border border-[var(--color-creme-400)]/80 animate-slide-down focus:outline-none dark:bg-[var(--surface-card)] dark:border-[var(--color-verde-750)] ${className}`}
+      className={`absolute ${alignClass} z-50 mt-2 ${width} rounded-xl border border-border bg-card p-1.5 shadow-lg animate-slide-down focus:outline-none ${className}`}
       {...props}
     >
       {children}
@@ -130,10 +130,10 @@ export const DropdownMenuItem: React.FC<DropdownMenuItemProps> = ({
       onClick={handleClick}
       className={`relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium cursor-pointer transition-colors duration-150 select-none ${
         disabled
-          ? 'opacity-50 pointer-events-none cursor-not-allowed text-[var(--color-cinza-400)]'
+          ? 'pointer-events-none cursor-not-allowed text-muted-foreground opacity-50'
           : destructive
-          ? 'text-[var(--color-perigo-600)] hover:bg-[var(--color-perigo-50)] dark:text-[var(--color-perigo-400)] dark:hover:bg-red-950/40'
-          : 'text-[var(--color-cinza-700)] hover:bg-[var(--color-creme-200)] hover:text-[var(--color-cinza-900)] dark:text-[var(--color-creme-200)] dark:hover:bg-[var(--color-verde-850)] dark:hover:text-[var(--color-creme-50)]'
+          ? 'text-destructive hover:bg-destructive/10'
+          : 'text-foreground hover:bg-muted'
       } ${className}`}
       {...props}
     >
@@ -145,7 +145,7 @@ export const DropdownMenuItem: React.FC<DropdownMenuItemProps> = ({
 
 export const DropdownMenuSeparator: React.FC<{ className?: string }> = ({ className = '' }) => (
   <div
-    className={`my-1 h-px bg-[var(--color-creme-300)]/80 dark:bg-[var(--color-verde-850)] ${className}`}
+    className={`my-1 h-px bg-border ${className}`}
     role="separator"
   />
 );
@@ -155,7 +155,7 @@ export const DropdownMenuLabel: React.FC<{ children: React.ReactNode; className?
   className = '',
 }) => (
   <div
-    className={`px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--color-cinza-500)] dark:text-[var(--color-creme-400)] ${className}`}
+    className={`px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground ${className}`}
   >
     {children}
   </div>

@@ -76,7 +76,7 @@ export const Dialog: React.FC<DialogProps> = ({
       >
         {/* Header */}
         {(title || showCloseButton) && (
-          <div className="flex items-start justify-between p-5 md:p-6 pb-4 border-b border-[var(--color-creme-300)]/60 dark:border-[var(--color-verde-850)]">
+          <div className="flex items-start justify-between border-b border-border p-5 pb-4 md:p-6">
             <div className="space-y-1">
               {title && (
                 <h3
@@ -89,7 +89,7 @@ export const Dialog: React.FC<DialogProps> = ({
               {description && (
                 <p
                   id={descId}
-                  className="text-xs text-[var(--color-cinza-600)] dark:text-[var(--color-creme-400)]"
+                  className="text-xs text-muted-foreground"
                 >
                   {description}
                 </p>
@@ -100,7 +100,7 @@ export const Dialog: React.FC<DialogProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1.5 rounded-lg text-[var(--color-cinza-500)] hover:text-[var(--color-cinza-800)] hover:bg-[var(--color-creme-200)] dark:text-[var(--color-creme-400)] dark:hover:text-[var(--color-creme-100)] dark:hover:bg-[var(--color-verde-850)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--color-verde-600)]"
+                className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 aria-label="Fechar janela modal"
               >
                 <X className="w-5 h-5" />
@@ -114,7 +114,7 @@ export const Dialog: React.FC<DialogProps> = ({
 
         {/* Footer */}
         {footer && (
-          <div className="flex items-center justify-end gap-3 p-5 md:p-6 pt-4 border-t border-[var(--color-creme-300)]/60 dark:border-[var(--color-verde-850)] bg-[var(--surface-secondary)]/30 dark:bg-[var(--color-verde-950)]/40">
+          <div className="flex items-center justify-end gap-3 border-t border-border bg-muted/30 p-5 pt-4 md:p-6">
             {footer}
           </div>
         )}

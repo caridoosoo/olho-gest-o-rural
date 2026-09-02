@@ -50,7 +50,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
 
         <div className="relative flex items-center">
           {addonLeft && (
-            <div className="absolute left-3.5 flex items-center pointer-events-none text-[var(--color-cinza-400)] dark:text-[var(--color-creme-400)]">
+            <div className="pointer-events-none absolute left-3.5 flex items-center text-muted-foreground">
               {addonLeft}
             </div>
           )}
@@ -77,14 +77,14 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3.5 text-[var(--color-cinza-400)] hover:text-[var(--color-cinza-600)] dark:hover:text-[var(--color-creme-200)] transition-colors focus:outline-none"
+              className="absolute right-3.5 text-muted-foreground transition-colors hover:text-foreground focus:outline-none"
               aria-label={showPassword ? 'Ocultar senha' : 'Exibir senha'}
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           ) : (
             addonRight && (
-              <div className="absolute right-3.5 flex items-center pointer-events-none text-[var(--color-cinza-400)] dark:text-[var(--color-creme-400)]">
+              <div className="pointer-events-none absolute right-3.5 flex items-center text-muted-foreground">
                 {addonRight}
               </div>
             )
@@ -98,7 +98,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         )}
 
         {!error && helperText && (
-          <p id={helperId} className="text-xs text-[var(--color-cinza-500)] dark:text-[var(--color-creme-400)]">
+          <p id={helperId} className="text-xs text-muted-foreground">
             {helperText}
           </p>
         )}

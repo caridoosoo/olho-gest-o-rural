@@ -78,7 +78,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
               : children}
           </select>
 
-          <div className="absolute right-3.5 pointer-events-none text-[var(--color-cinza-400)] dark:text-[var(--color-creme-400)]">
+          <div className="pointer-events-none absolute right-3.5 text-muted-foreground">
             <ChevronDown className="w-4 h-4" />
           </div>
         </div>
@@ -90,7 +90,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
         )}
 
         {!error && helperText && (
-          <p id={helperId} className="text-xs text-[var(--color-cinza-500)] dark:text-[var(--color-creme-400)]">
+          <p id={helperId} className="text-xs text-muted-foreground">
             {helperText}
           </p>
         )}
