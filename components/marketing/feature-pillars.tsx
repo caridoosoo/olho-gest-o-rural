@@ -22,7 +22,7 @@ export const FeaturePillars: React.FC = () => {
       title: 'Inteligência fiscal e NF-e sem digitação',
       description:
         'Elimine horas de digitação manual de notas fiscais. Arraste o arquivo XML ou PDF da SEFAZ e o OLHO extrai emitente, produtos, valores e classifica automaticamente nas 27 contas rurais.',
-      icon: <FileCode className="w-6 h-6 text-[var(--color-verde-600)]" />,
+      icon: <FileCode className="h-6 w-6 text-primary" />,
       features: [
         'Leitor automático de XML SEFAZ com validação instantânea',
         'Auto-classificação em 27 categorias rurais (fertilizantes, defensivos, etc.)',
@@ -37,7 +37,7 @@ export const FeaturePillars: React.FC = () => {
       title: 'Manejo zootécnico e pecuária de precisão',
       description:
         'Controle completo do rebanho bovino por brinco individual ou lotes. Monitore a evolução de peso, ganho médio diário e taxa de lotação por piquete em UA/ha em tempo real.',
-      icon: <Beef className="w-6 h-6 text-[var(--color-terra-500)]" />,
+      icon: <Beef className="h-6 w-6 text-[var(--olho-clay-600)]" />,
       features: [
         'Ficha individual por brinco eletrônico ou visual',
         'Histórico zootécnico: pesagens, vacinações e movimentações',
@@ -52,7 +52,7 @@ export const FeaturePillars: React.FC = () => {
       title: 'Conformidade documental e proteção legal',
       description:
         'Mantenha a fazenda 100% regular perante órgãos ambientais e fiscais. Acompanhe a vigência do CAR, CCIR, ITR, GTA e licenças com alertas preventivos antes do vencimento.',
-      icon: <ShieldCheck className="w-6 h-6 text-[var(--color-verde-600)]" />,
+      icon: <ShieldCheck className="h-6 w-6 text-primary" />,
       features: [
         'Alertas inteligentes de vencimento aos 30, 15 e 5 dias de antecedência',
         'Armazenamento centralizado de protocolos e comprovantes fiscais',
@@ -67,7 +67,7 @@ export const FeaturePillars: React.FC = () => {
       title: 'Agrometeorologia e Copilot Agro com IA',
       description:
         'Inteligência agronômica de precisão conectada à sua propriedade. Calcule a janela de pulverização ideal através da física psicrométrica do Delta T e converse com o Copilot Agro para decisões rápidas.',
-      icon: <Sparkles className="w-6 h-6 text-[var(--color-dourado-500)]" />,
+      icon: <Sparkles className="h-6 w-6 text-[var(--olho-amber-500)]" />,
       features: [
         'Cálculo psicrométrico do Delta T para evitar deriva e evaporação',
         'Previsão estendida de 7 dias com alertas de chuva na colheita e dessecação',
@@ -86,10 +86,10 @@ export const FeaturePillars: React.FC = () => {
           <Badge variant="success" size="md" className="mb-4">
             Pilares da plataforma
           </Badge>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--color-cinza-900)] dark:text-[var(--color-creme-50)]">
+          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
             Tudo o que sua fazenda precisa em um único sistema
           </h2>
-          <p className="mt-4 text-base sm:text-lg text-[var(--color-cinza-600)] dark:text-[var(--color-creme-300)]">
+          <p className="mt-4 text-base text-muted-foreground sm:text-lg">
             Projetado especialmente para a realidade do campo brasileiro: intuitivo para a equipe,
             robusto para a contabilidade e inteligente para a tomada de decisões.
           </p>
@@ -104,7 +104,7 @@ export const FeaturePillars: React.FC = () => {
               className="flex flex-col p-6 sm:p-8 hover:shadow-md transition-shadow"
             >
               <div className="flex items-center justify-between mb-5">
-                <div className="p-3 rounded-xl bg-[var(--surface-secondary)]/60 dark:bg-[var(--color-verde-900)]/60">
+                <div className="rounded-xl bg-muted/60 p-3">
                   {pillar.icon}
                 </div>
                 <Badge variant="outline" size="sm">
@@ -122,15 +122,15 @@ export const FeaturePillars: React.FC = () => {
 
               <div className="space-y-3 mb-6 flex-1">
                 {pillar.features.map((feat, idx) => (
-                  <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-[var(--color-cinza-700)] dark:text-[var(--color-creme-200)] font-medium">
-                    <CheckCircle2 className="w-4 h-4 text-[var(--color-verde-600)] shrink-0 mt-0.5" />
+                  <div key={idx} className="flex items-start gap-2.5 text-xs font-medium text-foreground sm:text-sm">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                     <span>{feat}</span>
                   </div>
                 ))}
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[var(--color-verde-50)]/60 border border-[var(--color-verde-200)]/60 dark:bg-[var(--color-verde-950)]/60 dark:border-[var(--color-verde-800)]/60 text-xs font-semibold text-[var(--color-verde-800)] dark:text-[var(--color-verde-300)] flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[var(--color-verde-600)] shrink-0" />
+              <div className="flex items-center gap-2 rounded-xl border border-primary/25 bg-primary/10 p-3.5 text-xs font-semibold text-primary">
+                <Sparkles className="h-4 w-4 shrink-0 text-primary" />
                 <span>{pillar.highlight}</span>
               </div>
             </Card>

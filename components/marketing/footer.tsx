@@ -15,7 +15,7 @@ export const Footer: React.FC = () => {
               </div>
               <div className="flex flex-col">
                 <span className="text-xl font-bold tracking-tight text-foreground">
-                  OLHO<span className="text-[var(--color-terra-400)]">.</span>
+                  OLHO<span className="text-[var(--olho-clay-600)]">.</span>
                 </span>
                 <span className="-mt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Gestão rural
@@ -29,7 +29,7 @@ export const Footer: React.FC = () => {
             </p>
 
             <div className="flex items-center gap-3 pt-2 text-xs text-muted-foreground">
-              <Lock className="w-4 h-4 text-[var(--color-verde-600)]" />
+              <Lock className="h-4 w-4 text-primary" />
               <span>Ambiente seguro com criptografia e RLS</span>
             </div>
           </div>
@@ -41,27 +41,27 @@ export const Footer: React.FC = () => {
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <a href="#recursos" className="hover:text-[var(--color-verde-700)] transition-colors">
+                <a href="#recursos" className="transition-colors hover:text-primary">
                   Leitor de XML SEFAZ
                 </a>
               </li>
               <li>
-                <a href="#recursos" className="hover:text-[var(--color-verde-700)] transition-colors">
+                <a href="#recursos" className="transition-colors hover:text-primary">
                   Controle de rebanho e UA/ha
                 </a>
               </li>
               <li>
-                <a href="#recursos" className="hover:text-[var(--color-verde-700)] transition-colors">
+                <a href="#recursos" className="transition-colors hover:text-primary">
                   Agrometeorologia e Delta T
                 </a>
               </li>
               <li>
-                <a href="#recursos" className="hover:text-[var(--color-verde-700)] transition-colors">
+                <a href="#recursos" className="transition-colors hover:text-primary">
                   Documentos e compliance
                 </a>
               </li>
               <li>
-                <a href="#recursos" className="hover:text-[var(--color-verde-700)] transition-colors">
+                <a href="#recursos" className="transition-colors hover:text-primary">
                   DRE rural e relatórios
                 </a>
               </li>
@@ -75,27 +75,27 @@ export const Footer: React.FC = () => {
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <a href="#inteligencia" className="hover:text-[var(--color-verde-700)] transition-colors">
+                <a href="#inteligencia" className="transition-colors hover:text-primary">
                   Copilot Agro com IA
                 </a>
               </li>
               <li>
-                <a href="#demonstracao" className="hover:text-[var(--color-verde-700)] transition-colors">
+                <a href="#demonstracao" className="transition-colors hover:text-primary">
                   Demonstração interativa
                 </a>
               </li>
               <li>
-                <a href="#planos" className="hover:text-[var(--color-verde-700)] transition-colors">
+                <a href="#planos" className="transition-colors hover:text-primary">
                   Plano Gratuito
                 </a>
               </li>
               <li>
-                <a href="#planos" className="hover:text-[var(--color-verde-700)] transition-colors">
+                <a href="#planos" className="transition-colors hover:text-primary">
                   Produtor Premium (R$ 97/mês)
                 </a>
               </li>
               <li>
-                <Link href="/login" className="hover:text-[var(--color-verde-700)] transition-colors">
+                <Link href="/login" className="transition-colors hover:text-primary">
                   Acessar conta
                 </Link>
               </li>
@@ -109,17 +109,17 @@ export const Footer: React.FC = () => {
             </h4>
             <ul className="space-y-2 text-xs">
               <li className="flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-[var(--color-verde-600)]" />
+                <ShieldCheck className="h-3.5 w-3.5 text-primary" />
                 <span>Conformidade com LGPD</span>
               </li>
               <li>
-                <span className="text-[var(--color-cinza-500)]">Termos de uso e privacidade</span>
+                <span className="text-muted-foreground">Termos de uso e privacidade</span>
               </li>
               <li>
-                <span className="text-[var(--color-cinza-500)]">Políticas de segurança</span>
+                <span className="text-muted-foreground">Políticas de segurança</span>
               </li>
               <li>
-                <span className="text-[var(--color-cinza-500)]">Suporte: suporte@olhogestao.com.br</span>
+                <span className="text-muted-foreground">Suporte: suporte@olhogestao.com.br</span>
               </li>
             </ul>
           </div>
