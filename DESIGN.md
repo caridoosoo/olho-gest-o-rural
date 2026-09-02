@@ -487,3 +487,11 @@ O sinal de qualidade não é parecer feito por IA nem parecer futurista. É pare
 - [ ] garantir que todas as métricas e estados venham de dados reais;
 - [ ] rodar `type-check`, `build` e a validação visual consolidada;
 - [ ] revalidar fluxos Autonoma quando qualquer modelo ou caminho de criação for alterado.
+
+## 24. Homepage — implementação da direção Pulso de Campo (2026-09-02)
+
+A homepage agora apresenta a operação por contexto, sem métricas demonstrativas, depoimentos ou promessas sem fonte. O primeiro viewport usa a composição “Dossiê de operação”: headline editorial à esquerda e um painel de origem → conferência → conexão → rastreabilidade à direita. A linha de horizonte é o diagrama SVG funcional `public/assets/olho/diagrams/field-horizon.svg`, com alt text e sem texto comercial embutido.
+
+As interações principais são o menu responsivo, abas de fluxos operacionais e FAQ com estados ARIA. A motion grammar aplicada é: entrada curta de contexto, deriva contínua do dossiê e pulso no estado de disponibilidade; todas respeitam `prefers-reduced-motion` pelo reset global de animações. A superfície usa `motion/react` apenas no movimento do dossiê, mantendo a informação legível sem animação.
+
+O asset é autorado como diagrama vetorial de produto (não raster gerado): origem, leitura, contexto e ação são os únicos marcadores. A geração raster editorial fica reservada para quando o ambiente de ImageGen estiver disponível; nenhum placeholder fotográfico ou imagem genérica foi usado como promessa.

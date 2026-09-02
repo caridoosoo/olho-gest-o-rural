@@ -129,3 +129,20 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+@keyframes olho-rise {
+  from { transform: translateY(14px); filter: blur(3px); }
+  to { transform: translateY(0); filter: blur(0); }
+}
+@keyframes olho-drift {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(.35deg); }
+}
+@keyframes olho-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(113 155 120 / .32); }
+  50% { box-shadow: 0 0 0 7px rgb(113 155 120 / 0); }
+}
+.olho-rise { animation: olho-rise .7s cubic-bezier(.22,1,.36,1) both; }
+.olho-rise-delay { animation: olho-rise .7s .12s cubic-bezier(.22,1,.36,1) both; }
+.olho-drift { animation: olho-drift 7s ease-in-out infinite; }
+.olho-pulse { animation: olho-pulse 2.8s ease-in-out infinite; }

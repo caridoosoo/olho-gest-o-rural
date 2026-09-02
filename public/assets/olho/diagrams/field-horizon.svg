@@ -1,0 +1,13 @@
+<svg width="720" height="220" viewBox="0 0 720 220" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">Linha de horizonte da operação</title>
+  <desc id="desc">Diagrama de uma linha contínua conectando origem, conferência e ação.</desc>
+  <path d="M18 154C116 112 164 175 252 133C333 95 371 124 447 104C543 79 582 123 702 67" stroke="#719B78" stroke-width="3" stroke-linecap="round"/>
+  <path d="M18 154C116 112 164 175 252 133C333 95 371 124 447 104C543 79 582 123 702 67" stroke="#D7E7D5" stroke-width="10" stroke-linecap="round" stroke-dasharray="1 18" opacity=".32"/>
+  <circle cx="18" cy="154" r="8" fill="#D7E7D5" stroke="#102A1D" stroke-width="4"/>
+  <circle cx="252" cy="133" r="8" fill="#D7E7D5" stroke="#102A1D" stroke-width="4"/>
+  <circle cx="447" cy="104" r="8" fill="#C88A2E" stroke="#102A1D" stroke-width="4"/>
+  <circle cx="702" cy="67" r="8" fill="#A9533D" stroke="#102A1D" stroke-width="4"/>
+  <g fill="#D7E7D5" font-family="Arial, sans-serif" font-size="12" font-weight="600">
+    <text x="12" y="188">origem</text><text x="224" y="167">leitura</text><text x="420" y="138">contexto</text><text x="661" y="43">ação</text>
+  </g>
+</svg>
