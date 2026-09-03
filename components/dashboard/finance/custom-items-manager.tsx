@@ -99,7 +99,10 @@ export function CustomItemsManager({ farmId, categories }: CustomItemsManagerPro
     if (!confirm('Deseja realmente excluir este item personalizado?')) return;
 
     startTransition(async () => {
-      await deleteCustomItemAction(farmId, itemId);
+      const res = await deleteCustomItemAction(farmId, itemId);
+      if (!res.success) {
+        alert('Erro ao excluir: ' + res.error);
+      }
       router.refresh();
     });
   };

@@ -21,5 +21,5 @@ export default async function RebanhoPage() {
   const service = new HerdService(supabase);
   const animals = await service.loadHerd(farm.id);
   const metrics = service.calculateHerdMetrics(animals, farm.pasture_hectares ?? farm.area_hectares);
-  return <div className="mx-auto max-w-[1240px] space-y-7"><PulseHeader eyebrow="Rebanho · lote, peso e movimento" title="Acompanhe o rebanho por indivíduo" context={`Registro zootécnico ligado à operação de ${farm.name}.`} action={{ href: '/dashboard/rebanho', label: 'Atualizar dados', icon: Beef }} />{animals.length === 0 ? <QuietEmptyState title="Nenhum animal cadastrado" description="Registre o primeiro animal para acompanhar lote, categoria, peso e taxa de lotação." action={{ href: '/dashboard/rebanho', label: 'Adicionar animal' }} /> : <><HerdKPICards metrics={metrics} /><AnimalTable farmId={farm.id} initialAnimals={animals} /></>}</div>;
+  return <div className="mx-auto max-w-[1240px] space-y-7"><PulseHeader eyebrow="Rebanho · lote, peso e movimento" title="Acompanhe o rebanho por indivíduo" context={`Registro zootécnico ligado à operação de ${farm.name}.`} action={{ href: '/dashboard/rebanho', label: 'Atualizar dados', icon: Beef }} /><HerdKPICards metrics={metrics} /><AnimalTable farmId={farm.id} initialAnimals={animals} /></div>;
 }

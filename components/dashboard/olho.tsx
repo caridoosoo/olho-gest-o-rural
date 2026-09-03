@@ -85,8 +85,14 @@ export function CopilotAnswer({ answer, confidence, sources, action }: { answer:
   return <aside className="rounded-2xl border border-[var(--olho-line)] bg-[var(--olho-paper-50)] p-5"><div className="flex items-center justify-between gap-3"><p className="olho-kicker">Leitura do Copilot</p><span className="inline-flex items-center gap-1 text-xs text-[var(--olho-ink-600)]"><Wifi className="h-3.5 w-3.5" />{labels[confidence]}</span></div><p className="mt-3 text-sm leading-6 text-[var(--olho-ink-900)]">{answer}</p><p className="mt-3 text-xs text-[var(--olho-ink-600)]">Fontes internas: {sources.join(', ') || 'Nenhuma fonte disponível'}</p>{action && <Link className="mt-4 inline-flex text-xs font-semibold text-[var(--olho-pine-700)] hover:underline" href={action.href}>{action.label} <ArrowRight className="ml-1 h-3.5 w-3.5" /></Link>}</aside>;
 }
 
-export function QuietEmptyState({ title, description, action }: { title: string; description: string; action?: { href: string; label: string } }) {
-  return <div className="rounded-2xl border border-dashed border-[var(--olho-line)] bg-[var(--olho-paper-50)] px-6 py-12 text-center"><p className="text-sm font-semibold text-[var(--olho-ink-900)]">{title}</p><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--olho-ink-600)]">{description}</p>{action && <Link href={action.href} className="mt-5 inline-flex min-h-10 items-center rounded-lg bg-[var(--olho-pine-700)] px-3 text-xs font-semibold text-white hover:bg-[var(--olho-pine-600)]">{action.label}</Link>}</div>;
+export function QuietEmptyState({ title, description, action }: { title: string; description: string; action?: { href?: string; label: string; onClick?: () => void } }) {
+  return <div className="rounded-2xl border border-dashed border-[var(--olho-line)] bg-[var(--olho-paper-50)] px-6 py-12 text-center"><p className="text-sm font-semibold text-[var(--olho-ink-900)]">{title}</p><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--olho-ink-600)]">{description}</p>{action && (
+    action.onClick ? (
+      <button onClick={action.onClick} className="mt-5 inline-flex min-h-10 items-center rounded-lg bg-[var(--olho-pine-700)] px-3 text-xs font-semibold text-white hover:bg-[var(--olho-pine-600)]">{action.label}</button>
+    ) : action.href ? (
+      <Link href={action.href} className="mt-5 inline-flex min-h-10 items-center rounded-lg bg-[var(--olho-pine-700)] px-3 text-xs font-semibold text-white hover:bg-[var(--olho-pine-600)]">{action.label}</Link>
+    ) : null
+  )}</div>;
 }
 
 /** Shared vocabulary aliases used by module briefs and future screens. */

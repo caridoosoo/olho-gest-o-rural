@@ -8,6 +8,7 @@ import { deleteAnimalAction } from '@/app/actions/herd.actions';
 import type { Animal, AnimalCategory, AnimalStatus } from '@/types/herd.types';
 import { AnimalDialog } from './animal-dialog';
 import { Plus, Search, Download, Edit2, Trash2, Beef } from 'lucide-react';
+import { QuietEmptyState } from '@/components/dashboard/olho';
 
 interface AnimalTableProps {
   farmId: string;
@@ -67,6 +68,33 @@ export function AnimalTable({ farmId, initialAnimals }: AnimalTableProps) {
 
     baixarCSV(`rebanho-${new Date().toISOString().substring(0, 10)}`, [headers, ...rows]);
   };
+
+  if (initialAnimals.length === 0) {
+    return (
+      <div className="space-y-6">
+        <QuietEmptyState
+          title="Nenhum animal cadastrado"
+          description="Registre o primeiro animal para acompanhar lote, categoria, peso e taxa de lotação."
+          action={{
+            label: 'Adicionar animal',
+            onClick: () => {
+              setEditingAnimal(null);
+              setIsDialogOpen(true);
+            },
+          }}
+        />
+        <AnimalDialog
+          farmId={farmId}
+          isOpen={isDialogOpen}
+          animalToEdit={editingAnimal}
+          onClose={() => {
+            setIsDialogOpen(false);
+            setEditingAnimal(null);
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

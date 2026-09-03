@@ -140,15 +140,19 @@ export class FinanceService {
    * Soft-deletes a custom category item.
    */
   async deleteCustomItem(farmId: string, itemId: string): Promise<void> {
-    const { error } = await this.client
+    const { data, error } = await this.client
       .from('finance_category_items')
       .update({ deleted_at: new Date().toISOString() })
       .eq('id', itemId)
       .eq('farm_id', farmId)
-      .eq('is_custom', true);
+      .eq('is_custom', true)
+      .select('id');
 
     if (error) {
       throw new Error(`Falha ao excluir item personalizado: ${error.message}`);
+    }
+    if (!data || data.length === 0) {
+      throw new Error('Nenhum item atualizado. Verifique se o item existe e é customizado.');
     }
   }
 
