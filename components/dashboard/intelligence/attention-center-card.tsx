@@ -4,52 +4,56 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import {
   AlertTriangle,
-  AlertCircle,
-  Info,
-  CheckCircle2,
-  ArrowRight,
-  X,
-  FileCheck,
-  TrendingUp,
+  FileWarning,
+  DollarSign,
+  CloudRain,
   Beef,
-  CloudSun,
+  ArrowRight,
+  CheckCircle2,
+  X,
 } from 'lucide-react';
 import type { AttentionItem } from '@/types/copilot.types';
 
 interface AttentionCenterCardProps {
-  alerts: AttentionItem[];
+  items: AttentionItem[];
+  onDismiss?: (id: string) => void;
 }
 
-export function AttentionCenterCard({ alerts }: AttentionCenterCardProps) {
+export function AttentionCenterCard({ items, onDismiss }: AttentionCenterCardProps) {
   const [dismissedIds, setDismissedIds] = useState<Set<string>>(new Set());
 
-  const activeAlerts = alerts.filter((a) => !dismissedIds.has(a.id));
+  const activeAlerts = items.filter((it) => !dismissedIds.has(it.id));
 
   const handleDismiss = (id: string) => {
-    setDismissedIds((prev) => new Set(prev).add(id));
+    setDismissedIds((prev) => new Set([...prev, id]));
+    onDismiss?.(id);
   };
 
   const getCategoryIcon = (category: string) => {
-    switch (category) {
+    switch (category.toLowerCase()) {
+      case 'documentos':
       case 'compliance':
-        return <FileCheck className="h-4 w-4" />;
-      case 'financial':
-        return <TrendingUp className="h-4 w-4" />;
-      case 'herd':
+        return <FileWarning className="h-4 w-4" />;
+      case 'financeiro':
+      case 'caixa':
+        return <DollarSign className="h-4 w-4" />;
+      case 'clima':
+      case 'meteorologia':
+        return <CloudRain className="h-4 w-4" />;
+      case 'rebanho':
+      case 'zootecnia':
         return <Beef className="h-4 w-4" />;
-      case 'weather':
-        return <CloudSun className="h-4 w-4" />;
       default:
-        return <AlertCircle className="h-4 w-4" />;
+        return <AlertTriangle className="h-4 w-4" />;
     }
   };
 
   return (
-    <div className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-7">
+    <div className="rounded-3xl border border-border bg-card p-5 text-foreground shadow-sm sm:p-6">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-border pb-4">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500 border border-amber-500/20">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--olho-amber-500)]/10 text-[var(--olho-amber-500)] border border-[var(--olho-amber-500)]/20">
             <AlertTriangle className="h-4 w-4" />
           </div>
           <div>
@@ -65,7 +69,7 @@ export function AttentionCenterCard({ alerts }: AttentionCenterCardProps) {
         <span
           className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
             activeAlerts.length > 0
-              ? 'bg-amber-500/10 text-amber-700 border border-amber-500/20'
+              ? 'bg-[var(--olho-amber-500)]/10 text-[var(--olho-amber-500)] border border-[var(--olho-amber-500)]/20'
               : 'bg-primary/10 text-primary border border-primary/20'
           }`}
         >
@@ -93,9 +97,9 @@ export function AttentionCenterCard({ alerts }: AttentionCenterCardProps) {
                 key={alert.id}
                 className={`relative rounded-2xl border p-4 transition ${
                   isCritical
-                    ? 'border-red-500/30 bg-red-50/40'
+                    ? 'border-[var(--olho-clay-600)]/30 bg-clay-100/40'
                     : isWarning
-                    ? 'border-amber-500/30 bg-amber-50/40'
+                    ? 'border-[var(--olho-amber-500)]/30 bg-amber-100/40'
                     : 'border-border bg-muted/30'
                 }`}
               >
@@ -104,9 +108,9 @@ export function AttentionCenterCard({ alerts }: AttentionCenterCardProps) {
                     <div
                       className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${
                         isCritical
-                          ? 'border-red-500/30 bg-red-500/10 text-red-700'
+                          ? 'border-[var(--olho-clay-600)]/30 bg-[var(--olho-clay-600)]/10 text-[var(--olho-clay-600)]'
                           : isWarning
-                          ? 'border-amber-500/30 bg-amber-500/10 text-amber-700'
+                          ? 'border-[var(--olho-amber-500)]/30 bg-[var(--olho-amber-500)]/10 text-[var(--olho-amber-500)]'
                           : 'border-border bg-muted text-muted-foreground'
                       }`}
                     >
@@ -118,9 +122,9 @@ export function AttentionCenterCard({ alerts }: AttentionCenterCardProps) {
                         <span
                           className={`rounded-md px-1.5 py-0.2 text-[10px] font-bold uppercase ${
                             isCritical
-                              ? 'bg-red-500/15 text-red-700'
+                              ? 'bg-[var(--olho-clay-600)]/15 text-[var(--olho-clay-600)]'
                               : isWarning
-                              ? 'bg-amber-500/15 text-amber-700'
+                              ? 'bg-[var(--olho-amber-500)]/15 text-[var(--olho-amber-500)]'
                               : 'bg-muted text-muted-foreground'
                           }`}
                         >
@@ -155,9 +159,9 @@ export function AttentionCenterCard({ alerts }: AttentionCenterCardProps) {
                     href={alert.actionUrl}
                     className={`flex items-center gap-1 text-xs font-bold transition hover:underline ${
                       isCritical
-                        ? 'text-red-700'
+                        ? 'text-[var(--olho-clay-600)]'
                         : isWarning
-                        ? 'text-amber-700'
+                        ? 'text-[var(--olho-amber-500)]'
                         : 'text-primary'
                     }`}
                   >

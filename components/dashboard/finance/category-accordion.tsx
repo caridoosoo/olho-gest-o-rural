@@ -75,7 +75,7 @@ export function CategoryAccordion({ categories, entries }: CategoryAccordionProp
       {/* Controls Bar */}
       <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-stone-400" />
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
           <input
             type="text"
             placeholder="Filtrar entre as 27 categorias rurais..."
@@ -145,15 +145,15 @@ export function CategoryAccordion({ categories, entries }: CategoryAccordionProp
                     <div className="text-xs font-semibold text-foreground sm:text-sm">
                       {formatarMoeda(catStat.total)}
                     </div>
-                    <span className="text-[10px] text-stone-500">
+                    <span className="text-[10px] text-muted-foreground">
                       {catStat.count} {catStat.count === 1 ? 'lançamento' : 'lançamentos'}
                     </span>
                   </div>
 
                   {isOpen ? (
-                    <ChevronDown className="h-4 w-4 text-stone-400" />
+                    <ChevronDown className="h-4 w-4 text-muted-foreground" />
                   ) : (
-                    <ChevronRight className="h-4 w-4 text-stone-400" />
+                    <ChevronRight className="h-4 w-4 text-muted-foreground" />
                   )}
                 </div>
               </button>
@@ -188,7 +188,7 @@ export function CategoryAccordion({ categories, entries }: CategoryAccordionProp
                                 )}
                               </div>
                               {item.default_unit && (
-                                <span className="text-[10px] text-stone-400">
+                                <span className="text-[10px] text-muted-foreground">
                                   Unidade: {item.default_unit}
                                 </span>
                               )}
@@ -198,7 +198,7 @@ export function CategoryAccordion({ categories, entries }: CategoryAccordionProp
                               <div className="text-xs font-semibold text-foreground">
                                 {formatarMoeda(subStat.total)}
                               </div>
-                              <span className="text-[10px] text-stone-400">
+                              <span className="text-[10px] text-muted-foreground">
                                 {subStat.count} {subStat.count === 1 ? 'doc' : 'docs'}
                               </span>
                             </div>

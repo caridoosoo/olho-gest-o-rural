@@ -85,7 +85,7 @@ export function FinancialLedgerTable({ farmId, initialEntries }: FinancialLedger
         <div className="flex flex-1 items-center gap-3">
           {/* Search Box */}
           <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-stone-400" />
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
             <input
               type="text"
               placeholder="Buscar por NF, fornecedor ou item..."
@@ -111,7 +111,7 @@ export function FinancialLedgerTable({ farmId, initialEntries }: FinancialLedger
               onClick={() => setTypeFilter('expense')}
               className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                 typeFilter === 'expense'
-                  ? 'bg-red-600 text-white shadow-xs'
+                  ? 'bg-[var(--olho-clay-600)] text-white shadow-xs'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -173,7 +173,7 @@ export function FinancialLedgerTable({ farmId, initialEntries }: FinancialLedger
                         <ArrowDownLeft className="h-3 w-3" /> Receita
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-700">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-clay-100 border border-[var(--olho-clay-600)]/20 px-2 py-0.5 text-[10px] font-bold text-clay-900">
                         <ArrowUpRight className="h-3 w-3" /> Despesa
                       </span>
                     )}
@@ -191,7 +191,7 @@ export function FinancialLedgerTable({ farmId, initialEntries }: FinancialLedger
                     {e.category_item_name || e.description || '-'}
                   </td>
                   <td className="py-3 text-right font-semibold text-foreground">
-                    <span className={e.entry_type === 'revenue' ? 'text-primary' : 'text-red-700'}>
+                    <span className={e.entry_type === 'revenue' ? 'text-primary' : 'text-[var(--olho-clay-600)]'}>
                       {formatarMoeda(e.total_amount)}
                     </span>
                   </td>
@@ -200,7 +200,7 @@ export function FinancialLedgerTable({ farmId, initialEntries }: FinancialLedger
                       onClick={() => handleDelete(e.id)}
                       disabled={isPending}
                       title="Excluir lançamento"
-                      className="min-h-9 min-w-9 rounded-lg p-1.5 text-muted-foreground transition hover:bg-red-50 hover:text-red-600"
+                      className="min-h-9 min-w-9 rounded-lg p-1.5 text-muted-foreground transition hover:bg-[var(--olho-clay-600)]/10 hover:text-[var(--olho-clay-600)]"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

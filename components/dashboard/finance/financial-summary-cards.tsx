@@ -42,12 +42,12 @@ export function FinancialSummaryCards({ summary }: FinancialSummaryCardsProps) {
           <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             Total despesas
           </span>
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-red-50 text-red-700">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--olho-clay-600)]/10 text-[var(--olho-clay-600)]">
             <TrendingDown className="h-4 w-4" />
           </div>
         </div>
         <div className="mt-3">
-          <span className="text-xl font-semibold tracking-tight text-red-700 sm:text-2xl">
+          <span className="text-xl font-semibold tracking-tight text-[var(--olho-clay-600)] sm:text-2xl">
             {formatarMoeda(totalExpenses)}
           </span>
         </div>
@@ -65,8 +65,8 @@ export function FinancialSummaryCards({ summary }: FinancialSummaryCardsProps) {
           <div
             className={`flex h-8 w-8 items-center justify-center rounded-xl ${
               netResult >= 0
-              ? 'bg-primary/10 text-primary'
-                : 'bg-red-50 text-red-700'
+                ? 'bg-primary/10 text-primary'
+                : 'bg-[var(--olho-clay-600)]/10 text-[var(--olho-clay-600)]'
             }`}
           >
             <DollarSign className="h-4 w-4" />
@@ -75,7 +75,7 @@ export function FinancialSummaryCards({ summary }: FinancialSummaryCardsProps) {
         <div className="mt-3">
           <span
             className={`text-xl font-extrabold tracking-tight sm:text-2xl ${
-              netResult >= 0 ? 'text-foreground' : 'text-red-700'
+              netResult >= 0 ? 'text-foreground' : 'text-[var(--olho-clay-600)]'
             }`}
           >
             {formatarMoeda(netResult)}
@@ -92,12 +92,12 @@ export function FinancialSummaryCards({ summary }: FinancialSummaryCardsProps) {
           <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             Margem sobre receita
           </span>
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--olho-amber-500)]/10 text-[var(--olho-amber-500)]">
             <PieChart className="h-4 w-4" />
           </div>
         </div>
         <div className="mt-3">
-          <span className="text-xl font-semibold tracking-tight text-amber-700 sm:text-2xl">
+          <span className="text-xl font-semibold tracking-tight text-[var(--olho-amber-500)] sm:text-2xl">
             {marginPercentage}%
           </span>
         </div>

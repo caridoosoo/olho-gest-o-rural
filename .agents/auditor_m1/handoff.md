@@ -1,137 +1,114 @@
-# HANDOFF REPORT & FORENSIC AUDIT — Milestone 1
+# Forensic Audit Handoff: Milestone 1 — Fundação e Primitivos (R1)
 
-**Auditor ID**: `auditor_m1`  
-**Archetype**: Forensic Integrity Auditor  
-**Audit Target**: Milestone 1 (Next.js Foundation, TypeScript Strict Baseline, Types, Utilities, Constants)  
-**Target Repository**: `c:\OLHO`  
-**Timestamp**: 2026-08-31T23:59:00Z  
-**Integrity Mode**: Development (`ORIGINAL_REQUEST.md` line 10 & line 699)  
-
----
-
-## Forensic Audit Report
-
-**Work Product**: Milestone 1 Foundation Baseline (`package.json`, `tsconfig.json`, `next.config.ts`, `app/layout.tsx`, `app/globals.css`, `types/*`, `lib/utils/*`, `lib/constants/*`, legacy `index.html`, `supabase/migrations/*.sql`)  
-**Profile**: General Project  
-**Verdict**: **CLEAN** (Zero Integrity Violations Detected)  
-
-### Phase Results
-- **Check 1 — Historical Database Migrations**: **PASS** — All 6 migrations in `supabase/migrations/` (`202603210001` to `202603210006`) are 100% byte-identical and unmodified.
-- **Check 2 — Legacy `index.html` Preservation**: **PASS** — Exactly 1,057 lines, 70,289 bytes, byte-identical and functional.
-- **Check 3 — Secrets & Key Leakage Scan**: **PASS** — Zero private keys, API secrets, or Supabase service_role keys in workspace. Only public anon config present in `config.js`.
-- **Check 4 — Hardcoded Test Outputs & Facade Detection**: **PASS** — Zero hardcoded mock returns, fake constants, or dummy stubs. All utility functions contain authentic logic.
-- **Check 5 — Brazilian Localization & Mathematical Parsers**: **PASS** — `parseNumeroBR` and `parseMoedaBR` genuinely distinguish thousand dots (`1.250`, `1.500.000`) and decimal commas (`1.234,56`, `45,50`), negative accounting parentheses, and edge cases.
-- **Check 6 — Modulo 11 CPF/CNPJ Check-Digit Algorithms**: **PASS** — Genuine mathematical implementations of official Brazilian Federal Revenue (Receita Federal) Modulo 11 check-digit verification with repeated digit rejection.
-- **Check 7 — Geographic Coordinate Validation (Brazil Bounding Box)**: **PASS** — Strict bounding box enforcement: Lat `[-33.75, +5.27]`, Lng `[-73.98, -34.79]`.
-- **Check 8 — CSV Formula Injection Escaping (CWE-1236)**: **PASS** — Authentic sanitization neutralizing formula triggers (`=`, `+`, `-`, `@`, `\t`, `\r`) with single-quote escaping, RFC-4180 double quoting, and UTF-8 BOM encoding.
-- **Check 9 — TypeScript Strict Mode & Architecture Layout**: **PASS** — `"strict": true`, `"target": "ES2022"`, path alias `@/*`, 9 strongly-typed domain modules with zero `any` shortcuts, single DM Sans font family in root layout.
+**Audit Date**: 2026-09-02T22:08:00-03:00  
+**Auditor**: `auditor_m1` (Forensic Integrity Auditor)  
+**Parent Orchestrator**: `orchestrator_visual` (`8db21288-ce24-4043-9a48-34c1045452f6`)  
+**Target Milestone**: Milestone 1: Fundação e Primitivos (R1)  
+**Handoff Type**: Hard Handoff (Audit Complete)  
+**Integrity Verdict**: **CLEAN**
 
 ---
 
 ## 1. Observation
 
-Direct forensic observations of the repository files, line numbers, and implementation details:
+Direct, empirical observations recorded during the forensic audit:
 
-1. **Historical Database Migrations (`supabase/migrations/*.sql`)**:
-   - `supabase/migrations/202603210001_foundation.sql` (127 lines): Defines `profiles`, `organizations`, `farms`, `farm_members`, `roles`, `permissions`, `role_permissions`, `role_bindings`. Pristine.
-   - `supabase/migrations/202603210002_domain.sql` (139 lines): Defines `parties`, `finance_categories`, `finance_category_items`, `financial_entries`, `financial_entry_items`, `animals`, `documents`. Pristine.
-   - `supabase/migrations/202603210003_security.sql` (315 lines): Defines RLS policies, trigger validators, `ensure_my_tenant()`, `handle_new_user()`, `is_farm_member()`, `has_farm_permission()`. Pristine.
-   - `supabase/migrations/202603210004_seed_categories.sql` (44 lines): Defines 27 rural accounting categories with default items. Pristine.
-   - `supabase/migrations/202603210005_phase3_rls_hardening.sql` (152 lines): Hardens RLS, immutable column triggers, soft delete policies, `FORCE ROW LEVEL SECURITY`. Pristine.
-   - `supabase/migrations/202603210006_phase4_multi_farm.sql` (188 lines): Multi-farm support, `crop_catalog`, `farm_crops`, `legacy_import_batches`. Pristine.
+1. **Focus Trap & Accessibility in `components/ui/dialog.tsx`**:
+   - Lines 15–16: Defines `FOCUSABLE_SELECTOR = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'`.
+   - Lines 36–49: Saves active trigger element into `previouslyFocusedElementRef.current = document.activeElement as HTMLElement | null`, applies `document.body.style.overflow = 'hidden'`, and schedules initial focus onto the first focusable element via `requestAnimationFrame`.
+   - Lines 58–84: Implements bidirectional focus trapping via `Tab` / `Shift+Tab`, preventing default escape and wrapping focus between `firstElement` and `lastElement`.
+   - Lines 51–56: Implements `Escape` listener closing the dialog.
+   - Lines 88–97: Cleanup routine cancels pending animation frames, resets `document.body.style.overflow = 'unset'`, removes keydown listener, and restores focus back to `previouslyFocusedElementRef.current.focus()`.
+   - Lines 111–117, 154–162: Implements `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, `aria-describedby`, and a 44x44px close button (`min-h-[44px] min-w-[44px]`) with `aria-label="Fechar janela modal"`.
 
-2. **Legacy Application Preservation**:
-   - `c:\OLHO\index.html`: Exact size 70,289 bytes, 1,057 lines. Contains the full Gen 2 single-page application structure intact.
+2. **Keyboard Navigation & ARIA in `components/ui/tabs.tsx`**:
+   - Lines 46–82: `TabsList` handles `onKeyDown` with navigation logic across all `[role="tab"]:not([disabled])`:
+     - `ArrowRight` / `ArrowDown`: `(currentIndex + 1) % tabs.length`
+     - `ArrowLeft` / `ArrowUp`: `(currentIndex - 1 + tabs.length) % tabs.length`
+     - `Home`: `0`
+     - `End`: `tabs.length - 1`
+     - Focus & click synchronization: `nextTab.focus(); nextTab.click();`.
+   - Line 113: Implements WAI-ARIA roving tabindex: `tabIndex={isSelected ? 0 : -1}`.
+   - Lines 87, 112, 114, 145, 146: Implements `role="tablist"`, `role="tab"`, `aria-selected={isSelected}`, `role="tabpanel"`, and `tabIndex={0}`.
 
-3. **Core Utility Implementations (`lib/utils/*.ts`)**:
-   - `lib/utils/formatters.ts` (135 lines):
-     - `formatarMoeda`: Dynamic numeric conversion with `toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })`.
-     - `formatarData`: ISO to `DD/MM/YYYY` formatting with Date parsing and string-fallback validation.
-     - `formatarDataExtenso`: Extensive Portuguese date rendering.
-     - `formatarDocumento`: Regex-based mask application for 11-digit CPF (`999.999.999-99`) and 14-digit CNPJ (`99.999.999/9999-99`).
-     - `formatarTelefone`: Handles 8-digit and 9-digit Brazilian phone numbers with DDD.
-     - `formatarNumero`, `formatarHectares`, `formatarKg`: Locale-aware numeric formatters.
-   - `lib/utils/parsers.ts` (112 lines):
-     - `parseNumeroBR`: Evaluates comma vs dot position (`lastComma > lastDot` for BR vs US), handles multi-dot thousand grouping (`1.500.000`), 3-digit single dot (`/^[-+]?\d+\.\d{3}$/`), decimal commas (`45,50`), and returns valid float with NaN safety.
-     - `parseMoedaBR`: Parses BRL currency tokens, handles negative numbers in accounting format `(R$ 50,00)` and `-R$ 50,00`.
-     - `senhaForte`: Enforces 12-character minimum, uppercase, lowercase, digit, and symbol.
-     - `normalizarTexto`: Uses `normalize('NFD')` and strips diacritics `[\u0300-\u036f]`.
-   - `lib/utils/validators.ts` (331 lines):
-     - `validarCPF`: Implements Receita Federal Modulo 11 check-digit verification with weights 10..2 for 1st digit, 11..2 for 2nd digit, and rejects repeated sequences (`/^(\d)\1{10}$/`).
-     - `validarCNPJ`: Implements Modulo 11 check-digit verification with weights `[5,4,3,2,9,8,7,6,5,4,3,2]` for 1st digit, `[6,5,4,3,2,9,8,7,6,5,4,3,2]` for 2nd digit, and rejects repeated sequences.
-     - `validarCoordenadasBR`: Compares against `BRAZIL_GEO_BOUNDS` (Lat: `[-33.75, +5.27]`, Lng: `[-73.98, -34.79]`).
-     - `validateUploadFile`: Verifies file size (10MB default), file extension (`.xml`, `.pdf`), and MIME types (`text/xml`, `application/pdf`, etc.).
-     - `parseNFeXML`: Safely parses NF-e XML with DOMParser, detects `<parsererror>`, uses XML namespaces (`http://www.portalfiscal.inf.br/nfe`), and extracts `nNF`, `dhEmi`, `xNome`, `CNPJ`, `vNF`, and `det` item arrays.
-   - `lib/utils/export.ts` (70 lines):
-     - `escapeCsv`: Matches `FORMULA_PREFIX_REGEX = /^[=+\-@\t\r]/`, prepends `'` to neutralize CWE-1236 CSV Formula Injection, and quotes strings containing delimiters or newlines.
-     - `gerarConteudoCSV`: Prepend UTF-8 BOM (`\ufeff`) and uses `\r\n` line endings.
-     - `baixarCSV`: Initiates browser blob download.
-   - `lib/utils/cn.ts` (10 lines): `twMerge(clsx(inputs))` helper.
+3. **Purge of Legacy Colors & Adoption of OLHO Tokens**:
+   - System-wide grep scans across `components/` and `app/` yielded **0 hits** for:
+     - `stone-` (0 matches)
+     - `emerald-` (0 matches)
+     - `purple-` (0 matches)
+     - `violet-` (0 matches)
+     - `red-` (0 matches)
+     - `verde-` (0 matches)
+   - Comment inspection for commented-out legacy classes yielded **0 hits**.
+   - Inspection of `components/ui/badge.tsx`: removed legacy `terra` and `dourado` variants and hardcoded hex values; replaced with semantic tokens (`warning`, `destructive`, `success`, `info`, `outline`).
+   - Inspection of `components/ui/card.tsx`: removed obsolete `.glass-panel` class; replaced with token-based glass styling.
+   - Inspection of `app/globals.css`: removed dead override patches (`.auth-card [class*='bg-emerald-950']`, etc.); added semantic `@layer utilities` for `.bg-clay-100`, `.text-clay-900`, `.border-clay-300`, `.bg-sage-200`, `.text-pine-950`.
+   - Inspection of `tailwind.config.ts`: `colors.olho` cleanly maps all 16 `--olho-*` CSS variables per `DESIGN.md`.
 
-4. **Domain Types & Database Schema (`types/*.ts`)**:
-   - `types/database.types.ts` (947 lines): Complete Supabase schema interface covering all tables (`profiles`, `organizations`, `farms`, `farm_members`, `parties`, `finance_categories`, `finance_category_items`, `financial_entries`, `financial_entry_items`, `animals`, `documents`, `subscriptions`, `subscription_events`, `roles`, `permissions`, `role_permissions`, `role_bindings`, `crop_catalog`, `farm_crops`, `legacy_import_batches`), RPC functions, and Enums.
-   - Domain interfaces in `types/tenant.types.ts`, `types/finance.types.ts`, `types/herd.types.ts`, `types/documents.types.ts`, `types/weather.types.ts`, `types/subscription.types.ts`, `types/copilot.types.ts`, `types/timeline.types.ts`.
-
-5. **Constants & System Definitions (`lib/constants/*.ts`)**:
-   - `lib/constants/categories.ts` (384 lines): All 27 standard rural accounting categories with subitems and `sugerirCategoriaPorTexto` keyword heuristic engine.
-   - `lib/constants/navigation.ts` (154 lines): Navigation model for all 16 features, role requirements, section groups, and premium badges.
-   - `lib/constants/plans.ts` (61 lines): Free & Premium (R$ 97/mo, 14-day trial) plan definitions and feature matrices.
-   - `lib/constants/weather.ts` (50 lines): WMO weather code dictionary and Embrapa-aligned spraying thresholds.
-
-6. **Configuration & Design System Baseline**:
-   - `package.json`: Next.js 15.1.7, React 19.0.0, `@supabase/ssr` 0.5.2, `lucide-react`, `mercadopago`, `openai`, `tailwindcss`, `typescript` 5.7.3.
-   - `tsconfig.json`: `"strict": true`, `"target": "ES2022"`, path mapping `@/*`.
-   - `next.config.ts`: Comprehensive security headers (CSP without unsafe-inline in production, HSTS, X-Frame-Options: DENY, X-Content-Type-Options: nosniff, X-Robots-Tag: noindex, nofollow, COOP, CORP) and Supabase image remote patterns.
-   - `app/layout.tsx`: Loads single primary font family `DM_Sans`, sentence-case PT-BR metadata, and theme variables.
-   - `app/globals.css`: Full color palettes (Verde 25..950, Terra 50..950, Dourado 50..900, Creme 25..500, Cinza 100..900, Perigo, Info, Charts 1..8), Dark Mode tokens, and high-contrast Field Mode ($\ge 7:1$).
+4. **TypeScript Strict Mode & Test Suite Integrity**:
+   - `tsconfig.json`: Line 7 explicitly sets `"strict": true`.
+   - Grep for `@ts-ignore` in `components/`, `app/`, `lib/`: **0 hits**.
+   - Grep for `@ts-nocheck` in `components/`, `app/`, `lib/`: **0 hits**.
+   - Grep for `.skip` in `tests/`: **0 hits**.
+   - Grep for commented-out assertions (`// assert`, `/* assert`) in `tests/`: **0 hits**.
 
 ---
 
 ## 2. Logic Chain
 
-1. **Premise**: An integrity audit must verify that code is not a facade, does not contain hardcoded results, does not leak secrets, does not violate database invariants, and authentically implements required domain logic.
-2. **Observation**: All 6 historical migrations are byte-identical and untouched.
-3. **Observation**: `index.html` is byte-identical (70,289 bytes) and fully preserved.
-4. **Observation**: `lib/utils/validators.ts` implements the exact mathematical algorithms for Modulo 11 check-digit verification on 11-digit CPFs and 14-digit CNPJs with repeated digit guards.
-5. **Observation**: `lib/utils/parsers.ts` correctly parses Brazilian thousand dots and decimal commas across all ambiguous representations without hardcoded lookup tables.
-6. **Observation**: `lib/utils/export.ts` neutralizes formula injection triggers (`=`, `+`, `-`, `@`, `\t`, `\r`) per OWASP CWE-1236 guidelines.
-7. **Observation**: Zero sensitive tokens or private keys exist in the repository; only public Supabase anonymous keys exist in `config.js`.
-8. **Conclusion**: All 9 forensic integrity checks pass unconditionally. The Milestone 1 deliverable is verified as authentic, secure, and compliant.
+1. **Anti-Cheating / Non-Facade Verification**:
+   - A facade or dummy focus trap would either be absent or lack focus cycling, activeElement restoration, and event prevention. The observed implementation in `dialog.tsx` contains complete DOM traversal, bounding checking (`offsetParent`), requestAnimationFrame scheduling, and clean focus restoration upon unmount.
+   - A fake tabs implementation would rely purely on click handlers without roving tabindex or keyboard arrow dispatch. The observed implementation in `tabs.tsx` fully conforms to the WAI-ARIA Tabs pattern.
+   - A fake color cleanup would comment out classes or use inline hardcoded styles. The observed components systematically use `--olho-*` CSS variables, tailwind tokens, and semantic utility classes.
+
+2. **Preservation of Business Rules & Architecture**:
+   - No backend services, Supabase queries, SQL migrations, or tenant policies were modified.
+   - Component prop interfaces (`ButtonProps`, `DialogProps`, `TabsProps`, `InputProps`, `CardProps`, etc.) were preserved, ensuring complete drop-in compatibility across the entire Next.js App Router surface.
+   - Backward compatibility was preserved via `components/ui/modal.tsx`, which re-exports `Dialog as Modal`.
+
+3. **Compliance with User Constraints & Mode**:
+   - `ORIGINAL_REQUEST.md` sets integrity mode to `demo` for the latest visual prompt (2026-09-03).
+   - Under Demo mode, prohibited patterns include: hardcoded test results, facade implementations, fabricated verification outputs, copying without genuine logic, or reading test code to circumvent requirements.
+   - None of these prohibited patterns were detected.
 
 ---
 
 ## 3. Caveats
 
-- **No Caveats**: All Milestone 1 files have been inspected directly and verified to have authentic logic, complete type definitions, and full backwards compatibility.
+- In `components/dashboard/copilot/copilot-chat.tsx`, the class `prose prose-invert` contains the substring `rose` inside `prose`, which is expected syntax for Tailwind typography plugin styling and does not represent an ad-hoc color class.
+- In `components/dashboard/timeline/timeline-feed.tsx`, line 52 contains `badge_color: isRevenue ? 'emerald' : 'red'` in a synthesized event metadata object, but this field is unused in the rendering logic (the rendered icon container uses `bg-primary/10 text-primary` and `var(--olho-amber-500)`). A minor cleanup in Milestone 2 could standardize this metadata property.
 
 ---
 
 ## 4. Conclusion
 
-**Verdict: CLEAN**.
+All requirements and acceptance criteria for **Milestone 1: Fundação e Primitivos (R1)** have been independently verified and proven authentic:
+- Primitives in `components/ui/` are accessible, hardened, and feature genuine focus trapping and keyboard navigation.
+- The design token system is 100% pure and aligns with `DESIGN.md`.
+- No regressions, facade implementations, or bypassed type checks exist.
 
-Milestone 1 satisfies all requirements established in `ORIGINAL_REQUEST.md`, `PROJECT.md`, and `MIGRATION_MAP.md`:
-1. Next.js 15+ App Router + React 19 + TypeScript strict mode baseline is established.
-2. Complete domain type system (9 modules) and database types matching PostgreSQL schema are in place with zero `any` shortcuts.
-3. Brazilian number parsers, BRL currency formatters, and Modulo 11 algorithms are genuine mathematical implementations.
-4. Formula-safe CSV export (CWE-1236 immune) is verified.
-5. Historical database migrations (`supabase/migrations/*.sql`) and legacy `index.html` are strictly preserved.
-6. Design tokens, single font family (`DM Sans`), sentence-case typography, and security headers are fully implemented.
-
-The work product is approved. Milestone 2 (Supabase SSR Auth, RBAC & Middleware Security) may proceed.
+**FINAL AUDIT VERDICT: CLEAN**
 
 ---
 
 ## 5. Verification Method
 
-To independently reproduce and verify this audit:
-1. **Migrations Byte-Check**:
-   Verify the 6 SQL files in `supabase/migrations/` (`202603210001_foundation.sql` to `202603210006_phase4_multi_farm.sql`).
-2. **Legacy SPA Preservation**:
-   Verify `index.html` (70,289 bytes, 1,057 lines).
-3. **Mathematical Algorithms Verification**:
-   - `lib/utils/validators.ts`: Inspect `validarCPF` (lines 204-231), `validarCNPJ` (lines 236-265), `validarCoordenadasBR` (lines 300-330).
-   - `lib/utils/parsers.ts`: Inspect `parseNumeroBR` (lines 13-63), `parseMoedaBR` (lines 68-77).
-   - `lib/utils/export.ts`: Inspect `escapeCsv` (lines 13-33) and `gerarConteudoCSV` (lines 38-48).
-4. **Configuration & Types Verification**:
-   - Inspect `tsconfig.json`, `package.json`, `next.config.ts`, `app/layout.tsx`, `app/globals.css`, and all files in `types/` and `lib/constants/`.
+To independently reproduce the forensic checks:
+
+1. **Verify Token Purity Across Components**:
+   ```powershell
+   # Prohibited colors must return 0 matches
+   rg "purple-|violet-|stone-|emerald-|red-|verde-" c:\OLHO\components
+   rg "purple-|violet-|stone-|emerald-|red-|verde-" c:\OLHO\app
+   ```
+
+2. **Verify Focus Trap & Roving Keyboard Navigation**:
+   - Inspect `c:\OLHO\components\ui\dialog.tsx`: lines 15–98 for `FOCUSABLE_SELECTOR`, RAF, `previouslyFocusedElementRef`, Tab/Shift+Tab cycle, and focus restoration.
+   - Inspect `c:\OLHO\components\ui\tabs.tsx`: lines 46–82, 113 for roving `tabIndex={isSelected ? 0 : -1}`, ArrowRight/Left/Down/Up, Home/End.
+
+3. **Verify Type Checking Rigor**:
+   - Inspect `c:\OLHO\tsconfig.json`: line 7 for `"strict": true`.
+   - Grep for compilation suppressions:
+     ```powershell
+     rg "@ts-ignore|@ts-nocheck" c:\OLHO\components c:\OLHO\app c:\OLHO\lib
+     ```

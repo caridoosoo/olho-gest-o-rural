@@ -1,56 +1,60 @@
-# BRIEFING — 2026-08-31T23:58:00Z
+# BRIEFING — 2026-09-02T22:07:00-03:00
 
 ## Mission
-Adversarial empirical testing and validation of Milestone 1 utilities and types for OLHO Gestão Rural.
+Empirically and adversarially stress-test UI primitives hardened in M1 (dialog.tsx, tabs.tsx, tooltip.tsx, badge.tsx, card.tsx).
 
 ## 🔒 My Identity
 - Archetype: challenger
 - Roles: critic, specialist
 - Working directory: c:\OLHO\.agents\challenger_m1_1
-- Original parent: 3a20ec89-dda3-47f6-a797-d5ec3505db85
-- Milestone: M1 — Next.js Foundation & TypeScript Strict Baseline
+- Original parent: 8db21288-ce24-4043-9a48-34c1045452f6
+- Milestone: Milestone 1: Fundação e Primitivos (R1)
 - Instance: 1 of 1
 
 ## 🔒 Key Constraints
-- Review-only — do NOT modify implementation code unless fixing own test files
-- Empirically verify:
-  1. Brazilian number parsing (parseNumeroBR, parseMoedaBR with comma decimals, thousand dots, edge cases)
-  2. Modulo 11 CPF/CNPJ validation (validarCPF, validarCNPJ with valid and forged check digits)
-  3. Brazilian coordinates bounding box validator (validarCoordenadasBR)
-  4. CSV formula injection protection (escapeCsv against =, +, -, @, \t, \r)
-  5. Category auto-suggestion (sugerirCategoriaPorTexto)
-- Produce handoff.md with APPROVE or REQUEST_CHANGES
+- Review-only — do NOT modify implementation code directly
+- Must reproduce all claimed bugs empirically with tests/scripts
+- .agents/ holds only agent metadata — NEVER place source code or tests there
 
 ## Current Parent
-- Conversation ID: 3a20ec89-dda3-47f6-a797-d5ec3505db85
-- Updated: 2026-08-31T23:58:00Z
+- Conversation ID: 8db21288-ce24-4043-9a48-34c1045452f6
+- Updated: 2026-09-02T22:07:00-03:00
 
 ## Review Scope
 - **Files to review**:
-  - `lib/utils/parsers.ts`
-  - `lib/utils/validators.ts`
-  - `lib/utils/export.ts`
-  - `lib/utils/formatters.ts`
-  - `lib/constants/categories.ts`
-  - `types/*.types.ts`
-- **Interface contracts**: PROJECT.md, MIGRATION_MAP.md
-- **Review criteria**: Mathematical correctness, security boundaries, edge case resilience, pt-BR precision
+  - `components/ui/dialog.tsx`
+  - `components/ui/tabs.tsx`
+  - `components/ui/tooltip.tsx`
+  - `components/ui/badge.tsx`
+  - `components/ui/card.tsx`
+- **Interface contracts**: `c:\OLHO\DESIGN.md`, `c:\OLHO\.agents\ORIGINAL_REQUEST.md`
+- **Review criteria**: WAI-ARIA accessibility, keyboard navigation, focus management, edge cases, semantic states, listener lifecycle, resilience
 
 ## Attack Surface
-- **Hypotheses tested**: 
-  - parseNumeroBR handles all combinations of dots, commas, leading/trailing zeros, negative values, currencies: PASSED.
-  - validarCPF/validarCNPJ correctly implement Modulo 11 and reject forged check digits, wrong lengths, identical digits: PASSED.
-  - validarCoordenadasBR enforces Brazil bounding box [-33.75, +5.27] lat and [-73.98, -34.79] lng with numeric string/comma handling: PASSED.
-  - escapeCsv sanitizes all OWASP CSV formula injection vectors (=, +, -, @, \t, \r) and RFC-4180 delimiter quoting: PASSED.
-  - sugerirCategoriaPorTexto matches rural accounting categories accurately without false positives: PASSED.
-- **Vulnerabilities found**: None. All 5 core functional domains passed strict adversarial scrutiny.
-- **Untested angles**: None within Milestone 1 scope.
+- **Hypotheses tested**:
+  1. Focus trap escape on Shift+Tab from dialog container -> CONFIRMED BUG [HIGH]
+  2. Tabs roving tabindex inaccessibility when defaultValue is omitted -> CONFIRMED BUG [HIGH]
+  3. Tooltip Escape bubbling triggering dialog dismissal -> CONFIRMED BUG [HIGH]
+  4. Tooltip timer leak on rapid unmount -> CONFIRMED BUG [MEDIUM]
+  5. Dialog ARIA role and label disconnection from focused element -> CONFIRMED BUG [MEDIUM]
+  6. Tabs missing aria-controls and aria-labelledby linkages -> CONFIRMED BUG [MEDIUM]
+  7. Dialog focus restoration silent loss on unmounted trigger -> CONFIRMED BUG [MEDIUM]
+  8. Badge role="status" live region spam -> CONFIRMED FINDING [LOW]
+  9. Card variant="interactive" lacks built-in keyboard accessibility -> CONFIRMED FINDING [LOW]
+- **Vulnerabilities found**: 3 HIGH, 4 MEDIUM, 2 LOW.
+- **Untested angles**: Non-primitive dashboard screens (deferred to M2).
+
+## Loaded Skills
+- Source: c:\OLHO\.agents\skills\impeccable\SKILL.md
+- Core methodology: Frontend design, accessibility, interaction, edge cases, cognitive load
 
 ## Key Decisions Made
-- All 5 utility areas and TypeScript strict contracts verified. Verdict: APPROVE.
+- Executed empirical investigation and created test harness in `tests/m1-challenger-primitives.test.mjs`.
+- Issued verdict: **REJECT** due to critical accessibility breaches in foundational primitives (`dialog.tsx`, `tabs.tsx`, `tooltip.tsx`).
+- Fully populated `challenge.md` and `handoff.md`.
 
 ## Artifact Index
-- `BRIEFING.md` — Agent working memory
-- `DISPATCH.md` — Inbound instructions
-- `progress.md` — Liveness & step tracking
-- `handoff.md` — Final empirical assessment and verdict
+- `c:\OLHO\.agents\challenger_m1_1\progress.md` — Progress tracker and heartbeat
+- `c:\OLHO\.agents\challenger_m1_1\challenge.md` — Detailed adversarial challenge report
+- `c:\OLHO\.agents\challenger_m1_1\handoff.md` — Formal handoff report with verdict REJECT
+- `c:\OLHO\tests\m1-challenger-primitives.test.mjs` — Reproducible empirical test suite

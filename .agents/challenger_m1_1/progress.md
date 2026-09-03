@@ -1,16 +1,15 @@
-# Progress — Challenger 1 (Milestone 1)
+# Progress: Challenger 1 (Milestone 1 — Primitives Hardening)
 
-Last visited: 2026-08-31T23:58:00Z
+Last visited: 2026-09-02T22:06:50-03:00
 
-- [x] Read ORIGINAL_REQUEST.md, PROJECT.md, MIGRATION_MAP.md, worker_m1_foundation/handoff.md
-- [x] Initialized agent files (BRIEFING.md, DISPATCH.md, progress.md)
-- [x] Inspect implementation code in lib/utils/, types/, lib/constants/, app/, and config files
-- [x] Design and execute empirical test harnesses across all 5 mandatory focus areas:
-  - [x] Area 1: Brazilian number & currency parsing (parseNumeroBR, parseMoedaBR)
-  - [x] Area 2: Modulo 11 CPF/CNPJ validation (validarCPF, validarCNPJ, validarDocumento)
-  - [x] Area 3: Brazil Geographic Bounding Box validator (validarCoordenadasBR)
-  - [x] Area 4: CSV Formula Injection sanitization (escapeCsv, gerarConteudoCSV)
-  - [x] Area 5: Category auto-suggestion engine (sugerirCategoriaPorTexto)
-- [x] Verify TypeScript types and project baseline (types/*.types.ts, package.json, tsconfig.json)
-- [x] Document empirical test results and verdict in handoff.md
-- [ ] Send notification message to orchestrator
+## Status
+- [x] Workspace initialized (DISPATCH.md, BRIEFING.md, progress.md)
+- [x] Read mandatory files: `ORIGINAL_REQUEST.md`, `DESIGN.md`, `worker_m1_foundation/handoff.md`
+- [x] Inspect primitives: `dialog.tsx`, `tabs.tsx`, `tooltip.tsx`, `badge.tsx`, `card.tsx`
+- [x] Formulate adversarial hypotheses and edge cases
+- [x] Verify legacy color class purge via grep (`purple-`, `violet-`, `stone-`, `emerald-`, `red-`) -> 0 matches verified
+- [x] Write empirical stress test suite: `tests/m1-challenger-primitives.test.mjs`
+- [x] Identify 3 HIGH-severity and 4 MEDIUM/LOW-severity bugs in UI primitives
+- [x] Document findings in `challenge.md`
+- [x] Write formal `handoff.md` with explicit Verdict: **REJECT**
+- [ ] Send message to parent orchestrator

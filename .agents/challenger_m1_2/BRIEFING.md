@@ -1,58 +1,62 @@
-# BRIEFING — 2026-08-31T20:58:00-03:00
+# BRIEFING — 2026-09-03T01:12:00Z
 
 ## Mission
-Empirically verify type contract completeness across `types/*.types.ts` and `types/database.types.ts` for Milestone 1 (M1 Foundation).
+Empirically and adversarially test the codebase for any missed legacy color classes, syntax regressions, or build/typecheck breaks for Milestone 1.
 
 ## 🔒 My Identity
-- Archetype: challenger
+- Archetype: EMPIRICAL CHALLENGER
 - Roles: critic, specialist
 - Working directory: c:\OLHO\.agents\challenger_m1_2
-- Original parent: 3a20ec89-dda3-47f6-a797-d5ec3505db85
-- Milestone: Milestone 1 - Next.js Foundation & TypeScript Strict Baseline
-- Instance: 2 of 2
+- Original parent: 8db21288-ce24-4043-9a48-34c1045452f6
+- Milestone: Milestone 1: Fundação e Primitivos (R1)
+- Instance: Challenger 2 of 2
 
 ## 🔒 Key Constraints
-- Review-only — do NOT modify implementation code.
-- Empirically verify type contracts (18 tables, Subscriptions/Entitlements, Copilot OpenAI contracts).
-- Produce handoff.md with APPROVE or REQUEST_CHANGES verdict.
+- Review-only — do NOT modify implementation code
+- Write only to your own folder (c:\OLHO\.agents\challenger_m1_2)
+- Empirically verify every finding with tools (grep, build, test, regex sweeps)
+- If cannot reproduce empirically, does not count
 
 ## Current Parent
-- Conversation ID: 3a20ec89-dda3-47f6-a797-d5ec3505db85
-- Updated: 2026-08-31T20:58:00-03:00
+- Conversation ID: 8db21288-ce24-4043-9a48-34c1045452f6
+- Updated: 2026-09-03T01:12:00Z
 
 ## Review Scope
-- **Files reviewed**:
-  - `types/database.types.ts`
-  - `types/subscription.types.ts`
-  - `types/copilot.types.ts`
-  - `types/tenant.types.ts`
-  - `types/finance.types.ts`
-  - `types/herd.types.ts`
-  - `types/documents.types.ts`
-  - `types/weather.types.ts`
-  - `types/timeline.types.ts`
-  - `supabase/migrations/202603210001_foundation.sql` to `202603210006_phase4_multi_farm.sql`
-  - `lib/utils/*` (`formatters.ts`, `parsers.ts`, `validators.ts`, `export.ts`, `cn.ts`)
-  - `lib/constants/*` (`categories.ts`, `navigation.ts`, `weather.ts`, `plans.ts`)
-  - `app/layout.tsx`, `app/globals.css`, `package.json`, `tsconfig.json`, `next.config.ts`
-- **Interface contracts**: `PROJECT.md`, `MIGRATION_MAP.md`, `ORIGINAL_REQUEST.md`
-- **Review criteria**: Exact type contract completeness, Row/Insert/Update for 18 tables, Mercado Pago subscription contracts, OpenAI copilot contracts, strict TypeScript compliance.
-
-## Attack Surface
-- **Hypotheses tested**:
-  1. Did `types/database.types.ts` omit any of the 18 PostgreSQL tables or miss columns added in Phase 4? (Result: PASS - all 18 historical tables + 2 additive tables are exhaustively typed with exact column types and nullabilities).
-  2. Do `Subscription` and `OrganizationEntitlement` match Mercado Pago Preapproval and `202603210007_subscriptions.sql` requirements? (Result: PASS - full trial lifecycle, preapproval IDs, and status unions).
-  3. Do `CopilotQueryRequest` and `CopilotQueryResponse` match OpenAI requirements and data grounding constraints? (Result: PASS - typed conversational history, confidence scoring, sourcesUsed, and action suggestions).
-- **Vulnerabilities found**: 0 vulnerabilities or contract omissions.
-- **Untested angles**: Runtime HTTP responses (covered in subsequent milestones M2-M7).
-
-## Loaded Skills
-None specified.
+- Files to review: app/, components/, lib/, tailwind.config.ts, globals.css
+- Interface contracts: c:\OLHO\DESIGN.md, c:\OLHO\.agents\ORIGINAL_REQUEST.md, c:\OLHO\.agents\worker_m1_foundation\handoff.md
+- Review criteria: legacy color patterns, arbitrary hardcoded hex tokens, malformed var(--olho-*) syntax, typecheck, build
 
 ## Key Decisions Made
-- VERDICT: APPROVE. Milestone 1 meets all architectural, type contract, and security baseline requirements.
+- Executed exhaustive regex sweeps across the entire repository.
+- Identified 4 confirmed empirical failure modes:
+  1. Live leakage of legacy color classes from AI engines into UI.
+  2. Non-existent design token class `hover:bg-olho-clay-500`.
+  3. Hardcoded raw hex colors in active views (`invoice-dropzone.tsx`, `clima/page.tsx`, `sidebar.tsx`, `smart-map-view.tsx`).
+  4. Prohibited AI purple hex `#67557d` in `app/globals.css:71`.
+- Formal Verdict: **REJECT**.
 
 ## Artifact Index
-- `c:\OLHO\.agents\challenger_m1_2\DISPATCH.md` — Dispatch record
-- `c:\OLHO\.agents\challenger_m1_2\progress.md` — Progress tracker
-- `c:\OLHO\.agents\challenger_m1_2\handoff.md` — Final handoff report
+- DISPATCH.md — Initial dispatch instructions
+- BRIEFING.md — Persistent context & situational awareness
+- progress.md — Liveness & task execution log
+- challenge.md — Adversarial challenge report
+- handoff.md — Final handoff report with verdict
+
+## Attack Surface
+- Hypotheses tested:
+  - Completeness of legacy color purge (stone, emerald, purple, violet, red).
+  - Existence of declared `olho-*` classes in `tailwind.config.ts`.
+  - Raw hex values remaining in UI code.
+  - CSS custom property bracket closure and validity.
+- Vulnerabilities found:
+  - Active UI leakage of `text-emerald-500`, `text-stone-400`, `text-red-500` via `copilot-chat.tsx`.
+  - Broken hover state via non-existent `hover:bg-olho-clay-500` in `financial-charts.tsx:67`.
+  - Unmigrated raw hex values in `invoice-dropzone.tsx:118`, `clima/page.tsx:13`, `sidebar.tsx:32`, `smart-map-view.tsx:21-22`.
+  - Purple hex `#67557d` configured in `--chart-color-5` (`globals.css:71`).
+- Untested angles:
+  - Database schema migrations and Supabase RLS (explicitly out of scope for M1).
+
+## Loaded Skills
+- Source: c:\OLHO\.agents\skills\impeccable\SKILL.md
+  - Local copy: c:\OLHO\.agents\challenger_m1_2\skills\impeccable\SKILL.md
+  - Core methodology: Frontend interface polish, design tokens, color systems, typography, cognitive load, accessibility.

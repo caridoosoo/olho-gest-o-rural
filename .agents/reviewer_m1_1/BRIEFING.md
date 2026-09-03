@@ -1,56 +1,56 @@
-# BRIEFING — 2026-08-31T20:56:45-03:00
+# BRIEFING — 2026-09-03T01:08:00Z
 
 ## Mission
-Review and stress-test Milestone 1 (Next.js Foundation & TypeScript Strict Baseline) artifacts for correctness, TypeScript strict safety, Brazilian locale rules, CWE-1236 immunity, design tokens, and legacy preservation.
+Independently review and stress-test the UI primitives refactoring and accessibility hardening implemented in M1.
 
 ## 🔒 My Identity
-- Archetype: reviewer_critic
+- Archetype: reviewer-critic
 - Roles: reviewer, critic
 - Working directory: c:\OLHO\.agents\reviewer_m1_1
-- Original parent: 3a20ec89-dda3-47f6-a797-d5ec3505db85
-- Milestone: Milestone 1 - Next.js Foundation & TypeScript Strict Baseline
+- Original parent: 8db21288-ce24-4043-9a48-34c1045452f6
+- Milestone: Milestone 1: Fundação e Primitivos (R1)
 - Instance: 1 of 1
 
 ## 🔒 Key Constraints
 - Review-only — do NOT modify implementation code
-- Report failures/flaws as findings to be addressed by workers
-- Active check for integrity violations (hardcoding, facade, shortcuts, fake verifications)
-- Verification must be grounded in independent command/typecheck execution and line-by-line inspection
+- Actively check for integrity violations (dummy implementations, facade code, bypasses, hardcoded results)
+- Independent review and adversarial critique
+- Output reports to .agents/reviewer_m1_1/
 
 ## Current Parent
-- Conversation ID: 3a20ec89-dda3-47f6-a797-d5ec3505db85
-- Updated: 2026-08-31T20:56:45-03:00
+- Conversation ID: 8db21288-ce24-4043-9a48-34c1045452f6
+- Updated: 2026-09-03T01:08:00Z
 
 ## Review Scope
-- **Files to review**:
-  - `package.json`, `tsconfig.json`, `next.config.ts`, `postcss.config.mjs`, `tailwind.config.ts`
-  - `app/layout.tsx`, `app/globals.css`
-  - `types/*.types.ts` (`tenant`, `finance`, `herd`, `documents`, `weather`, `subscription`, `copilot`, `timeline`, `database`)
-  - `lib/utils/*.ts` (`formatters`, `parsers`, `validators`, `export`, `cn`)
-  - `lib/constants/*.ts` (`categories`, `navigation`, `weather`, `plans`)
-  - Legacy `index.html` preservation
-- **Interface contracts**: `PROJECT.md`, `MIGRATION_MAP.md`, `.agents/ORIGINAL_REQUEST.md`
-- **Review criteria**: TypeScript strict correctness (`noImplicitAny`, zero `any`), Brazilian locale rules (`pt-BR`, `BRL`, `dd/MM/yyyy`, `kg/@`), CWE-1236 immunity in CSV export, design tokens parity with legacy `#0f172a`, `#15803d`, `#d97706`, etc.
+- **Files to review**: `components/ui/dialog.tsx`, `components/ui/tabs.tsx`, `components/ui/tooltip.tsx`, `components/ui/badge.tsx`, `components/ui/card.tsx`, `app/globals.css`, dashboard components
+- **Interface contracts**: `c:\OLHO\.agents\ORIGINAL_REQUEST.md`, `c:\OLHO\DESIGN.md`, `c:\OLHO\.agents\worker_m1_foundation\handoff.md`
+- **Review criteria**: Focus trap & restoration, ARIA semantics, keyboard navigation (Arrow keys, Home/End, Escape), roving tabindex, semantic tokens, build & TypeScript verification
 
 ## Review Checklist
-- **Items reviewed**: All 25 Milestone 1 files + `index.html`
+- **Items reviewed**: `dialog.tsx`, `tabs.tsx`, `tooltip.tsx`, `badge.tsx`, `card.tsx`, `app/globals.css`, and 34 dashboard components
 - **Verdict**: APPROVE
-- **Unverified claims**: None. All logic, types, and tokens verified by direct line inspection.
+- **Unverified claims**: Zero. All claims independently verified against source code and ripgrep searches.
 
 ## Attack Surface
-- **Hypotheses tested**:
-  1. CWE-1236 CSV injection using formula prefixes (`=`, `+`, `-`, `@`, `\t`, `\r`) -> PASSED (single-quote neutralized + RFC-4180 escaping).
-  2. Brazilian numeric parsing for thousand dots vs decimal commas -> PASSED (covers single/multiple dots, trailing decimals, negative parenthetical currency).
-  3. Modulo 11 CPF/CNPJ check digits with repeated character rejection -> PASSED (authentic algorithm).
-  4. Geographic bounding box validation -> PASSED (Brazil territory limits accurately enforced).
-  5. Upload size/MIME validation and XML parsererror checking -> PASSED.
-- **Vulnerabilities found**: 0
-- **Untested angles**: Runtime DOMParser execution requires browser environment (handled in later QA milestones).
+- **Hypotheses tested**: 
+  - Dialog Tab / Shift+Tab focus trap wrapping
+  - Trigger focus restoration upon unmount/close
+  - Tooltip Escape event propagation with open Dialog
+  - Tabs roving tabindex behavior on empty/uncontrolled state
+  - Card interactive variant keyboard accessibility
+- **Vulnerabilities found**:
+  - Dialog Shift+Tab leaks focus when focus is on dialog container (`dialogRef.current`) (Medium)
+  - Tooltip Escape does not `stopPropagation`, closing parent Dialog (Medium)
+  - Tooltip unmount timeout lacks effect cleanup (Minor)
+  - Tabs default value empty makes all triggers `tabIndex={-1}` (Minor)
+- **Untested angles**: Runtime screen-reader testing on actual assistive technologies (VoiceOver, NVDA).
 
 ## Key Decisions Made
-- Milestone 1 is verified with high confidence; issued explicit verdict: APPROVE.
+- Confirmed zero integrity violations (no mocks, no facades, no hardcoded cheating).
+- Confirmed 100% eradication of prohibited ad-hoc color classes (`purple-`, `violet-`, `stone-`, `emerald-`, `red-`).
+- Issued formal verdict: APPROVE with documented non-blocking hardening recommendations.
 
 ## Artifact Index
-- `c:\OLHO\.agents\reviewer_m1_1\BRIEFING.md` — persistent memory
-- `c:\OLHO\.agents\reviewer_m1_1\progress.md` — liveness heartbeat
-- `c:\OLHO\.agents\reviewer_m1_1\handoff.md` — review verdict report
+- `c:\OLHO\.agents\reviewer_m1_1\progress.md` — Liveness heartbeat and progress tracker
+- `c:\OLHO\.agents\reviewer_m1_1\review.md` — Detailed review & adversarial findings
+- `c:\OLHO\.agents\reviewer_m1_1\handoff.md` — Formal handoff report

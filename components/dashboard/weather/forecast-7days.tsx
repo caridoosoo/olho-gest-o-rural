@@ -15,11 +15,11 @@ export function Forecast7Days({ forecast }: Forecast7DaysProps) {
       case 'ideal':
         return <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[9px] font-bold text-primary">Pulverização Ideal</span>;
       case 'moderado':
-        return <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[9px] font-bold text-amber-800">Atenção</span>;
+        return <span className="rounded-full bg-amber-100 border border-[var(--olho-amber-500)]/30 px-2 py-0.5 text-[9px] font-bold text-amber-900">Atenção</span>;
       case 'alto':
       case 'critico':
       default:
-        return <span className="rounded-full bg-red-50 px-2 py-0.5 text-[9px] font-bold text-red-800">Evitar</span>;
+        return <span className="rounded-full bg-clay-100 border border-[var(--olho-clay-600)]/20 px-2 py-0.5 text-[9px] font-bold text-clay-900">Evitar</span>;
     }
   };
 
@@ -42,7 +42,7 @@ export function Forecast7Days({ forecast }: Forecast7DaysProps) {
               <span className="text-xs font-semibold text-foreground">
                 {day.weekday}
               </span>
-              <p className="text-[10px] text-stone-400">
+              <p className="text-[10px] text-muted-foreground">
                 {formatarData(day.date).slice(0, 5)}
               </p>
             </div>
@@ -50,12 +50,12 @@ export function Forecast7Days({ forecast }: Forecast7DaysProps) {
             <div className="my-3 flex flex-col items-center">
               <div className="flex flex-col items-end gap-0.5 text-sm sm:flex-row sm:items-baseline sm:gap-2">
                 <span className="font-semibold text-foreground">{day.tempMaxC}º</span>
-                <span className="text-xs text-stone-400 sm:text-sm">{day.tempMinC}º</span>
+                <span className="text-xs text-muted-foreground sm:text-sm">{day.tempMinC}º</span>
               </div>
             </div>
 
             <div className="space-y-1.5 w-full">
-              <div className="flex items-center justify-center gap-1 text-[10px] text-sky-700">
+              <div className="flex items-center justify-center gap-1 text-[10px] text-[var(--olho-sky-600)]">
                 <CloudRain className="h-3 w-3" />
                 <span>{day.precipitationSumMm} mm</span>
               </div>

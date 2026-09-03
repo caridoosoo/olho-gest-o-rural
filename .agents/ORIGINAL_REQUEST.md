@@ -1126,13 +1126,51 @@ Quota has reset. Resume execution from where you left off — Milestone 5 (Copil
 
 Quota has reset. Resume execution immediately. Milestones 1-6 are all CERTIFIED CLEAN. You were starting Milestone 7 (E2E testing with 21 test suites) when the quota hit. Complete Milestone 7 (testing + Red Team) and then proceed to the Victory Audit. All standing authorizations remain active — full autonomy, auto-approve everything. Finish strong.
 
+## 2026-09-03T00:35:59Z
 
+# Teamwork Project Prompt — Draft
 
+> Status: Pronto para lançamento — aguardando aprovação do usuário
+> Requested team: [none — teamwork routes from the description]
 
+Finalizar a implementação visual e criativa do OLHO com base no `DESIGN.md`. Isso inclui limpar tokens antigos, refatorar componentes base, implementar a fatia vertical "Dashboard → Financeiro → Lançar NF" e gerar assets visuais usando o ecossistema de skills (ImageGen, Figma, Impeccable).
 
+Working directory: c:\OLHO
+Integrity mode: demo
 
+## Requirements
 
+### R1. Fundação e Primitivos
+Substituir o sistema legado de cores (classes ad hoc, variáveis antigas) pelos novos tokens do OLHO. Refatorar os componentes primitivos (botões, inputs, etc.) garantindo suporte a todos os estados (foco, erro, mobile, acessibilidade).
 
+### R2. Fatia Vertical "Dashboard → Financeiro → Lançar NF"
+Implementar as superfícies funcionais usando os componentes proprietários descritos no `DESIGN.md`. A interface deve consumir dados reais do backend; telas não devem usar dados fabricados (mocks/fakes).
 
+### R3. Assets e Integração de Design
+Gerar imagens editoriais necessárias (via ImageGen) seguindo a direção de arte do projeto, e garantir que a biblioteca do Figma reflita o estado atual usando o Figma MCP. Os SVGs e ícones base (fazenda, talhão, lote, caixa, etc.) já existem em `public/assets/olho/icons/` — você deve consumi-los ou revisá-los, criando novos apenas se algo estritamente necessário estiver faltando.
 
+## Acceptance Criteria
 
+### R1. Fundação
+- [ ] O comando de build do tailwind e o `type-check` rodam sem erros.
+- [ ] Ausência de classes de cor antigas (`stone`, `emerald`, `verde`, etc.) nos componentes refatorados.
+
+### R2. Fatia Vertical
+- [ ] Ausência de dados estáticos falsos/hardcoded nas telas de Dashboard e Financeiro.
+- [ ] Quando não houver dados, o componente `Quiet Empty State` é renderizado.
+- [ ] O fluxo Autonoma para a jornada refatorada roda com sucesso.
+
+### R3. Assets
+- [ ] Novos assets editoriais salvos em `public/assets/olho/editorial/` com texto alternativo (alt text) e proporções corretas.
+- [ ] Ícones e SVGs consumidos diretamente de `public/assets/olho/icons/` (não duplicados ou recriados desnecessariamente).
+
+## 2026-09-03T00:37:08Z
+
+The user has requested some additions to the workflow:
+1. Provide intermediate reports/updates whenever a major requirement or part of the work is finalized.
+2. At the end of all your work, make sure to commit and push all changes to GitHub.
+3. Make sure to trigger a redeploy on Vercel at the end (either by pushing to the connected main branch or using the Vercel CLI).
+
+## 2026-09-03T00:37:34Z
+
+The user has clarified that you and your team have full access and authorization to run any necessary powershell/cmd commands. You do not need to ask for permission to run terminal commands. If there's any command you cannot run yourself for some reason, you can ask me to run it for you.

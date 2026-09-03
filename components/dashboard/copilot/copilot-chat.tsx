@@ -199,7 +199,7 @@ export function CopilotChat({ farm, entitlement }: CopilotChatProps) {
         </div>
 
         {entitlement?.isTrial && (
-          <div className="hidden items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 sm:flex">
+          <div className="hidden items-center gap-1.5 rounded-full border border-[var(--olho-amber-500)]/30 bg-[var(--olho-amber-500)]/10 px-3 py-1 text-xs font-semibold text-[var(--olho-amber-500)] sm:flex">
             <Clock className="h-3.5 w-3.5" />
             <span>Teste: {entitlement.trialDaysLeft} dias restantes</span>
           </div>
@@ -242,7 +242,7 @@ export function CopilotChat({ farm, entitlement }: CopilotChatProps) {
                           m.confidence === 'high'
                             ? 'bg-primary/10 text-primary border border-primary/20'
                             : m.confidence === 'medium'
-                            ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
+                            ? 'bg-[var(--olho-amber-500)]/10 text-[var(--olho-amber-500)] border border-[var(--olho-amber-500)]/20'
                             : 'bg-muted text-muted-foreground'
                         }`}
                       >
@@ -296,7 +296,7 @@ export function CopilotChat({ farm, entitlement }: CopilotChatProps) {
 
               {/* Footer Tags & Copy Button */}
               {m.role === 'assistant' && (
-                <div className="mt-3 flex items-center justify-between pt-2 text-[10px] text-stone-500">
+                <div className="mt-3 flex items-center justify-between pt-2 text-[10px] text-[var(--olho-ink-600)]">
                   <div className="flex flex-wrap items-center gap-1.5">
                     {m.sourcesUsed?.map((src, idx) => (
                       <span
@@ -315,8 +315,8 @@ export function CopilotChat({ farm, entitlement }: CopilotChatProps) {
                   >
                     {copiedMessageId === m.id ? (
                       <>
-                        <Check className="h-3.5 w-3.5 text-emerald-400" />
-                        <span className="text-[10px] text-emerald-400">Copiado</span>
+                        <Check className="h-3.5 w-3.5 text-[var(--olho-pine-700)]" />
+                        <span className="text-[10px] text-[var(--olho-pine-700)]">Copiado</span>
                       </>
                     ) : (
                       <>
@@ -345,8 +345,8 @@ export function CopilotChat({ farm, entitlement }: CopilotChatProps) {
             </div>
             <div className="rounded-2xl border border-border bg-muted/30 p-4 text-xs text-muted-foreground shadow-sm sm:text-sm">
               <div className="flex items-center gap-2">
-                <span className="inline-block h-2 w-2 animate-ping rounded-full bg-emerald-400" />
-                  <span className="font-semibold text-foreground">
+                <span className="inline-block h-2 w-2 animate-ping rounded-full bg-[var(--olho-pine-600)]" />
+                <span className="font-semibold text-foreground">
                   Analisando telemetria e registros da fazenda...
                 </span>
               </div>
@@ -358,12 +358,12 @@ export function CopilotChat({ farm, entitlement }: CopilotChatProps) {
         {errorMsg && (
           <div className="flex items-center justify-between rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-xs text-destructive">
             <div className="flex items-center gap-2">
-              <AlertCircle className="h-4 w-4 text-red-400 shrink-0" />
+              <AlertCircle className="h-4 w-4 text-[var(--olho-clay-600)] shrink-0" />
               <span>{errorMsg}</span>
             </div>
             <button
               onClick={() => handleSendMessage()}
-              className="flex items-center gap-1 font-bold text-red-400 hover:underline"
+              className="flex items-center gap-1 font-bold text-[var(--olho-clay-600)] hover:underline"
             >
               <RefreshCw className="h-3 w-3" />
               <span>Tentar novamente</span>

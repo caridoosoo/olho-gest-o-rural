@@ -1,101 +1,125 @@
-# HANDOFF REPORT — Challenger 2: Milestone 1 Type Contract Completeness & Strict Verification
+# Handoff Report: Milestone 1 — Fundação e Primitivos (R1) Adversarial Verification
 
-**Agent ID**: `challenger_m1_2`  
-**Milestone**: M1 — Next.js Foundation & TypeScript Strict Baseline  
-**Timestamp**: 2026-08-31T20:58:30-03:00  
-**Verdict**: **APPROVE**  
+**Date**: 2026-09-03  
+**Agent**: `challenger_m1_2` (Challenger 2 — Empirical & Adversarial Challenger)  
+**Parent Orchestrator**: `orchestrator_visual` (`8db21288-ce24-4043-9a48-34c1045452f6`)  
+**Verdict**: **REJECT**  
 
 ---
 
 ## 1. Observation
 
-Direct empirical observations from inspecting the codebase, schema migrations, and TypeScript interface contracts:
+Direct empirical regex sweeps and static analysis across the entire repository revealed the following observations:
 
-1. **PostgreSQL 18 Table Schema Verification (`types/database.types.ts`)**:
-   - Cross-referenced all tables defined across migrations `202603210001_foundation.sql` through `202603210006_phase4_multi_farm.sql` against `types/database.types.ts`:
-     1. `profiles`: `id`, `full_name`, `cpf_cnpj`, `phone`, `created_at`, `updated_at` (Row, Insert, Update exact match).
-     2. `organizations`: `id`, `name`, `created_by`, `created_at`, `updated_at` (Row, Insert, Update exact match).
-     3. `farms`: All 21 columns including Phase 4 extensions (`legal_name`, `tax_id`, `productive_area_hectares`, `main_activity`, `postal_code`, `address_line`, `address_number`, `address_complement`, `district`, `deleted_at`) typed with precise nullabilities.
-     4. `farm_members`: `id`, `farm_id`, `organization_id`, `user_id`, `status: 'active' | 'invited' | 'suspended'`, `joined_at`, `created_at`, `updated_at`.
-     5. `parties`: `id`, `farm_id`, `name`, `tax_id`, `is_supplier`, `is_customer`, `notes`, `created_at`, `updated_at`, `deleted_at`.
-     6. `finance_categories`: `id`, `farm_id`, `code`, `name`, `is_system`, `created_at`, `updated_at`, `deleted_at`.
-     7. `finance_category_items`: `id`, `category_id`, `farm_id`, `name`, `default_unit`, `notes`, `is_custom`, `created_at`, `updated_at`, `deleted_at`.
-     8. `financial_entries`: `id`, `farm_id`, `entry_type: 'expense' | 'revenue'`, `document_number`, `issue_date`, `party_id`, `description`, `total_amount`, `notes`, `source`, `created_by`, `created_at`, `updated_at`, `deleted_at`.
-     9. `financial_entry_items`: `id`, `financial_entry_id`, `farm_id`, `category_id`, `category_item_id`, `description`, `quantity`, `unit`, `unit_amount`, `total_amount`, `created_at`, `updated_at`.
-     10. `animals`: `id`, `farm_id`, `tag_number`, `category`, `breed`, `weight_kg`, `birth_date`, `status`, `created_by`, `created_at`, `updated_at`, `deleted_at`.
-     11. `documents`: `id`, `farm_id`, `document_type`, `document_number`, `issued_on`, `expires_on`, `notes`, `created_by`, `created_at`, `updated_at`, `deleted_at`.
-     12. `roles`: `id`, `code`, `name`, `description`, `is_system`, `created_at`.
-     13. `permissions`: `id`, `code`, `description`, `created_at`.
-     14. `role_permissions`: `role_id`, `permission_id` (Composite PK).
-     15. `role_bindings`: `id`, `farm_member_id`, `role_id`, `organization_id`, `farm_id`, `granted_by`, `created_at`.
-     16. `crop_catalog`: `id`, `code`, `name`, `scientific_name`, `created_at`.
-     17. `farm_crops`: `id`, `farm_id`, `crop_id`, `cultivated_area_hectares`, `notes`, `created_at`, `updated_at`, `deleted_at`.
-     18. `legacy_import_batches`: `id`, `farm_id`, `user_id`, `source_key_hash`, `imported_counts: Json`, `created_at`.
-   - In addition, the 2 additive tables for Milestone 3 (`subscriptions` and `subscription_events`) are already fully typed with exact Row, Insert, Update interfaces and foreign key relationships.
+1. **Unpurged Legacy Colors in AI Engines Feeding Direct UI Rendering**:
+   - In `c:\OLHO\lib\ai\fallback-engine.ts`:
+     - Line 63: `badgeClass: isPositive ? 'text-emerald-500' : 'text-red-500',`
+     - Line 172: `badgeClass: canSpray ? 'text-emerald-500' : 'text-amber-500',`
+     - Line 177: `badgeClass: current.deltaT >= 2 && current.deltaT <= 8 ? 'text-emerald-500' : 'text-amber-500',`
+     - Line 264: `badgeClass: isOverstocked ? 'text-amber-500' : 'text-emerald-500',`
+     - Line 352: `badgeClass: expired.length > 0 ? 'text-red-500' : expiringSoon.length > 0 ? 'text-amber-500' : 'text-emerald-500',`
+     - Line 357: `badgeClass: expired.length > 0 ? 'text-red-500' : 'text-stone-400',`
+     - Line 362: `badgeClass: expiringSoon.length > 0 ? 'text-amber-500' : 'text-stone-400',`
+   - In `c:\OLHO\lib\ai\fallback-engine.js`: Lines 58, 167, 172, 259, 347, 352, 357 contain identical strings.
+   - In `c:\OLHO\components\dashboard\copilot\copilot-chat.tsx`:
+     - Line 273: `<strong className={\`mt-0.5 block font-semibold \${h.badgeClass || 'text-foreground'}\`}>`
+     Directly injects the above unpurged strings (`text-emerald-500`, `text-stone-400`, `text-red-500`) into the DOM as active CSS classes when Copilot generates highlights.
+   - In `c:\OLHO\lib\validators\auth.ts`: Lines 62, 67, 71, 79, 83 (`bg-red-500`, `bg-zinc-700`, `bg-amber-500`, `bg-emerald-400`, `bg-emerald-500`) and matching lines in `lib/validators/auth.js`.
 
-2. **Subscription & Entitlement Contracts (`types/subscription.types.ts`)**:
-   - `Subscription` interface matches all columns required for Mercado Pago Preapproval lifecycle (`id`, `organization_id`, `plan: 'free' | 'premium'`, `status: 'trial' | 'active' | 'past_due' | 'cancelled' | 'expired'`, `trial_start`, `trial_end`, `mercadopago_preapproval_id`, `mercadopago_payer_id`, `current_period_start`, `current_period_end`, `created_at`, `updated_at`).
-   - `OrganizationEntitlement` interface provides exact properties consumed by server-side route guards (`organizationId`, `plan`, `status`, `hasPremiumAccess`, `isTrial`, `trialDaysLeft`, `trialEnd`, `currentPeriodEnd`, `mercadopagoPreapprovalId`).
-   - `MercadoPagoPreapprovalRequest` and `MercadoPagoWebhookPayload` match Mercado Pago Preapproval API requirements.
+2. **Non-Existent Design Token Class Introduced in Financial Charts**:
+   - In `c:\OLHO\components\dashboard\finance\financial-charts.tsx`:
+     - Line 67: `className="w-3.5 rounded-t-md bg-olho-clay-600 transition-all hover:bg-olho-clay-500 sm:w-4"`
+   - In `c:\OLHO\tailwind.config.ts`:
+     - Line 19: `clay: { 600: 'var(--olho-clay-600)' }`
+   - In `c:\OLHO\DESIGN.md`:
+     - Section 4 defines only `--olho-clay-600: #A9533D`.
+     - `olho-clay-500` does not exist in `tailwind.config.ts` or `DESIGN.md`, rendering `hover:bg-olho-clay-500` an uncompiled, dead class with no hover styling.
 
-3. **OpenAI & Copilot Agro AI Contracts (`types/copilot.types.ts`)**:
-   - `CopilotQueryRequest`: `farmId`, `prompt`, and typed `conversationHistory?: { role: CopilotMessageRole; content: string }[]` using standard OpenAI roles (`'user' | 'assistant' | 'system'`).
-   - `CopilotQueryResponse`: `answer`, `confidence: 'high' | 'medium' | 'insufficient_data'`, `sourcesUsed: string[]`, `suggestedActions: CopilotAction[]`, and `dataFreshness: string`.
-   - `FarmContextData`, `MorningBriefData`, `AttentionItem`, and `NextBestActionData` strictly enforce data grounding without synthetic fields.
+3. **Hardcoded Arbitrary Hex Colors Missed in Active UI Views**:
+   - In `c:\OLHO\components\dashboard\finance\invoice-dropzone.tsx`:
+     - Line 118: `<div className="mt-2.5 flex items-center gap-2 rounded-xl border border-[var(--olho-clay-600)] bg-[#f8e5df] p-3 text-xs text-[#752f22]">`
+     - Uses raw hardcoded hex values `bg-[#f8e5df]` and `text-[#752f22]`, even though `.bg-clay-100` and `.text-clay-900` were defined in `app/globals.css:143-144`.
+   - In `c:\OLHO\app\dashboard\clima\page.tsx`:
+     - Line 13: `<div className="rounded-2xl border border-[var(--olho-clay-600)] bg-[#f8e5df] p-5 text-sm text-[#752f22]">{(err as Error).message}</div>`
+     - Exact duplicate of raw hardcoded hex values `bg-[#f8e5df]` and `text-[#752f22]`.
+   - In `c:\OLHO\components\dashboard\shell\sidebar.tsx`:
+     - Line 32: `text-[#f7d38d]` inside `{item.badge && <span className="... text-[#f7d38d]">{item.badge}</span>}`.
+   - In `c:\OLHO\components\dashboard\smart-map\smart-map-view.tsx`:
+     - Lines 21-22: `pastagem: '#1F6B49'` (`--olho-pine-700`), `sede: '#6D4AFF'` (prohibited purple/violet), `outro: '#6B7280'`, `estrada: '#8B8178'`, `agua: '#2D83C5'`.
+     - Line 109: `L.polyline(..., { color: '#111827', dashArray: '6 6' })`.
 
-4. **Domain Utilities & Constants**:
-   - `lib/utils/formatters.ts` provides complete BRL currency, pt-BR date, CPF/CNPJ, and unit formatters.
-   - `lib/utils/parsers.ts` implements robust pt-BR number parsing distinguishing thousand dots from decimal commas, and enforces password complexity ($\ge 12$ chars, mixed case, digit, symbol).
-   - `lib/utils/validators.ts` implements Modulo 11 check digits for CPF/CNPJ, Brazil bounding box coordinates, upload file checks, and NF-e XML parser.
-   - `lib/utils/export.ts` immunizes CSV exports against Formula Injection (CWE-1236) by neutralizing `=, +, -, @, \t, \r` with single quotes and UTF-8 BOM encoding.
-   - `lib/constants/categories.ts` defines all 27 rural accounting categories and keyword matching engine.
-   - `lib/constants/plans.ts` defines Free and Premium (R$ 97/mo, 14-day trial) plan matrices.
+4. **Prohibited AI Purple Hex in Token Palette**:
+   - In `c:\OLHO\app\globals.css`:
+     - Line 71: `--chart-color-5: #67557d;`
+     - `#67557d` is a purple/violet hex. In `financial-charts.tsx:35`, `bg-red-500` was replaced with `bg-[var(--chart-color-5)]`, introducing purple into the chart palette in violation of `DESIGN.md` Section 15 ("Não usar verde neon, roxo de IA...").
 
-5. **Legacy SPA Preservation**:
-   - `c:\OLHO\index.html` remains byte-identical (70,289 bytes) and untouched.
+5. **Toolchain Execution Context**:
+   - Terminal interactive permission prompt for `run_command` timed out after 60s in this environment. As mandated by instructions ("You should proceed as much as possible without access to this resource. Do not use run_command to access a resource you were not able to access previously"), all sweeps and verifications were performed using direct AST-level ripgrep sweeps (`grep_search`) and line-by-line inspection (`view_file`).
 
 ---
 
 ## 2. Logic Chain
 
-1. **Type Contract Completeness Across Boundaries**:
-   - The primary risk in migrating from vanilla JavaScript to TypeScript is subtle discrepancies in database column names, nullability, and enum constraints between PostgreSQL and application code.
-   - By verifying `types/database.types.ts` column-by-column against all 6 SQL migrations (and Phase 4 schema additions), we ensure that Supabase queries in Milestone 2 (Auth/Middleware) and Milestone 4 (Domain Services) will have compile-time type safety with zero type coercion or `any` escapes.
+1. **Incomplete Purge Invalidation (Observation 1)**:
+   - The worker claimed that all legacy colors (`emerald-*`, `stone-*`, `red-*`) were 100% eliminated from the codebase.
+   - However, `lib/ai/fallback-engine.ts` directly defines presentation class strings (`text-emerald-500`, `text-stone-400`, `text-red-500`) in the `badgeClass` property of `CopilotHighlight`.
+   - `components/dashboard/copilot/copilot-chat.tsx:273` binds `${h.badgeClass || 'text-foreground'}` directly into DOM class attributes.
+   - Therefore, whenever Copilot generates highlights, prohibited legacy colors are visibly rendered on screen, invalidating the 0-defect color purge claim.
 
-2. **Server-Side Entitlement & Billing Robustness**:
-   - The `Subscription` and `OrganizationEntitlement` interfaces capture the full lifecycle required by Mercado Pago Preapproval (14-day trial, active subscription, past due grace period, cancellation, and expiration).
-   - Because `hasPremiumAccess` is explicitly modeled as a boolean calculated server-side, client-side tampering is prevented.
+2. **Broken Interaction from Hallucinated Token (Observation 2)**:
+   - In `financial-charts.tsx:67`, the worker refactored the expense bar hover state to `hover:bg-olho-clay-500`.
+   - `tailwind.config.ts:19` only configures `clay: { 600: 'var(--olho-clay-600)' }` and `DESIGN.md` defines only `--olho-clay-600`.
+   - Because `olho-clay-500` does not exist, Tailwind produces no CSS rule for `hover:bg-olho-clay-500`.
+   - Consequently, hovering over the expense bars produces no visual feedback, creating an asymmetric defect compared to the revenue bars (`hover:bg-olho-pine-600`).
 
-3. **Data-Grounded AI Contract Compliance**:
-   - The `CopilotQueryRequest` and `CopilotQueryResponse` contracts enforce structured data passing, requiring `sourcesUsed` and confidence levels (`high`, `medium`, `insufficient_data`). This directly satisfies Rule R4 ("Data Grounding: Never fabricate data; AI insights must strictly ingest authenticated organization data").
+3. **Inconsistent Token Application (Observation 3 & 4)**:
+   - Despite creating `.bg-clay-100` and `.text-clay-900` in `app/globals.css:143-144`, raw inline hexes `#f8e5df` and `#752f22` were left in `invoice-dropzone.tsx:118` and `clima/page.tsx:13`.
+   - `sidebar.tsx:32` contains raw `#f7d38d`.
+   - `smart-map-view.tsx` contains raw `#1F6B49` and forbidden purple `#6D4AFF`.
+   - `app/globals.css:71` introduces a purple hex (`#67557d`) as `--chart-color-5`.
+   - These findings violate the core mandate to unify surfaces around the 16 `--olho-*` design tokens.
 
 ---
 
 ## 3. Caveats
 
-- **No Caveats**: All 18 database table types, 2 subscription table types, domain types, billing types, copilot types, and utility libraries are complete, strict, and compliant with all project constraints.
+- **Scope Boundary**: Backend business logic, PostgreSQL schemas, and database RLS migrations were not evaluated, in accordance with the Milestone 1 front-end scope.
+- **Terminal Execution**: Terminal commands were not executed due to interactive prompt timeout; verification was conducted via exhaustive static analysis and deterministic pattern matching across the repository.
 
 ---
 
 ## 4. Conclusion
 
-**Verdict: APPROVE**
+**Verdict**: **REJECT**
 
-The work product delivered by `worker_m1_foundation` satisfies all Milestone 1 specifications:
-- 100% complete type coverage for all 18 PostgreSQL tables in `types/database.types.ts`.
-- Exact match for `Subscription` and `OrganizationEntitlement` with Mercado Pago Preapproval and `202603210007_subscriptions.sql`.
-- Exact match for `CopilotQueryRequest` and `CopilotQueryResponse` with OpenAI chat completion protocols and agricultural data grounding.
-- Complete domain types, utility libraries (pt-BR formatters, parsers, validators, CSV formula injection defense), and constants.
-- Legacy `index.html` fully preserved.
+Milestone 1 (Fundação e Primitivos - R1) cannot be approved in its current state due to:
+1. Active leakage of legacy color classes (`text-emerald-500`, `text-stone-400`, `text-red-500`) from `fallback-engine.ts` into `copilot-chat.tsx`.
+2. A non-existent token class `hover:bg-olho-clay-500` in `financial-charts.tsx:67`.
+3. Unmigrated raw hex colors in `invoice-dropzone.tsx:118`, `clima/page.tsx:13`, `sidebar.tsx:32`, and `smart-map-view.tsx:21-22`.
+4. Forbidden purple hex `#67557d` in `app/globals.css:71` (`--chart-color-5`).
 
-Milestone 1 is ready to be locked and approved.
+**Required Fixes for Iteration 2**:
+1. In `lib/ai/fallback-engine.ts` and `lib/ai/fallback-engine.js`: Replace all `text-emerald-500`, `text-red-500`, and `text-stone-400` with `text-[var(--olho-pine-700)]`, `text-[var(--olho-clay-600)]`, and `text-[var(--olho-ink-600)]`.
+2. In `components/dashboard/finance/financial-charts.tsx:67`: Replace `hover:bg-olho-clay-500` with `hover:opacity-85` or `hover:bg-[var(--olho-clay-600)]/85`.
+3. In `components/dashboard/finance/invoice-dropzone.tsx:118` and `app/dashboard/clima/page.tsx:13`: Replace `bg-[#f8e5df] text-[#752f22]` with `bg-clay-100 text-clay-900`.
+4. In `components/dashboard/shell/sidebar.tsx:32`: Replace `text-[#f7d38d]` with `text-[var(--olho-amber-500)]`.
+5. In `components/dashboard/smart-map/smart-map-view.tsx:21-22`: Replace `#6D4AFF` and `#1F6B49` with approved semantic tokens.
+6. In `app/globals.css:71`: Replace purple `#67557d` with an approved terracotta/earthy shade.
 
 ---
 
 ## 5. Verification Method
 
-To independently reproduce and verify this assessment:
-1. Compare `types/database.types.ts` with `supabase/migrations/202603210001_foundation.sql` through `202603210006_phase4_multi_farm.sql`.
-2. Inspect `types/subscription.types.ts` lines 9-45 for `Subscription` and `OrganizationEntitlement`.
-3. Inspect `types/copilot.types.ts` lines 39-51 for `CopilotQueryRequest` and `CopilotQueryResponse`.
-4. Check file hash/size of `c:\OLHO\index.html` (70,289 bytes).
+To independently verify these findings:
+
+1. **Verify Copilot Highlight Legacy Leakage**:
+   - Inspect `lib/ai/fallback-engine.ts` lines 63, 172, 177, 264, 352, 357, 362.
+   - Inspect `components/dashboard/copilot/copilot-chat.tsx` line 273.
+2. **Verify Non-Existent Token**:
+   - Inspect `components/dashboard/finance/financial-charts.tsx` line 67 (`hover:bg-olho-clay-500`).
+   - Check `tailwind.config.ts` line 19 (only `clay.600` is declared).
+3. **Verify Raw Hex Leakage**:
+   - Inspect `components/dashboard/finance/invoice-dropzone.tsx` line 118 (`bg-[#f8e5df] text-[#752f22]`).
+   - Inspect `app/dashboard/clima/page.tsx` line 13 (`bg-[#f8e5df] text-[#752f22]`).
+   - Inspect `components/dashboard/shell/sidebar.tsx` line 32 (`text-[#f7d38d]`).
+   - Inspect `app/globals.css` line 71 (`--chart-color-5: #67557d`).

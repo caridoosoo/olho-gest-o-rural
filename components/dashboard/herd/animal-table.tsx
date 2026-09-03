@@ -75,7 +75,7 @@ export function AnimalTable({ farmId, initialAnimals }: AnimalTableProps) {
         <div className="flex flex-1 flex-wrap items-center gap-3">
           {/* Search Box */}
           <div className="relative flex-1 min-w-[200px] max-w-sm">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-stone-400" />
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
             <input
               type="text"
               placeholder="Buscar por brinco, raça..."
@@ -140,7 +140,7 @@ export function AnimalTable({ farmId, initialAnimals }: AnimalTableProps) {
       {/* Table */}
       <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
         {filteredAnimals.length === 0 ? (
-          <div className="py-12 text-center text-xs text-stone-400">
+          <div className="py-12 text-center text-xs text-muted-foreground">
             Nenhum animal registrado no rebanho com os filtros selecionados.
           </div>
         ) : (
@@ -183,8 +183,8 @@ export function AnimalTable({ farmId, initialAnimals }: AnimalTableProps) {
                           a.status === 'Ativo'
                             ? 'bg-primary/10 text-primary'
                             : a.status === 'Vendido'
-                              ? 'bg-sky-50 text-sky-700'
-                              : 'bg-red-50 text-red-700'
+                              ? 'bg-[var(--olho-sky-600)]/15 text-[var(--olho-sky-600)]'
+                              : 'bg-clay-100 border border-[var(--olho-clay-600)]/20 text-clay-900'
                         }`}
                       >
                         {a.status}
@@ -205,7 +205,7 @@ export function AnimalTable({ farmId, initialAnimals }: AnimalTableProps) {
                         <button
                           onClick={() => handleDelete(a.id)}
                           disabled={isPending}
-                          className="min-h-9 min-w-9 rounded-lg p-1.5 text-muted-foreground transition hover:bg-red-50 hover:text-red-600"
+                          className="min-h-9 min-w-9 rounded-lg p-1.5 text-muted-foreground transition hover:bg-[var(--olho-clay-600)]/10 hover:text-[var(--olho-clay-600)]"
                           title="Excluir animal"
                         >
                           <Trash2 className="h-3.5 w-3.5" />

@@ -49,7 +49,7 @@ export function TimelineFeed({
       entity_type: 'financial_entry',
       entity_id: f.id,
       amount: f.total_amount,
-      badge_color: isRevenue ? 'emerald' : 'red',
+      badge_color: isRevenue ? 'pine' : 'clay',
       icon_name: 'Receipt',
     });
   }
@@ -65,7 +65,7 @@ export function TimelineFeed({
       timestamp: a.birth_date || a.created_at,
       entity_type: 'animal',
       entity_id: a.id,
-      badge_color: 'blue',
+      badge_color: 'sky',
       icon_name: 'Beef',
     });
   }
@@ -122,7 +122,7 @@ export function TimelineFeed({
       case 'document':
       default:
         return (
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--olho-amber-500)]/10 text-[var(--olho-amber-500)]">
             <FileCheck className="h-4 w-4" />
           </div>
         );
@@ -134,7 +134,7 @@ export function TimelineFeed({
       {/* Controls Bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-stone-400" />
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
           <input
             type="text"
             placeholder="Buscar eventos na linha do tempo..."

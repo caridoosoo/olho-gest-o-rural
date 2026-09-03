@@ -146,7 +146,7 @@ export function ProfileForm({ userEmail, profile }: ProfileFormProps) {
 
           {passwordError && (
             <div className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
-              <AlertCircle className="h-4 w-4 shrink-0 text-red-500" />
+              <AlertCircle className="h-4 w-4 shrink-0 text-[var(--olho-clay-600)]" />
               <span>{passwordError}</span>
             </div>
           )}

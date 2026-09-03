@@ -145,7 +145,7 @@ export function PlanComparison({ entitlement, organizationId }: PlanComparisonPr
                 R$ 97,00
                 <span className="text-sm font-normal text-muted-foreground"> / mês</span>
               </div>
-              <p className="mt-1 text-xs text-amber-700">
+              <p className="mt-1 text-xs text-olho-amber-500">
                 14 dias de teste sem cartão • Cancele quando quiser
               </p>
             </div>

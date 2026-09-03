@@ -52,7 +52,7 @@ export function NextBestActionCard({ actions }: NextBestActionCardProps) {
 
         {hasMultiple && (
           <div className="flex items-center gap-1">
-            <span className="text-[11px] font-semibold text-stone-400 mr-1">
+            <span className="text-[11px] font-semibold text-muted-foreground mr-1">
               {currentIndex + 1} de {actions.length}
             </span>
             <button
@@ -77,7 +77,7 @@ export function NextBestActionCard({ actions }: NextBestActionCardProps) {
       <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
         {/* O quê (What) */}
         <div className="rounded-2xl border border-border bg-muted/30 p-4">
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-stone-400">
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
             1. O que fazer
           </span>
           <p className="mt-1 text-xs font-medium text-foreground leading-relaxed">
@@ -87,7 +87,7 @@ export function NextBestActionCard({ actions }: NextBestActionCardProps) {
 
         {/* Por quê (Why) */}
         <div className="rounded-2xl border border-border bg-muted/30 p-4">
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-stone-400">
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
             2. Por que agora
           </span>
           <p className="mt-1 text-xs font-medium text-foreground leading-relaxed">
@@ -97,7 +97,7 @@ export function NextBestActionCard({ actions }: NextBestActionCardProps) {
 
         {/* Impacto (Impact) */}
         <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4">
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-primary">
             3. Impacto esperado
           </span>
           <p className="mt-1 text-xs font-medium text-foreground leading-relaxed">
@@ -110,7 +110,7 @@ export function NextBestActionCard({ actions }: NextBestActionCardProps) {
       <div className="mt-5 flex flex-col items-start justify-between gap-4 border-t border-border pt-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
           <div className="flex items-center gap-1.5">
-            <Clock className="h-3.5 w-3.5 text-stone-400" />
+            <Clock className="h-3.5 w-3.5 text-muted-foreground" />
             <span>Tempo estimado: ~{currentAction.estimatedTimeMinutes} min</span>
           </div>
           <span>•</span>

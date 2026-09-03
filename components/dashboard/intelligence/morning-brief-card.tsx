@@ -3,39 +3,41 @@
 import React from 'react';
 import Link from 'next/link';
 import {
-  Sun,
+  Sparkles,
   CloudSun,
   TrendingUp,
   Beef,
-  FileCheck,
-  Sparkles,
-  ArrowRight,
-  ShieldCheck,
   AlertTriangle,
   CheckCircle2,
   XCircle,
+  ArrowRight,
 } from 'lucide-react';
 import { formatarMoeda } from '@/lib/utils/formatters';
 import type { MorningBrief } from '@/types/copilot.types';
 
 interface MorningBriefCardProps {
   brief: MorningBrief;
+  farmName?: string;
 }
 
-export function MorningBriefCard({ brief }: MorningBriefCardProps) {
+export function MorningBriefCard({ brief, farmName }: MorningBriefCardProps) {
   const {
     greeting,
-    dateFormatted,
-    farmName,
+    headline,
     healthScore,
     healthStatus,
-    headline,
     weatherHighlight,
     financialHighlight,
     herdHighlight,
     complianceHighlight,
     keyPriorities,
   } = brief;
+
+  const dateFormatted = new Date().toLocaleDateString('pt-BR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
 
   const isSprayingFavorable = weatherHighlight.sprayingStatus === 'favoravel';
   const isCashflowPositive = financialHighlight.netResult >= 0;
@@ -44,7 +46,7 @@ export function MorningBriefCard({ brief }: MorningBriefCardProps) {
     <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-6 text-foreground shadow-sm sm:p-8">
       {/* Background Decorative Mesh & Glow */}
       <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-primary/5 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-amber-500/5 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-[var(--olho-amber-500)]/5 blur-3xl" />
 
       {/* Header Section */}
       <div className="relative z-10 flex flex-col justify-between gap-4 border-b border-border pb-6 sm:flex-row sm:items-center">
@@ -74,10 +76,10 @@ export function MorningBriefCard({ brief }: MorningBriefCardProps) {
             <span
               className={`text-xs font-bold uppercase tracking-wider ${
                 healthStatus === 'excelente' || healthStatus === 'bom'
-                  ? 'text-emerald-400'
+                  ? 'text-primary'
                   : healthStatus === 'atencao'
-                  ? 'text-amber-400'
-                  : 'text-red-400'
+                  ? 'text-[var(--olho-amber-500)]'
+                  : 'text-[var(--olho-clay-600)]'
               }`}
             >
               {healthStatus}
@@ -89,8 +91,8 @@ export function MorningBriefCard({ brief }: MorningBriefCardProps) {
               healthStatus === 'excelente' || healthStatus === 'bom'
                 ? 'border-primary/40 bg-primary/10 text-primary'
                 : healthStatus === 'atencao'
-                ? 'border-amber-500/40 bg-amber-950/60 text-amber-300'
-                : 'border-red-500/40 bg-red-950/60 text-red-300'
+                ? 'border-[var(--olho-amber-500)]/30 bg-[var(--olho-amber-500)]/15 text-[var(--olho-amber-500)]'
+                : 'border-[var(--olho-clay-600)]/30 bg-clay-100 text-clay-900'
             }`}
           >
             {healthScore}
@@ -109,7 +111,7 @@ export function MorningBriefCard({ brief }: MorningBriefCardProps) {
             <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               Clima e pulverização
             </span>
-            <CloudSun className="h-4 w-4 text-amber-400 transition group-hover:scale-110" />
+            <CloudSun className="h-4 w-4 text-[var(--olho-amber-500)] transition group-hover:scale-110" />
           </div>
 
           <div className="mt-3 flex items-baseline gap-2">
@@ -124,7 +126,7 @@ export function MorningBriefCard({ brief }: MorningBriefCardProps) {
           <div className="mt-2 flex items-center gap-1.5 text-xs">
             <span
               className={`h-2 w-2 rounded-full ${
-                isSprayingFavorable ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
+                isSprayingFavorable ? 'bg-primary animate-pulse' : 'bg-[var(--olho-amber-500)]'
               }`}
             />
             <span className="truncate font-semibold text-foreground">
@@ -142,11 +144,11 @@ export function MorningBriefCard({ brief }: MorningBriefCardProps) {
             <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               Balanço operacional
             </span>
-            <TrendingUp className="h-4 w-4 text-emerald-400 transition group-hover:scale-110" />
+            <TrendingUp className="h-4 w-4 text-primary transition group-hover:scale-110" />
           </div>
 
           <div className="mt-3 text-2xl font-semibold text-foreground">
-            <span className={isCashflowPositive ? 'text-emerald-400' : 'text-red-400'}>
+            <span className={isCashflowPositive ? 'text-primary' : 'text-[var(--olho-clay-600)]'}>
               {formatarMoeda(financialHighlight.netResult)}
             </span>
           </div>
@@ -165,7 +167,7 @@ export function MorningBriefCard({ brief }: MorningBriefCardProps) {
             <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               Rebanho e compliance
             </span>
-            <Beef className="h-4 w-4 text-blue-400 transition group-hover:scale-110" />
+            <Beef className="h-4 w-4 text-[var(--olho-sky-600)] transition group-hover:scale-110" />
           </div>
 
           <div className="mt-3 flex items-baseline gap-2">
@@ -178,25 +180,25 @@ export function MorningBriefCard({ brief }: MorningBriefCardProps) {
             </span>
           </div>
 
-          <div className="mt-2 flex items-center gap-1.5 text-xs text-stone-300 truncate">
+          <div className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground truncate">
             {complianceHighlight.expiredCount > 0 ? (
               <>
-                <XCircle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-                <span className="text-rose-300 font-medium">
+                <XCircle className="w-3.5 h-3.5 text-[var(--olho-clay-600)] shrink-0" />
+                <span className="text-[var(--olho-clay-600)] font-medium">
                   {complianceHighlight.expiredCount} doc(s) vencido(s)
                 </span>
               </>
             ) : complianceHighlight.expiring30dCount > 0 ? (
               <>
-                <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                <span className="text-amber-300 font-medium">
+                <AlertTriangle className="w-3.5 h-3.5 text-[var(--olho-amber-500)] shrink-0" />
+                <span className="text-[var(--olho-amber-500)] font-medium">
                   {complianceHighlight.expiring30dCount} doc(s) vencendo em 30d
                 </span>
               </>
             ) : (
               <>
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span className="text-stone-400 font-medium">Todos os documentos em dia</span>
+                <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
+                <span className="text-muted-foreground font-medium">Todos os documentos em dia</span>
               </>
             )}
           </div>

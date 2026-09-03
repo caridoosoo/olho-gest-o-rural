@@ -59,14 +59,14 @@ export function DocumentCardGrid({ farmId, initialDocuments }: DocumentCardGridP
     switch (status) {
       case 'expired':
         return (
-          <span className="flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-0.5 text-[10px] font-bold text-red-800">
+          <span className="flex items-center gap-1 rounded-full bg-clay-100 border border-[var(--olho-clay-600)]/20 px-2.5 py-0.5 text-[10px] font-bold text-clay-900">
             <XCircle className="h-3 w-3" />
             <span>Vencido</span>
           </span>
         );
       case 'expiring_soon':
         return (
-          <span className="flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold text-amber-800">
+          <span className="flex items-center gap-1 rounded-full bg-amber-100 border border-[var(--olho-amber-500)]/30 px-2.5 py-0.5 text-[10px] font-bold text-amber-900">
             <Clock className="h-3 w-3" />
             <span>Vence em {days}d</span>
           </span>
@@ -94,7 +94,7 @@ export function DocumentCardGrid({ farmId, initialDocuments }: DocumentCardGridP
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-1 items-center gap-3">
           <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-stone-400" />
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
             <input
               type="text"
               placeholder="Buscar documento ou protocolo..."
@@ -189,7 +189,7 @@ export function DocumentCardGrid({ farmId, initialDocuments }: DocumentCardGridP
                 <button
                   onClick={() => handleDelete(doc.id)}
                   disabled={isPending}
-                  className="min-h-9 min-w-9 rounded-lg p-1.5 text-muted-foreground transition hover:bg-red-50 hover:text-red-600"
+                  className="min-h-9 min-w-9 rounded-lg p-1.5 text-muted-foreground transition hover:bg-[var(--olho-clay-600)]/10 hover:text-[var(--olho-clay-600)]"
                   title="Excluir documento"
                 >
                   <Trash2 className="h-3.5 w-3.5" />

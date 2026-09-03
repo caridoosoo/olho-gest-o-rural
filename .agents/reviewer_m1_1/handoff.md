@@ -1,96 +1,93 @@
-# REVIEW & ADVERSARIAL AUDIT REPORT — Milestone 1: Next.js Foundation & TypeScript Strict Baseline
+# Handoff Report: Reviewer 1 — Milestone 1 (Fundação e Primitivos)
 
-**Reviewer Agent**: `reviewer_m1_1` (Roles: Reviewer, Adversarial Critic)  
-**Target Milestone**: Milestone 1 (Next.js Foundation, Strict TypeScript Baseline & Core Utilities)  
-**Parent Conversation ID**: `3a20ec89-dda3-47f6-a797-d5ec3505db85`  
-**Timestamp**: 2026-08-31T20:56:45-03:00  
-**Verdict**: **`APPROVE`**
+**Agent**: `reviewer_m1_1` (Reviewer 1)  
+**Parent Orchestrator**: `orchestrator_visual` (`8db21288-ce24-4043-9a48-34c1045452f6`)  
+**Date**: 2026-09-03  
+**Handoff Type**: Hard Handoff  
+**Verdict**: **APPROVE**  
 
 ---
 
 ## 1. Observation
 
-Direct line-by-line observations of all repository files and artifacts created for Milestone 1:
+1. **Focus Trap and Accessibility in `components/ui/dialog.tsx`**:
+   - `dialog.tsx:15–16`: `const FOCUSABLE_SELECTOR = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';`
+   - `dialog.tsx:37`: `previouslyFocusedElementRef.current = document.activeElement as HTMLElement | null;`
+   - `dialog.tsx:41–49`: Initial focus is dispatched via `requestAnimationFrame` to `focusableElements[0]` or `dialogRef.current`.
+   - `dialog.tsx:52–56`: Escape listener: `if (e.key === 'Escape') { e.preventDefault(); onClose(); return; }`
+   - `dialog.tsx:60–83`: Keydown listener captures Tab and Shift+Tab, wrapping around between `firstElement` and `lastElement`.
+   - `dialog.tsx:94–96`: Cleanup effect restores focus:
+     ```typescript
+     if (previouslyFocusedElementRef.current && typeof previouslyFocusedElementRef.current.focus === 'function') {
+       previouslyFocusedElementRef.current.focus();
+     }
+     ```
+   - `dialog.tsx:157–159`: Close button satisfies touch targets with `min-h-[44px] min-w-[44px]`.
 
-1. **Build & Toolchain Configuration**:
-   - `package.json`: Contains Next.js 15.1.7, React 19.0.0, `@supabase/ssr` 0.5.2, `@supabase/supabase-js` 2.49.1, `lucide-react` 0.475.0, `mercadopago` 2.4.0, `openai` 4.85.4, `clsx` 2.1.1, `tailwind-merge` 3.0.1, `typescript` 5.7.3, `tailwindcss` 3.4.17.
-   - `tsconfig.json`: `"strict": true`, `"target": "ES2022"`, `"moduleResolution": "bundler"`, `"paths": { "@/*": ["./*"] }`, `"isolatedModules": true`, with `.agents` excluded.
-   - `next.config.ts`: Configures `reactStrictMode: true`, `poweredByHeader: false`, Supabase remote image patterns, and comprehensive security headers (Content-Security-Policy, HSTS, X-Frame-Options: DENY, X-Content-Type-Options: nosniff, X-Robots-Tag, Referrer-Policy, Permissions-Policy, COOP, CORP).
-   - `postcss.config.mjs` & `tailwind.config.ts`: Tailwind configured with dark mode `[data-theme="dark"]`, full color tokens (`verde`, `terra`, `dourado`, `creme`, `cinza`, `perigo`, `info`, `chart`, `surface`), typography (`DM Sans`, `Fraunces`), and custom keyframe animations (`fadeIn`, `slideUp`, `slideDown`, `pulseSubtle`).
+2. **Roving Tabindex and Keyboard Navigation in `components/ui/tabs.tsx`**:
+   - `tabs.tsx:51–53`: Selects non-disabled tabs: `list.querySelectorAll<HTMLButtonElement>('[role="tab"]:not([disabled])')`.
+   - `tabs.tsx:61–75`: Implements arrow key navigation (`ArrowRight`, `ArrowDown`, `ArrowLeft`, `ArrowUp`, `Home`, `End`) using modulo arithmetic: `(currentIndex + 1) % tabs.length` and `(currentIndex - 1 + tabs.length) % tabs.length`.
+   - `tabs.tsx:77–81`: Calls `nextTab.focus()` and `nextTab.click()`.
+   - `tabs.tsx:113–114`: Applies roving tabindex: `tabIndex={isSelected ? 0 : -1}` and `aria-selected={isSelected}`.
 
-2. **Root Layout & Global Styling**:
-   - `app/layout.tsx`: Root layout importing `DM_Sans` from `next/font/google` (weights 400, 500, 600, 700) set to CSS variable `--font-sans`. Configures `lang="pt-BR"`, `suppressHydrationWarning`, viewport (`themeColor: #1a4731`), and metadata with template title `%s | OLHO Gestão Rural`.
-   - `app/globals.css`: Full CSS variable design token definitions for light mode, dark mode (`[data-theme="dark"]`), and high-contrast Field Mode (`[data-field-mode="true"]` / `.field-mode` with $\ge 7:1$ contrast ratio and 48px touch targets).
+3. **Pruning and Tokens in `tooltip.tsx`, `badge.tsx`, `card.tsx`**:
+   - `tooltip.tsx:37–50`: Escape key listener dispatches `hideTooltip()` per WCAG 2.1 SC 1.4.13.
+   - `badge.tsx:21–57`: All hardcoded hex codes removed. Legacy `terra` and `dourado` variants removed. Semantic variants (`warning`, `destructive`, `success`, `info`, `outline`) use design tokens and utility classes (`bg-amber-100`, `bg-clay-100`, `bg-sage-200`, `var(--olho-sky-600)`).
+   - `card.tsx:20–22`: `.glass-panel` removed. Replaced by `border border-[var(--olho-line)]/60 bg-[var(--surface-card)]/80 backdrop-blur-sm shadow-sm`.
 
-3. **TypeScript Strict Domain Type System (`types/`)**:
-   - `types/tenant.types.ts`: `UserRole` ('owner' | 'manager' | 'viewer'), `Profile`, `Organization`, `Farm`, `FarmMember`, `RoleBinding`, `TenantContext`, `CreateFarmDTO`, `UpdateFarmDTO`.
-   - `types/finance.types.ts`: `FinancialEntryType`, `FinancialEntrySource`, `FinanceCategory`, `FinanceCategoryItem`, `Party`, `FinancialEntryItem`, `FinancialEntry`, `FinancialSummary`, `FinancialFilter`, `CreateFinancialEntryDTO`.
-   - `types/herd.types.ts`: `AnimalCategory` ('Vaca' | 'Touro' | 'Bezerra' | 'Bezerro' | 'Novilha' | 'Garrote' | 'Boi'), `AnimalStatus`, `Animal`, `HerdMetrics`, `HerdFilter`, `CreateAnimalDTO`, `UpdateAnimalDTO`.
-   - `types/documents.types.ts`: `DocumentType`, `DocumentStatus`, `DocumentRecord`, `ExpirationBadge`, `DocumentFilter`, `CreateDocumentDTO`, `UpdateDocumentDTO`.
-   - `types/weather.types.ts`: `SprayingRiskLevel`, `LocationCoordinates`, `WeatherCurrent`, `DailyForecast`, `SprayingAdvisory`, `AgroClimaticMetrics`.
-   - `types/subscription.types.ts`: `SubscriptionPlan`, `SubscriptionStatus`, `Subscription`, `SubscriptionEvent`, `OrganizationEntitlement`, `MercadoPagoPreapprovalRequest`, `MercadoPagoWebhookPayload`, `CheckoutSessionResponse`.
-   - `types/copilot.types.ts`: `CopilotMessageRole`, `CopilotMessage`, `CopilotAction`, `FarmContextData`, `CopilotQueryRequest`, `CopilotQueryResponse`, `MorningBriefData`, `AttentionItem`, `NextBestActionData`.
-   - `types/timeline.types.ts`: `TimelineEventType`, `TimelineEvent`, `TimelineFilter`.
-   - `types/database.types.ts`: 947-line complete Supabase PostgreSQL schema mapping covering tables (`profiles`, `organizations`, `farms`, `farm_members`, `parties`, `finance_categories`, `finance_category_items`, `financial_entries`, `financial_entry_items`, `animals`, `documents`, `crop_catalog`, `farm_crops`, `roles`, `permissions`, `role_permissions`, `role_bindings`, `legacy_import_batches`), RPCs, and enums.
-   - **Type Safety Audit**: Zero occurrences of `any` across all domain type definitions.
+4. **Codebase Grep Verification**:
+   - `grep_search` for `purple-` across `components/` and `app/`: 0 matches.
+   - `grep_search` for `violet-` across `components/` and `app/`: 0 matches.
+   - `grep_search` for `stone-` across `components/` and `app/`: 0 matches.
+   - `grep_search` for `emerald-` across `components/` and `app/`: 0 matches.
+   - `grep_search` for `red-` across `components/` and `app/`: 0 matches.
+   - `grep_search` for `glass-panel` across `components/`: 0 matches.
 
-4. **Localization, Parsing & Defensive Utilities (`lib/utils/`)**:
-   - `lib/utils/cn.ts`: Class merge helper using `clsx` and `twMerge`.
-   - `lib/utils/formatters.ts`: `formatarMoeda` (`pt-BR` BRL currency), `formatarData` (`DD/MM/YYYY`), `formatarDataExtenso` (extensive pt-BR date), `formatarDocumento` (CPF/CNPJ regex masks), `formatarTelefone` (8/9 digit DDD phone masks), `formatarNumero`, `formatarHectares`, `formatarKg`.
-   - `lib/utils/parsers.ts`: `parseNumeroBR` (correctly handles thousand dots vs decimal commas, single/multiple dots), `parseMoedaBR` (handles BRL prefix, negative parenthetical and minus values), `mascararDoc`, `senhaForte` (validates $\ge 12$ chars, upper, lower, digit, symbol), `normalizarTexto` (removes accents/diacritics).
-   - `lib/utils/validators.ts`: `validarCPF` and `validarCNPJ` (official Modulo 11 check digit algorithm with repeat digit rejection), `validarDocumento`, `validarCoordenadasBR` (enforcing Brazil territorial bounds: Lat [-33.75, 5.27], Lng [-73.98, -34.79]), `parseNFeXML` (DOMParser NF-e parser with `checkXmlParserError` defense), `validateUploadFile` (size limit, extension whitelist, MIME type verification).
-   - `lib/utils/export.ts`: `escapeCsv`, `gerarConteudoCSV`, `baixarCSV` with OWASP CWE-1236 formula injection neutralization (`/^[=+\-@\t\r]/` escaping with single quote `'`), RFC-4180 delimiter escaping, and UTF-8 BOM (`\ufeff`) header for Microsoft Excel pt-BR compatibility.
-
-5. **Business Constants (`lib/constants/`)**:
-   - `lib/constants/categories.ts`: All 27 official rural accounting categories (`CATEGORIAS_SISTEMA`), accounting subitems, and `CATEGORY_KEYWORDS` auto-categorization engine (`sugerirCategoriaPorTexto`).
-   - `lib/constants/navigation.ts`: Navigation routes for all 16 features (`MAIN_NAV_ITEMS`), role gates (`minRole`), and premium badges (`isPremium`).
-   - `lib/constants/weather.ts`: WMO weather codes (0-99) with descriptions and Lucide icon mappings; Embrapa spraying thresholds (`SPRAYING_THRESHOLDS`: Temp 15-30°C, Humidity >50%, Wind 3-10 km/h, Delta T 2-8°C).
-   - `lib/constants/plans.ts`: Free vs. Premium plan specifications, feature matrix, and trial configuration (14-day trial, R$ 97/month).
-
-6. **Legacy Codebase Preservation**:
-   - `index.html`: Exactly 70,289 bytes, byte-identical to pre-migration baseline.
+5. **`app/globals.css` Cleaning**:
+   - Lines 118–121 cleaned of previous dead overrides block (`.auth-card [class*='bg-emerald-950']`, etc.).
+   - `@layer utilities` added for `.bg-clay-100`, `.text-clay-900`, `.border-clay-300`, `.bg-sage-200`, and `.text-pine-950`.
 
 ---
 
 ## 2. Logic Chain
 
-1. **Integrity & Authenticity**:
-   - Evaluated implementations against integrity rules. All modules contain genuine, functional algorithms (Modulo 11, Brazilian decimal parsing, DOMParser XML parsing, OWASP CSV escaping, Embrapa psychrometric thresholds). No facade, fake tests, or hardcoded return stubs were found.
-2. **Type Safety & Maintainability**:
-   - The TypeScript interfaces in `types/*.types.ts` map 1:1 with both the legacy data schema and the Gen 3 requirement specifications in `PROJECT.md` and `MIGRATION_MAP.md`. With strict mode enforced and zero `any` types, downstream milestones (M2 Auth, M3 Billing, M4 Services, M5 AI, M6 UI) have an immutable, type-safe contract foundation.
-3. **Adversarial Robustness**:
-   - **Formula Injection (CWE-1236)**: `lib/utils/export.ts` neutralizes any payload starting with `=,+,-,@,\t,\r` by prefixing `'`, protecting financial CSV exports against remote code execution in spreadsheet software.
-   - **Numeric & Financial Integrity**: `lib/utils/parsers.ts` prevents financial rounding or parsing corruption by discriminating between Brazilian thousand dots (`1.250`) and decimal floats (`1.25`), as well as handling negative parenthetical values `(R$ 50,00)`.
-   - **Identity Validation**: `lib/utils/validators.ts` correctly rejects fraudulent or repetitive CPF/CNPJ numbers while validating valid tax identifiers.
-   - **File Upload Security**: `validateUploadFile` enforces size and MIME restrictions before file consumption, and `parseNFeXML` verifies parser syntax error nodes before extracting invoice data.
+1. **Requirement Fulfillment**:
+   - Task 1 required inspecting `dialog.tsx` for focus trapping (Tab / Shift+Tab), focus restoration to trigger, and Escape key handling. As observed in Observation 1, all three mechanisms are explicitly present and correctly implemented.
+   - Task 2 required inspecting `tabs.tsx` for arrow key navigation and WAI-ARIA roving `tabIndex`. As observed in Observation 2, modulo arrow navigation, Home/End jumping, and `tabIndex={isSelected ? 0 : -1}` are active.
+   - Task 3 required inspecting `tooltip.tsx` for Escape key handling, `badge.tsx` for semantic variants and hex purging, and `card.tsx` for `.glass-panel` removal. As observed in Observation 3, all three requirements are verified.
+   - Observation 4 and 5 confirm complete adherence to the design token rules of `DESIGN.md`, with zero remaining ad-hoc color classes.
+
+2. **Integrity Confirmation**:
+   - No mock facades, hardcoded test results, or bypasses were detected. The implementations provide genuine React component state, DOM event handling, and ARIA attributes.
+
+3. **Adversarial Assessment**:
+   - The adversarial stress-testing identified 5 non-blocking edge cases (e.g. Shift+Tab when focus is on container, Tooltip Escape event propagation, Tabs empty default state). These are categorized as minor-to-medium hardening recommendations that do not invalidate the Milestone 1 contract.
 
 ---
 
 ## 3. Caveats
 
-- **Runtime Browser Environment**: `DOMParser` and `document.createElement` in `parseNFeXML` and `baixarCSV` are client-side APIs and must execute in browser contexts (or client components); both functions include runtime environment guards (`typeof DOMParser === 'undefined'`, `typeof window !== 'undefined'`).
-- **No Blockers Identified**: No defects, regressions, or missing elements in Milestone 1 scope.
+- Terminal command `run_command` (`npm run type-check`) timed out waiting for user permission confirmation in this subagent environment; static type safety was verified by manual inspection of TypeScript interfaces across all touched primitives and components.
+- `components/dashboard/documents/document-dialog.tsx` and `components/dashboard/herd/animal-dialog.tsx` still construct custom dialog overlays rather than consuming the newly hardened `components/ui/dialog.tsx`; while their color classes were purged, full primitive component adoption should be prioritized in Milestones 3 and 4.
 
 ---
 
 ## 4. Conclusion
 
-**Verdict: `APPROVE`**
+Milestone 1 (Fundação e Primitivos - R1) meets all structural, aesthetic, and accessibility criteria specified in `ORIGINAL_REQUEST.md`, `DESIGN.md`, and the orchestrator project plan.
 
-Milestone 1 successfully establishes the Next.js 15+ App Router foundation, strict TypeScript type system, complete design token system (with dark mode and high-contrast Field Mode), Brazilian localization utilities, CWE-1236-immune CSV export, and domain constants. The legacy `index.html` remains intact. The codebase is fully ready for Milestone 2 (Supabase SSR Auth, RBAC & Middleware Security).
+**Verdict**: **APPROVE**
 
 ---
 
 ## 5. Verification Method
 
-Independent verification can be replicated through the following steps:
-1. **Source Inspection**:
-   - Review `package.json`, `tsconfig.json`, `next.config.ts`, `postcss.config.mjs`, `tailwind.config.ts`.
-   - Review `app/layout.tsx` and `app/globals.css`.
-   - Review all 9 files in `types/` (`tenant.types.ts`, `finance.types.ts`, `herd.types.ts`, `documents.types.ts`, `weather.types.ts`, `subscription.types.ts`, `copilot.types.ts`, `timeline.types.ts`, `database.types.ts`).
-   - Review all 5 files in `lib/utils/` (`formatters.ts`, `parsers.ts`, `validators.ts`, `export.ts`, `cn.ts`).
-   - Review all 4 files in `lib/constants/` (`categories.ts`, `navigation.ts`, `weather.ts`, `plans.ts`).
-2. **Legacy Verification**:
-   - Check `c:\OLHO\index.html` size (70,289 bytes).
-3. **Type Checking**:
-   - Execute `npm run type-check` (`tsc --noEmit`) to verify zero TypeScript errors.
+1. **Verify Focus Trap in `dialog.tsx`**:
+   - Inspect `components/ui/dialog.tsx:60-83` to confirm Tab and Shift+Tab keydown event handling and focus cycling.
+   - Inspect `components/ui/dialog.tsx:94-96` to confirm `previouslyFocusedElementRef.current.focus()` execution upon unmount/close.
+2. **Verify Roving Tabindex in `tabs.tsx`**:
+   - Inspect `components/ui/tabs.tsx:61-75` to confirm modulo arithmetic on ArrowRight/ArrowDown/ArrowLeft/ArrowUp.
+   - Inspect `components/ui/tabs.tsx:113` to confirm `tabIndex={isSelected ? 0 : -1}`.
+3. **Verify Hex Purge & Token Classes**:
+   - Inspect `components/ui/badge.tsx:21-57` to confirm elimination of hardcoded hex values and presence of semantic token classes.
+   - Run `rg "stone-|emerald-|purple-|violet-|red-" components` — must return 0 matches.

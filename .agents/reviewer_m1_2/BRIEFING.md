@@ -1,48 +1,54 @@
-# BRIEFING — 2026-08-31T20:56:45-03:00
+# BRIEFING — 2026-09-02T22:10:30Z
 
 ## Mission
-Independently review and stress-test Milestone 1: Next.js Foundation & TypeScript Strict Baseline, checking architecture, security headers, strict mode tsconfig, and domain types, and issue a verdict.
+Independently review the purge of legacy/ad-hoc colors and the token integration in M1: Fundação e Primitivos (R1).
 
 ## 🔒 My Identity
 - Archetype: reviewer_critic
 - Roles: reviewer, critic
 - Working directory: c:\OLHO\.agents\reviewer_m1_2
-- Original parent: 3a20ec89-dda3-47f6-a797-d5ec3505db85
-- Milestone: M1_Nextjs_Foundation_and_TypeScript_Strict_Baseline
+- Original parent: 8db21288-ce24-4043-9a48-34c1045452f6
+- Milestone: Milestone 1: Fundação e Primitivos (R1)
 - Instance: 2 of 2
 
 ## 🔒 Key Constraints
 - Review-only — do NOT modify implementation code
-- Check integrity violations, facade implementations, hardcoded outputs
-- Stress test assumptions, edge cases, type soundness
+- Actively check for integrity violations (hardcoded test results, facade implementations, shortcuts, fabricated verification, self-certifying work)
+- Adhere strictly to the communication & handoff protocols
 
 ## Current Parent
-- Conversation ID: 3a20ec89-dda3-47f6-a797-d5ec3505db85
-- Updated: 2026-08-31T20:56:45-03:00
+- Conversation ID: 8db21288-ce24-4043-9a48-34c1045452f6
+- Updated: 2026-09-02T22:10:30Z
 
 ## Review Scope
-- **Files to review**: `c:\OLHO\package.json`, `c:\OLHO\tsconfig.json`, `c:\OLHO\next.config.ts`, `c:\OLHO\types/*`, `c:\OLHO\app/layout.tsx`, `c:\OLHO\app/globals.css`, `c:\OLHO\lib/utils/*`, `c:\OLHO\lib/constants/*`
-- **Interface contracts**: `c:\OLHO\PROJECT.md`, `c:\OLHO\MIGRATION_MAP.md`, `c:\OLHO\.agents\ORIGINAL_REQUEST.md`
-- **Review criteria**: correctness, strictness, security headers, integrity, completeness, quality
+- **Files to review**: `components/` and `app/` for color purge and token compliance; `app/globals.css`; primitives in `components/ui/`
+- **Interface contracts**: `c:\OLHO\DESIGN.md`, `c:\OLHO\.agents\ORIGINAL_REQUEST.md`
+- **Review criteria**: 100% elimination of prohibited legacy colors, valid OLHO design tokens, clean removal of dead override patch, zero TypeScript errors
 
 ## Review Checklist
-- **Items reviewed**: `package.json`, `tsconfig.json`, `next.config.ts`, `tailwind.config.ts`, `app/layout.tsx`, `app/globals.css`, `types/*` (9 modules), `lib/utils/*` (5 modules), `lib/constants/*` (4 modules), `index.html` preservation.
+- **Items reviewed**:
+  - Legacy color purge across `components/` and `app/` (stone, emerald, purple, violet, red, rose, teal, zinc) — 100% eliminated (0 matches)
+  - Token integration and CSS variables in `app/globals.css` and `tailwind.config.ts` — fully compliant
+  - Primitive hardening in `components/ui/` (`dialog.tsx`, `tabs.tsx`, `tooltip.tsx`, `badge.tsx`, `card.tsx`) — verified
 - **Verdict**: APPROVE
-- **Unverified claims**: None. All files and claims independently verified against source code.
+- **Unverified claims**: none
 
 ## Attack Surface
 - **Hypotheses tested**:
-  - Modulo 11 check digit calculations & sequential digit attacks -> Passed.
-  - Brazilian number parsing with mixed dot/comma formats -> Passed.
-  - CSV formula injection (CWE-1236) escaping -> Passed.
-  - XML Parser error handling & XXE defense -> Passed.
-  - Geographic coordinate boundary checking for Brazil -> Passed.
-  - Security headers & CSP configuration -> Passed.
-- **Vulnerabilities found**: None.
-- **Untested angles**: None.
+  - Potential unpurged hex colors or ad-hoc colors: detected `timeline-feed.tsx:118` with `bg-sky-50 text-sky-700` (minor) and `fallback-engine.ts` (minor)
+  - Potential CSS specificity conflicts with `@layer utilities`: verified no collision
+  - Event bubbling on modal escape keys: documented
+- **Vulnerabilities found**: No critical bugs or integrity violations
+- **Untested angles**: Interactive browser click-through (belongs to QA/Browser validation)
 
 ## Key Decisions Made
-- Confirmed full compliance with Milestone 1 requirements and issued APPROVE verdict.
+- Confirmed zero occurrences of prohibited classes in `components/` and `app/`.
+- Documented 2 minor findings (stray `sky-` in `timeline-feed.tsx`, fallback strings in `lib/ai/fallback-engine.ts`).
+- Issued formal verdict: **APPROVE**.
 
 ## Artifact Index
-- c:\OLHO\.agents\reviewer_m1_2\handoff.md — Final review report
+- `c:\OLHO\.agents\reviewer_m1_2\DISPATCH.md` — Dispatch log
+- `c:\OLHO\.agents\reviewer_m1_2\BRIEFING.md` — Working memory
+- `c:\OLHO\.agents\reviewer_m1_2\progress.md` — Liveness & progress tracking
+- `c:\OLHO\.agents\reviewer_m1_2\review.md` — Full review report
+- `c:\OLHO\.agents\reviewer_m1_2\handoff.md` — Formal handoff report

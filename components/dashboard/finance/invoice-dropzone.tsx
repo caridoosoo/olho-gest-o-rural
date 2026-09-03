@@ -115,7 +115,7 @@ export function InvoiceDropzone({ onParsedData }: InvoiceDropzoneProps) {
       </div>
 
       {error && (
-        <div className="mt-2.5 flex items-center gap-2 rounded-xl border border-[var(--olho-clay-600)] bg-[#f8e5df] p-3 text-xs text-[#752f22]">
+        <div className="mt-2.5 flex items-center gap-2 rounded-xl border border-clay-300 bg-clay-100 p-3 text-xs text-clay-900">
           <AlertCircle className="h-4 w-4 shrink-0 text-[var(--olho-clay-600)]" />
           <span>{error}</span>
         </div>

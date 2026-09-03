@@ -60,7 +60,7 @@ export function fallbackCopilotEngine(
       {
         label: 'Resultado líquido',
         value: formatarMoeda(financeSummary.netResult),
-        badgeClass: isPositive ? 'text-emerald-500' : 'text-red-500',
+        badgeClass: isPositive ? 'text-[var(--olho-pine-700)]' : 'text-[var(--olho-clay-600)]',
       },
       {
         label: 'Receitas totais',
@@ -137,7 +137,7 @@ export function fallbackCopilotEngine(
         confidence: 'insufficient_data',
         sourcesUsed: ['Localização & Sede'],
         highlights: [
-          { label: 'Status telemetria', value: 'GPS não configurado', badgeClass: 'text-amber-500' },
+          { label: 'Status telemetria', value: 'GPS não configurado', badgeClass: 'text-[var(--olho-amber-500)]' },
         ],
         suggestedActions: [
           {
@@ -169,12 +169,12 @@ export function fallbackCopilotEngine(
       {
         label: 'Status pulverização',
         value: canSpray ? 'Favorável' : 'Desfavorável / Risco',
-        badgeClass: canSpray ? 'text-emerald-500' : 'text-amber-500',
+        badgeClass: canSpray ? 'text-[var(--olho-pine-700)]' : 'text-[var(--olho-amber-500)]',
       },
       {
         label: 'Delta T (ΔT)',
         value: `${current.deltaT}°C`,
-        badgeClass: current.deltaT >= 2 && current.deltaT <= 8 ? 'text-emerald-500' : 'text-amber-500',
+        badgeClass: current.deltaT >= 2 && current.deltaT <= 8 ? 'text-[var(--olho-pine-700)]' : 'text-[var(--olho-amber-500)]',
       },
       {
         label: 'Vento',
@@ -261,7 +261,7 @@ export function fallbackCopilotEngine(
       {
         label: 'Taxa de lotação',
         value: `${herdMetrics.stockingRateUA} UA/ha`,
-        badgeClass: isOverstocked ? 'text-amber-500' : 'text-emerald-500',
+        badgeClass: isOverstocked ? 'text-[var(--olho-amber-500)]' : 'text-[var(--olho-pine-700)]',
       },
       {
         label: 'Peso médio',
@@ -349,17 +349,17 @@ export function fallbackCopilotEngine(
       {
         label: 'Documentos pendentes',
         value: `${expiringDocuments.length} pendência(s)`,
-        badgeClass: expired.length > 0 ? 'text-red-500' : expiringSoon.length > 0 ? 'text-amber-500' : 'text-emerald-500',
+        badgeClass: expired.length > 0 ? 'text-[var(--olho-clay-600)]' : expiringSoon.length > 0 ? 'text-[var(--olho-amber-500)]' : 'text-[var(--olho-pine-700)]',
       },
       {
         label: 'Vencidos',
         value: `${expired.length}`,
-        badgeClass: expired.length > 0 ? 'text-red-500' : 'text-stone-400',
+        badgeClass: expired.length > 0 ? 'text-[var(--olho-clay-600)]' : 'text-[var(--olho-ink-600)]',
       },
       {
         label: 'Vencendo em 30d',
         value: `${expiringSoon.length}`,
-        badgeClass: expiringSoon.length > 0 ? 'text-amber-500' : 'text-stone-400',
+        badgeClass: expiringSoon.length > 0 ? 'text-[var(--olho-amber-500)]' : 'text-[var(--olho-ink-600)]',
       },
     ];
 

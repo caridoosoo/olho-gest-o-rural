@@ -30,14 +30,14 @@ export function CopilotPaywall({ entitlement }: CopilotPaywallProps) {
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-amber-500/5 blur-3xl"
+        className="pointer-events-none absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-[var(--olho-amber-500)]/5 blur-3xl"
         aria-hidden="true"
       />
 
       <div className="relative z-10">
         {/* Header Badge */}
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-50 text-amber-700">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--olho-amber-500)]/30 bg-[var(--olho-amber-500)]/10 text-[var(--olho-amber-500)]">
             <Lock className="h-6 w-6" />
           </div>
           <div>
@@ -112,9 +112,9 @@ export function CopilotPaywall({ entitlement }: CopilotPaywallProps) {
           <div>
             <div className="flex items-center gap-2">
               <span className="text-2xl font-semibold text-foreground sm:text-3xl">R$ 97,00</span>
-              <span className="text-xs text-stone-400">/ mês</span>
+              <span className="text-xs text-muted-foreground">/ mês</span>
             </div>
-            <div className="mt-1 flex items-center gap-1.5 text-xs text-emerald-400">
+            <div className="mt-1 flex items-center gap-1.5 text-xs text-primary">
               <CheckCircle2 className="h-4 w-4" />
               <span>14 dias de teste gratuito • Cancele quando quiser</span>
             </div>
@@ -138,7 +138,7 @@ export function CopilotPaywall({ entitlement }: CopilotPaywallProps) {
         </div>
 
         <div className="mt-4 flex items-center justify-center gap-2 text-center text-xs text-muted-foreground">
-          <ShieldCheck className="h-4 w-4 text-emerald-500" />
+          <ShieldCheck className="h-4 w-4 text-primary" />
           <span>Pagamento 100% seguro processado via Mercado Pago</span>
         </div>
       </div>

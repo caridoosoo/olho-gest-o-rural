@@ -8,8 +8,6 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
     | 'warning'
     | 'destructive'
     | 'info'
-    | 'terra'
-    | 'dourado'
     | 'outline';
   size?: 'sm' | 'md';
   dot?: boolean;
@@ -33,33 +31,23 @@ export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
       },
       success: {
         badge:
-          'bg-[var(--olho-sage-200)] text-[var(--olho-pine-700)] border border-[var(--olho-sage-500)]/30',
+          'bg-sage-200 text-pine-950 border border-[var(--olho-pine-700)]/20',
         dot: 'bg-[var(--olho-pine-700)]',
       },
       warning: {
         badge:
-          'bg-[#fff8e1] text-[#70430a] border border-[var(--olho-amber-500)]/30',
+          'bg-amber-100 text-amber-900 border border-[var(--olho-amber-500)]/30',
         dot: 'bg-[var(--olho-amber-500)]',
       },
       destructive: {
         badge:
-          'bg-[#f8e5df] text-[var(--olho-clay-600)] border border-[var(--olho-clay-600)]/20',
+          'bg-clay-100 text-clay-900 border border-[var(--olho-clay-600)]/20',
         dot: 'bg-[var(--olho-clay-600)]',
       },
       info: {
         badge:
-          'bg-[#e5f0f2] text-[#24515d] border border-[var(--olho-sky-600)]/30',
+          'bg-[var(--olho-sky-600)]/15 text-[var(--olho-sky-600)] border border-[var(--olho-sky-600)]/30',
         dot: 'bg-[var(--olho-sky-600)]',
-      },
-      terra: {
-        badge:
-          'bg-[#fdf2e9] text-[#88522e] border border-[var(--olho-clay-600)]/30',
-        dot: 'bg-[var(--olho-clay-600)]',
-      },
-      dourado: {
-        badge:
-          'bg-[#fff8e1] text-[#70430a] border border-[var(--olho-amber-500)]/30',
-        dot: 'bg-[var(--olho-amber-500)]',
       },
       outline: {
         badge:

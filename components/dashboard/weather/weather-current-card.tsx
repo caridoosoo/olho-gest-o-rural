@@ -1,22 +1,22 @@
 'use client';
 
 import React from 'react';
-import type { WeatherCurrent } from '@/types/weather.types';
 import {
-  Thermometer,
+  Sun,
+  CloudSun,
   Droplets,
   Wind,
   CloudRain,
   Compass,
+  Thermometer,
   Activity,
-  Sun,
-  CloudSun,
 } from 'lucide-react';
+import type { WeatherCurrent } from '@/types/weather.types';
 
 interface WeatherCurrentCardProps {
   current: WeatherCurrent;
-  municipality?: string | null;
-  stateCode?: string | null;
+  municipality?: string;
+  stateCode?: string;
 }
 
 export function WeatherCurrentCard({
@@ -25,10 +25,10 @@ export function WeatherCurrentCard({
   stateCode,
 }: WeatherCurrentCardProps) {
   const getThiLabel = (thi: number) => {
-    if (thi < 72) return { label: 'Conforto térmico bovino', color: 'text-emerald-500' };
-    if (thi <= 78) return { label: 'Alerta leve de estresse', color: 'text-amber-500' };
-    if (thi <= 88) return { label: 'Estresse térmico moderado', color: 'text-orange-500' };
-    return { label: 'Estresse calórico severo', color: 'text-red-500' };
+    if (thi < 72) return { label: 'Conforto térmico bovino', color: 'text-primary' };
+    if (thi <= 78) return { label: 'Alerta leve de estresse', color: 'text-[var(--olho-amber-500)]' };
+    if (thi <= 88) return { label: 'Estresse térmico moderado', color: 'text-[var(--olho-clay-600)]' };
+    return { label: 'Estresse calórico severo', color: 'text-[var(--olho-clay-600)]' };
   };
 
   const thiInfo = getThiLabel(current.thermalComfortIndex);
@@ -49,7 +49,7 @@ export function WeatherCurrentCard({
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-700">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--olho-amber-500)]/10 text-[var(--olho-amber-500)]">
             {current.isDay ? <Sun className="h-8 w-8" /> : <CloudSun className="h-8 w-8" />}
           </div>
           <div>
@@ -67,8 +67,8 @@ export function WeatherCurrentCard({
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
         {/* Umidade Relativa */}
         <div className="rounded-xl border border-border bg-muted/30 p-3.5">
-          <div className="flex items-center gap-1.5 text-xs text-stone-500">
-            <Droplets className="h-4 w-4 text-blue-500" />
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Droplets className="h-4 w-4 text-[var(--olho-sky-600)]" />
             <span>Umidade do ar</span>
           </div>
           <div className="mt-1 text-lg font-semibold text-foreground">
@@ -78,31 +78,31 @@ export function WeatherCurrentCard({
 
         {/* Velocidade do Vento */}
         <div className="rounded-xl border border-border bg-muted/30 p-3.5">
-          <div className="flex items-center gap-1.5 text-xs text-stone-500">
-            <Wind className="h-4 w-4 text-teal-500" />
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Wind className="h-4 w-4 text-[var(--olho-sage-500)]" />
             <span>Vento / Rajadas</span>
           </div>
           <div className="mt-1 text-lg font-semibold text-foreground">
-            {current.windSpeedKmH} <span className="text-xs font-normal text-stone-500">km/h</span>{' '}
-            <span className="text-xs text-stone-400">({current.windGustsKmH} km/h)</span>
+            {current.windSpeedKmH} <span className="text-xs font-normal text-muted-foreground">km/h</span>{' '}
+            <span className="text-xs text-muted-foreground">({current.windGustsKmH} km/h)</span>
           </div>
         </div>
 
         {/* Precipitação Atual */}
         <div className="rounded-xl border border-border bg-muted/30 p-3.5">
-          <div className="flex items-center gap-1.5 text-xs text-stone-500">
-            <CloudRain className="h-4 w-4 text-blue-600" />
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <CloudRain className="h-4 w-4 text-[var(--olho-sky-600)]" />
             <span>Precipitação</span>
           </div>
           <div className="mt-1 text-lg font-semibold text-foreground">
-            {current.precipitationMm} <span className="text-xs font-normal text-stone-500">mm</span>
+            {current.precipitationMm} <span className="text-xs font-normal text-muted-foreground">mm</span>
           </div>
         </div>
 
         {/* Conforto Bovino (THI) */}
         <div className="rounded-xl border border-border bg-muted/30 p-3.5">
-          <div className="flex items-center gap-1.5 text-xs text-stone-500">
-            <Activity className="h-4 w-4 text-amber-500" />
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Activity className="h-4 w-4 text-[var(--olho-amber-500)]" />
             <span>Índice THI Rebanho</span>
           </div>
           <div className={`mt-1 text-sm font-bold ${thiInfo.color}`}>

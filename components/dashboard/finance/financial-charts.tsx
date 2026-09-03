@@ -31,11 +31,11 @@ export function FinancialCharts({ summary }: FinancialChartsProps) {
           </div>
           <div className="flex items-center gap-3 text-xs">
             <div className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+              <span className="h-2.5 w-2.5 rounded-full bg-olho-pine-700" />
               <span className="text-muted-foreground">Receitas</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-red-500" />
+              <span className="h-2.5 w-2.5 rounded-full bg-olho-clay-600" />
               <span className="text-muted-foreground">Despesas</span>
             </div>
           </div>
@@ -58,13 +58,13 @@ export function FinancialCharts({ summary }: FinancialChartsProps) {
                     <div
                       style={{ height: `${Math.max(4, revHeight)}px` }}
                       title={`Receita: ${formatarMoeda(m.revenue)}`}
-                      className="w-3.5 rounded-t-md bg-emerald-500 transition-all hover:bg-emerald-400 sm:w-4"
+                      className="w-3.5 rounded-t-md bg-olho-pine-700 transition-all hover:bg-olho-pine-600 sm:w-4"
                     />
                     {/* Expense Bar */}
                     <div
                       style={{ height: `${Math.max(4, expHeight)}px` }}
                       title={`Despesa: ${formatarMoeda(m.expense)}`}
-                      className="w-3.5 rounded-t-md bg-red-500 transition-all hover:bg-red-400 sm:w-4"
+                      className="w-3.5 rounded-t-md bg-olho-clay-600 transition-all hover:opacity-85 sm:w-4"
                     />
                   </div>
                   <span className="text-[10px] font-semibold text-muted-foreground whitespace-nowrap">
@@ -99,12 +99,12 @@ export function FinancialCharts({ summary }: FinancialChartsProps) {
           <div className="mt-4 space-y-3.5 max-h-64 overflow-y-auto pr-1">
             {topCategories.slice(0, 6).map((cat, idx) => {
               const colors = [
-                'bg-emerald-500',
-                'bg-blue-500',
-                'bg-amber-500',
-                'bg-purple-500',
-                'bg-rose-500',
-                'bg-teal-500',
+                'bg-olho-pine-700',
+                'bg-olho-sky-600',
+                'bg-olho-amber-500',
+                'bg-olho-clay-600',
+                'bg-olho-ink-600',
+                'bg-olho-sage-500',
               ];
               const color = colors[idx % colors.length];
 

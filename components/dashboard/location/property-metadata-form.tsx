@@ -347,7 +347,7 @@ export function PropertyMetadataForm({ farm }: PropertyMetadataFormProps) {
 
       {errorMessage && (
         <div className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive">
-          <AlertCircle className="h-4 w-4 shrink-0 text-red-500" />
+          <AlertCircle className="h-4 w-4 shrink-0 text-[var(--olho-clay-600)]" />
           <span>{errorMessage}</span>
         </div>
       )}

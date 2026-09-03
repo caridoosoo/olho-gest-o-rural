@@ -110,10 +110,10 @@ export function SubscriptionCard({
     <div className="overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
       {errorMessage && (
           <div className="mb-6 flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
-          <AlertCircle className="h-5 w-5 shrink-0 text-rose-400" />
+          <AlertCircle className="h-5 w-5 shrink-0 text-[var(--olho-clay-600)]" />
           <div>
             <p className="font-semibold">Erro no faturamento</p>
-            <p className="text-xs text-rose-300/80">{errorMessage}</p>
+            <p className="text-xs text-muted-foreground">{errorMessage}</p>
           </div>
         </div>
       )}

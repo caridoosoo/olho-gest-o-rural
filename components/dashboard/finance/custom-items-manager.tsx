@@ -110,7 +110,7 @@ export function CustomItemsManager({ farmId, categories }: CustomItemsManagerPro
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-1 items-center gap-3">
           <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-stone-400" />
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
             <input
               type="text"
               placeholder="Buscar item personalizado..."
@@ -188,7 +188,7 @@ export function CustomItemsManager({ farmId, categories }: CustomItemsManagerPro
                         onClick={() => handleDelete(item.id)}
                         disabled={isPending}
                         title="Excluir item personalizado"
-                        className="min-h-9 min-w-9 rounded-lg p-1.5 text-muted-foreground transition hover:bg-red-50 hover:text-red-600"
+                        className="min-h-9 min-w-9 rounded-lg p-1.5 text-muted-foreground transition hover:bg-[var(--olho-clay-600)]/10 hover:text-[var(--olho-clay-600)]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -267,7 +267,7 @@ export function CustomItemsManager({ farmId, categories }: CustomItemsManagerPro
 
               {errorMessage && (
                 <div className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive">
-                  <AlertCircle className="h-4 w-4 shrink-0 text-red-500" />
+                  <AlertCircle className="h-4 w-4 shrink-0 text-[var(--olho-clay-600)]" />
                   <span>{errorMessage}</span>
                 </div>
               )}

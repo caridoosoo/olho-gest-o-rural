@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 
 export interface TooltipProps {
   content: React.ReactNode;
@@ -19,18 +19,46 @@ export const Tooltip: React.FC<TooltipProps> = ({
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const tooltipId = React.useId();
 
-  const showTooltip = () => {
+  // Unmount cleanup to prevent state update on unmounted component
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+  }, []);
+
+  const showTooltip = useCallback(() => {
     timerRef.current = setTimeout(() => {
       setIsVisible(true);
     }, delay);
-  };
+  }, [delay]);
 
-  const hideTooltip = () => {
+  const hideTooltip = useCallback(() => {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
+      timerRef.current = null;
     }
     setIsVisible(false);
-  };
+  }, []);
+
+  // WCAG 2.1 SC 1.4.13: Escape dismisses open tooltip
+  useEffect(() => {
+    if (!isVisible) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        hideTooltip();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isVisible, hideTooltip]);
 
   const positions = {
     top: 'bottom-full left-1/2 -translate-x-1/2 mb-2',

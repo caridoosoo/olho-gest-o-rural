@@ -1,15 +1,15 @@
 'use client';
 
 import React from 'react';
+import { AlertTriangle, CheckCircle2, XCircle, Gauge, Wind, Droplets } from 'lucide-react';
 import type { SprayingAdvisory } from '@/types/weather.types';
-import { CheckCircle2, AlertTriangle, XCircle, Gauge, Info } from 'lucide-react';
 
 interface SprayingAdvisoryCardProps {
-  spraying: SprayingAdvisory;
+  advisory: SprayingAdvisory;
 }
 
-export function SprayingAdvisoryCard({ spraying }: SprayingAdvisoryCardProps) {
-  const { canSprayNow, riskLevel, primaryReason, recommendation, deltaT, deltaTStatus, windStatus, tempStatus } = spraying;
+export function SprayingAdvisoryCard({ advisory }: SprayingAdvisoryCardProps) {
+  const { riskLevel, deltaT, deltaTStatus, windStatus, primaryReason, recommendation } = advisory;
 
   const getRiskConfig = () => {
     switch (riskLevel) {
@@ -24,27 +24,27 @@ export function SprayingAdvisoryCard({ spraying }: SprayingAdvisoryCardProps) {
       case 'moderado':
         return {
           title: 'Janela com restrições (Atenção redobrada)',
-          bg: 'border-amber-500/30 bg-amber-50 text-amber-900',
-          badgeBg: 'bg-amber-500 text-white',
+          bg: 'border-[var(--olho-amber-500)]/30 bg-amber-100 text-amber-900',
+          badgeBg: 'bg-[var(--olho-amber-500)] text-white',
           icon: AlertTriangle,
-          iconColor: 'text-amber-400',
+          iconColor: 'text-[var(--olho-amber-500)]',
         };
       case 'alto':
         return {
           title: 'Risco elevado de deriva ou evaporação',
-          bg: 'border-orange-500/30 bg-orange-50 text-orange-900',
-          badgeBg: 'bg-orange-600 text-white',
+          bg: 'border-[var(--olho-clay-600)]/30 bg-clay-100 text-clay-900',
+          badgeBg: 'bg-[var(--olho-clay-600)] text-white',
           icon: AlertTriangle,
-          iconColor: 'text-orange-400',
+          iconColor: 'text-[var(--olho-clay-600)]',
         };
       case 'critico':
       default:
         return {
           title: 'Pulverização não recomendada (Risco crítico)',
-          bg: 'border-red-500/30 bg-red-50 text-red-900',
-          badgeBg: 'bg-red-600 text-white',
+          bg: 'border-[var(--olho-clay-600)]/30 bg-clay-100 text-clay-900',
+          badgeBg: 'bg-[var(--olho-clay-600)] text-white',
           icon: XCircle,
-          iconColor: 'text-red-400',
+          iconColor: 'text-[var(--olho-clay-600)]',
         };
     }
   };
@@ -77,7 +77,7 @@ export function SprayingAdvisoryCard({ spraying }: SprayingAdvisoryCardProps) {
           <Gauge className="h-5 w-5 text-primary" />
           <div>
             <div className="text-xs font-bold text-foreground">
-              Delta T: <span className="text-sm font-extrabold text-emerald-400">{deltaT}°C</span>
+              Delta T: <span className="text-sm font-extrabold text-primary">{deltaT}°C</span>
             </div>
             <span className="text-[10px] text-muted-foreground">
               Faixa ideal Embrapa: 2.0°C - 6.0°C
@@ -89,21 +89,21 @@ export function SprayingAdvisoryCard({ spraying }: SprayingAdvisoryCardProps) {
       {/* Advisory Breakdown */}
       <div className="mt-5 grid grid-cols-1 gap-3 border-t border-border pt-4 sm:grid-cols-3">
         <div className="rounded-xl bg-card/60 p-3">
-          <span className="text-[10px] font-bold uppercase text-stone-500">Parâmetro Delta T</span>
+          <span className="text-[10px] font-bold uppercase text-muted-foreground">Parâmetro Delta T</span>
           <div className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-foreground">
             {deltaTStatus === 'ideal' ? (
               <>
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-primary shrink-0" />
                 <span>Ideal para absorção</span>
               </>
             ) : deltaTStatus === 'low_risk_evaporation' ? (
               <>
-                <AlertTriangle className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+                <AlertTriangle className="h-3.5 w-3.5 text-[var(--olho-amber-500)] shrink-0" />
                 <span>Gota muito persistente</span>
               </>
             ) : (
               <>
-                <XCircle className="h-3.5 w-3.5 text-rose-500 shrink-0" />
+                <XCircle className="h-3.5 w-3.5 text-[var(--olho-clay-600)] shrink-0" />
                 <span>Alta perda por evaporação</span>
               </>
             )}
@@ -111,21 +111,21 @@ export function SprayingAdvisoryCard({ spraying }: SprayingAdvisoryCardProps) {
         </div>
 
         <div className="rounded-xl bg-card/60 p-3">
-          <span className="text-[10px] font-bold uppercase text-stone-500">Comportamento do vento</span>
+          <span className="text-[10px] font-bold uppercase text-muted-foreground">Comportamento do vento</span>
           <div className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-foreground">
             {windStatus === 'ideal' ? (
               <>
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-primary shrink-0" />
                 <span>Ventos favoráveis (3-10 km/h)</span>
               </>
             ) : windStatus === 'calm' ? (
               <>
-                <AlertTriangle className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+                <AlertTriangle className="h-3.5 w-3.5 text-[var(--olho-amber-500)] shrink-0" />
                 <span>Calmaria (risco de inversão)</span>
               </>
             ) : (
               <>
-                <XCircle className="h-3.5 w-3.5 text-rose-500 shrink-0" />
+                <XCircle className="h-3.5 w-3.5 text-[var(--olho-clay-600)] shrink-0" />
                 <span>Ventos fortes (risco de deriva)</span>
               </>
             )}
@@ -133,7 +133,7 @@ export function SprayingAdvisoryCard({ spraying }: SprayingAdvisoryCardProps) {
         </div>
 
         <div className="rounded-xl bg-card/60 p-3">
-          <span className="text-[10px] font-bold uppercase text-stone-500">Recomendação técnica</span>
+          <span className="text-[10px] font-bold uppercase text-muted-foreground">Recomendação técnica</span>
           <p className="mt-0.5 text-xs font-semibold text-foreground truncate" title={recommendation}>
             {recommendation}
           </p>
