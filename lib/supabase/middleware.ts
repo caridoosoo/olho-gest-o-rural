@@ -47,6 +47,7 @@ export async function updateSession(request: NextRequest) {
   const isProtectedPath =
     pathname.startsWith('/dashboard') ||
     pathname.startsWith('/api/copilot') ||
+    pathname.startsWith('/api/olho') ||
     pathname === '/inicio' ||
     pathname.startsWith('/inicio/') ||
     pathname === '/fazenda' ||

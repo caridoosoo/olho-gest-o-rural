@@ -47,3 +47,18 @@ invoke the specialist before the corresponding work):
 - plan before building → load gstack, run /office-hours then /autoplan. Save the plan, don't implement.
 - debug a bug → load gstack, run /investigate
 - web browsing → load gstack, run /browse
+
+## gstack skill discipline (Milestone 5 — permanent)
+
+Use skills to answer a concrete question, never as formality:
+
+- critical code ready → load gstack, run /review
+- functional validation → load gstack, run /qa (needs live browser + staging)
+- security/authorization change → load gstack, run /cso
+- visual change → load gstack, run /design-review (needs live browser)
+- unknown-cause bug → load gstack, run /investigate (root cause first, no random tries)
+- relevant doc changes → load gstack, run /document-release
+- ending long work → load gstack, run /context-save; resuming → /context-restore
+
+Never install tooling automatically without operator approval.
+Never change global environment config unless required.
