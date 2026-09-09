@@ -97,4 +97,5 @@ export interface IntelligenceAuditEvent {
   model: string | null;
   status: 'ok' | 'fallback' | 'error';
   errorCode?: string;
+  requestId?: string;
 }

@@ -8,8 +8,10 @@ import { answerDeterministic } from '@/lib/intelligence/questions';
 import { callLlmJson, getProviderSpec } from '@/lib/intelligence/provider';
 import { logIntelligenceOp } from '@/lib/intelligence/audit';
 import { sanitizeDataField } from '@/lib/intelligence/sanitize';
+import { getRequestId, REQUEST_ID_HEADER } from '@/lib/observability/correlation';
 
 export async function POST(req: NextRequest) {
+  const requestId = getRequestId(req.headers);
   try {
     const supabase = await createClient();
     const {
@@ -75,11 +77,12 @@ export async function POST(req: NextRequest) {
         farmId,
         operation: 'ask',
         at: new Date().toISOString(),
+        requestId,
         provider: 'deterministic',
         model: null,
         status: 'ok',
       });
-      return NextResponse.json(direct);
+      return NextResponse.json(direct, { headers: { [REQUEST_ID_HEADER]: requestId } });
     }
 
     // 2. LLM opcional só para interpretação/síntese, com contexto mínimo.
@@ -99,6 +102,7 @@ export async function POST(req: NextRequest) {
         farmId,
         operation: 'ask',
         at: new Date().toISOString(),
+        requestId,
         provider: 'deterministic',
         model: null,
         status: 'fallback',
@@ -111,7 +115,7 @@ export async function POST(req: NextRequest) {
         sources: [`Movimentações de ${ctx.periodLabel.toLowerCase()}`],
         confidence: 'baixa',
         deterministic: true,
-      });
+      }, { headers: { [REQUEST_ID_HEADER]: requestId } });
     }
     let answer = 'Não consegui gerar uma explicação agora. Seus dados continuam disponíveis normalmente.';
     try {
@@ -140,7 +144,7 @@ export async function POST(req: NextRequest) {
       sources: [`Movimentações de ${ctx.periodLabel.toLowerCase()}`, 'Documentos recebidos'],
       confidence: ctx.recordCount > 0 ? 'media' : 'baixa',
       deterministic: false,
-    });
+    }, { headers: { [REQUEST_ID_HEADER]: requestId } });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Erro interno.';
     return NextResponse.json({ error: 'INTERNAL_SERVER_ERROR', message }, { status: 500 });

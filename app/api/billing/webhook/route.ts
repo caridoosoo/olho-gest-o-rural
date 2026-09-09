@@ -140,7 +140,7 @@ export async function POST(req: NextRequest) {
     if (updateError) {
       console.error('[MercadoPago Webhook] Erro ao atualizar subscription:', updateError);
       return NextResponse.json(
-        { error: 'SUBSCRIPTION_UPDATE_FAILED', details: updateError.message },
+        { error: 'SUBSCRIPTION_UPDATE_FAILED', message: 'Falha ao processar assinatura.' },
         { status: 500 }
       );
     }
@@ -167,8 +167,10 @@ export async function POST(req: NextRequest) {
       newStatus: status,
     });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Erro interno no webhook.';
     console.error('[MercadoPago Webhook Exception]:', err);
-    return NextResponse.json({ error: 'WEBHOOK_PROCESSING_FAILED', message }, { status: 500 });
+    return NextResponse.json(
+      { error: 'WEBHOOK_PROCESSING_FAILED', message: 'Falha interna no webhook.' },
+      { status: 500 }
+    );
   }
 }

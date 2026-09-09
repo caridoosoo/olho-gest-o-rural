@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run type-check
+      - run: node --test tests/m1-ingestion-core.test.mjs tests/m1-webhook-hardening.test.mjs tests/m1-security-headers.test.mjs tests/m1-adversarial-ingestion.test.mjs tests/m1-challenger-primitives.test.mjs tests/m2-n8n-auth.test.mjs tests/m2-email-intake.test.mjs tests/m2-reliability.test.mjs tests/m2-integration.test.mjs tests/m2-adversarial.test.mjs tests/m2-empirical-auth.test.mjs tests/m3-navigation.test.mjs tests/m3-product-contracts.test.mjs tests/m3-product-language.test.mjs tests/m3-states.test.mjs tests/m3-adversarial.test.mjs tests/m4-intelligence-analytics.test.mjs tests/m4-insights.test.mjs tests/m4-ask-olho.test.mjs tests/m4-security.test.mjs tests/m5-audit-fixes.test.mjs tests/m6-production.test.mjs
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder

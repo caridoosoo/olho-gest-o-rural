@@ -6,8 +6,10 @@ import { OverviewService } from '@/lib/services/overview.service';
 import { resolveTenantFarm } from '@/lib/intelligence/context';
 import { buildFarmInsights } from '@/lib/intelligence/insights';
 import { logIntelligenceOp } from '@/lib/intelligence/audit';
+import { getRequestId, REQUEST_ID_HEADER } from '@/lib/observability/correlation';
 
 export async function GET(req: NextRequest) {
+  const requestId = getRequestId(req.headers);
   try {
     const supabase = await createClient();
     const farmId = req.nextUrl.searchParams.get('farmId')?.trim();
@@ -45,8 +47,9 @@ export async function GET(req: NextRequest) {
       provider: 'deterministic',
       model: null,
       status: 'ok',
+      requestId,
     });
-    return NextResponse.json({ insights });
+    return NextResponse.json({ insights }, { headers: { [REQUEST_ID_HEADER]: requestId } });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Erro interno.';
     return NextResponse.json({ error: 'INTERNAL_SERVER_ERROR', message }, { status: 500 });

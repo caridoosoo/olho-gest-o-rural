@@ -73,7 +73,12 @@ export async function POST(req: NextRequest) {
     }
 
     const origin = req.nextUrl.origin || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-    const finalBackUrl = returnUrl || `${origin}/dashboard/assinatura?billing=success`;
+    // returnUrl só vale se for caminho relativo interno — nunca URL externa (open redirect).
+    const safeReturnUrl =
+      typeof returnUrl === 'string' && returnUrl.startsWith('/') && !returnUrl.startsWith('//')
+        ? returnUrl
+        : null;
+    const finalBackUrl = safeReturnUrl || `${origin}/dashboard/assinatura?billing=success`;
 
     // 3. Initiate Mercado Pago Preapproval
     const preapproval = await createSubscriptionPreapproval({
@@ -90,10 +95,9 @@ export async function POST(req: NextRequest) {
       status: preapproval.status,
     });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Erro interno ao iniciar checkout.';
     console.error('[Billing Checkout Route Error]:', err);
     return NextResponse.json(
-      { error: 'CHECKOUT_INITIALIZATION_FAILED', message },
+      { error: 'CHECKOUT_INITIALIZATION_FAILED', message: 'Falha ao iniciar checkout.' },
       { status: 500 }
     );
   }
