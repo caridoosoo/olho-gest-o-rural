@@ -11,7 +11,12 @@ import { AutomationBanner } from '@/components/product/automation-banner';
 import { RecentJobs } from '@/components/product/recent-movements';
 import { EmptyState } from '@/components/product/empty-state';
 import { ErrorState } from '@/components/product/error-state';
+import { AskOlho, OlhoInsights } from '@/components/product/ask-olho';
 import { getRecentJobsAction } from '@/app/actions/overview.actions';
+import { createClient } from '@/lib/supabase/server';
+import { FinanceService } from '@/lib/services/finance.service';
+import { DocumentsService } from '@/lib/services/documents.service';
+import { buildFarmInsights } from '@/lib/intelligence/insights';
 
 export const metadata = { title: 'Início | OLHO' };
 
@@ -40,6 +45,24 @@ async function InicioContent({ farmId }: { farmId: string }) {
   const jobs = jobsRes.success && jobsRes.data ? jobsRes.data : [];
   const pendingCount = actions.length;
   const hasAnything = overview.jobsNew > 0 || overview.monthRevenue > 0 || overview.monthExpenses > 0;
+
+  let insights: Awaited<ReturnType<typeof buildFarmInsights>> = [];
+  try {
+    const supabase = await createClient();
+    const [entries, docs] = await Promise.all([
+      new FinanceService(supabase).loadFinancialLedger(farmId).catch(() => []),
+      new DocumentsService(supabase).loadDocuments(farmId).catch(() => []),
+    ]);
+    insights = buildFarmInsights({
+      farmId,
+      farmName: overview.farm?.name ?? 'Fazenda',
+      entries: entries as any,
+      jobs: jobs as any,
+      documents: docs as any,
+    });
+  } catch {
+    insights = [];
+  }
 
   return (
     <div className="space-y-6">
@@ -84,6 +107,10 @@ async function InicioContent({ farmId }: { farmId: string }) {
         <SectionHeader title="Atenção" />
         <AttentionList items={actions} />
       </section>
+
+      {insights.length > 0 && <OlhoInsights insights={insights} />}
+
+      <AskOlho farmId={farmId} />
 
       {jobs.length > 0 && (
         <section aria-label="Documentos recentes">

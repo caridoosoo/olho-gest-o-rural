@@ -6,6 +6,7 @@ import { getFarmOverviewAction } from '@/app/actions/overview.actions';
 import { SectionHeader } from '@/components/product/section-header';
 import { Metric } from '@/components/product/metric';
 import { FarmSummary } from '@/components/product/farm-summary';
+import { AskOlho } from '@/components/product/ask-olho';
 import { EmptyState } from '@/components/product/empty-state';
 import { ErrorState } from '@/components/product/error-state';
 
@@ -30,6 +31,8 @@ async function FazendaContent({ farmId }: { farmId: string }) {
   return (
     <div className="space-y-6">
       <FarmSummary farm={overview.farm} herdTotal={overview.herdTotal} areasTotal={overview.areasTotal} />
+
+      <AskOlho farmId={farmId} />
 
       <section aria-label="Recursos">
         <SectionHeader title="Recursos" />

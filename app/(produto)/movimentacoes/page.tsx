@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/product/empty-state';
 import { ErrorState } from '@/components/product/error-state';
 import { createClient } from '@/lib/supabase/server';
 import { FinanceService } from '@/lib/services/finance.service';
+import { AskOlho } from '@/components/product/ask-olho';
 
 export const metadata = { title: 'Movimentações | OLHO' };
 
@@ -48,6 +49,14 @@ async function MovimentacoesContent({ farmId }: { farmId: string }) {
       </div>
 
       <MovementCta />
+
+      {pending.length > 0 && (
+        <p className="rounded-2xl border border-[var(--olho-line)] bg-[var(--olho-paper-50)] p-4 text-sm text-[var(--olho-ink-900)]">
+          Há {pending.length} {pending.length === 1 ? 'documento que precisa' : 'documentos que precisam'} da sua atenção.
+        </p>
+      )}
+
+      <AskOlho farmId={farmId} />
 
       {pending.length > 0 && (
         <section aria-label="Precisam de você">
