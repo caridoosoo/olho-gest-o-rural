@@ -52,7 +52,26 @@ Nada crítico no código. Verificação direta: diff revisado,
 `m6-production` 8/8, build com health novo, `.env.example` cobre
 tudo, billing sem leaks.
 
-## 6. Veredito
+## 7. Adendo — QA vivo em produção (pós-handoff)
+
+Browser real (Playwright + Chrome do operador, perfil dedicado) contra
+`https://olho-gest-o-rural.vercel.app` com sessão autenticada do operador:
+
+- `/inicio` 200 logado ("Sua fazenda está em dia."), `Vale atenção` +
+  `Pergunte ao Olho` presentes; pergunta real ("Quanto eu gastei este
+  mês?") respondeu grounding correto de ausência ("Não encontrei
+  movimentações registradas em setembro de 2026" + fontes).
+- `/fazenda`, `/movimentacoes`, `/mais` 200, sem redirect.
+- Mobile 390px: tab bar inferior, cards empilhados, hierarquia íntegra.
+- Console: só o 404 do favicon (corrigido em `d55db86`; cobria deploy
+  anterior). CSP `unsafe-eval` só em dev (sourcemaps), limpo em prod.
+- `/api/health` 200 ao vivo; `/api/health/ready` 503 degradado sem
+  Supabase local (comportamento correto).
+
+Pendentes ainda: fluxos de escrita (importar documento), logout,
+staging/PG/n8n vivos.
+
+## 8. Veredito
 
 **NOT READY — BLOCKERS REMAIN**
 
