@@ -150,10 +150,12 @@ ambiente; `tsc --noEmit` zero erros; suítes M3 executáveis
 
 ## 13. Limitações conhecidas
 
-- Suítes legadas que importam mirrors `.js` via named ESM não executam
-  no Node 26 deste ambiente (CJS/ESM) — pré-existente, ver handoff.
-- `next build` falha no tronco limpo (mirrors `lib/utils/*.js` vs
-  webpack) — pré-existente, ver handoff; `tsc` cobre a compilação TS.
+- Mirrors `.js` do harness eram ESM sob package `"type": "commonjs"` e
+  quebravam o `next build` (o webpack resolve extensionless para `.js`
+  antes de `.ts`). Corrigido com conversão ESM→CJS dos 21 mirrors
+  (lógica idêntica); build verde incluindo `/api/olho/*`.
+- Suítes legadas `src/*` e `m7` (copy da landing) seguem com falhas de
+  conteúdo pré-existentes — fora do grafo do build.
 - Sem PG vivo aqui: RLS/tenant validados por contrato + testes
   estáticos; validar em staging antes de produção.
 - Auditoria em `console.info` (sem tabela dedicada) — criar tabela

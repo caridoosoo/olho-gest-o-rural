@@ -46,7 +46,7 @@ Detalhes em `docs/intelligence/INTELLIGENCE_ARCHITECTURE.md`.
 | M4 novo (4 suítes) | 22/22 PASS |
 | M3 executáveis (`navigation`, `product-contracts`, `states`) | 3/3 PASS, sem regressão nas páginas tocadas |
 | Legado `.js`-mirror (M1/M2/resto M3) | não executa neste Node 26 (CJS/ESM, pré-existente — falha no import, idêntica no tronco limpo) |
-| `next build` | falha no tronco limpo (mirrors `lib/utils/*.js` vs webpack, pré-existente — provado via `git stash` + rebuild + `pop`) |
+| `next build` | PASS (após correção dos mirrors `.js` ESM→CJS, commit seguinte a este handoff) |
 
 ## 4. Challengers (adversariais)
 
@@ -95,7 +95,7 @@ Sem "parece funcionar": evidência acima é reproduzível via
 - [x] Zero mocks
 - [x] Testes novos passando
 - [x] Typecheck passando
-- [ ] Build passando — BLOQUEADO por falha pré-existente no tronco limpo
+- [x] Build passando (corrigido: 21 mirrors `.js` ESM→CJS; `next build` verde incl. rotas `/api/olho/*`)
 - [x] Documentação criada
 - [x] Challengers aprovados (com ressalvas registradas)
 - [x] Victory Auditor aprovado (com ressalvas registradas)
@@ -104,13 +104,13 @@ Sem "parece funcionar": evidência acima é reproduzível via
 
 **NOT READY — BLOCKERS REMAIN**
 
-Blockers (todos pré-existentes/ambientais, nenhum introduzido pelo M4):
+Blockers (nenhum introduzido pelo M4):
 
-1. `next build` falha no tronco limpo (mirrors `lib/utils/*.js` vs
-   webpack) — corrigir os mirrors ou a resolução de módulos e
-   revalidar.
-2. Suítes legadas `.js`-mirror não executam no Node 26 (CJS/ESM) —
-   alinhar Node ou converter mirrors.
+1. ~~`next build` falha~~ RESOLVIDO: 21 mirrors `.js` convertidos ESM→CJS
+   (lógica idêntica, `module.exports`); build verde. Bônus: suítes
+   M1/M2/M3 voltaram a executar no Node 26 (38/38 nas suítes M1–M4).
+2. Suítes legadas `src/*` e `m7` (copy da landing) seguem falhando —
+   drift pré-existente, fora do grafo do build.
 3. Sem PG vivo: validar RLS/tenant/farm ao vivo em staging
    (positivo/negativo, Tenant A↛B, Farm A↛B) antes de produção.
 4. Sem staging não houve red-team dinâmico contra LLM vivo nem
