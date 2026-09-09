@@ -970,6 +970,155 @@ export interface Database {
           }
         ];
       };
+      import_jobs: {
+        Row: {
+          id: string;
+          organization_id: string;
+          farm_id: string;
+          source: 'manual_xml' | 'manual_excel' | 'manual_csv' | 'email' | 'n8n';
+          source_identifier: string;
+          original_filename: string | null;
+          content_type: string | null;
+          checksum: string;
+          status: 'received' | 'processing' | 'completed' | 'review_required' | 'failed' | 'duplicate';
+          records_detected: number;
+          records_imported: number;
+          records_rejected: number;
+          error_info: Json | null;
+          mapping_info: Json | null;
+          review_questions: Json | null;
+          initiated_by: string | null;
+          duplicate_of_job_id: string | null;
+          source_metadata: Json | null;
+          received_at: string;
+          processed_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          farm_id: string;
+          source: 'manual_xml' | 'manual_excel' | 'manual_csv' | 'email' | 'n8n';
+          source_identifier: string;
+          original_filename?: string | null;
+          content_type?: string | null;
+          checksum: string;
+          status?: 'received' | 'processing' | 'completed' | 'review_required' | 'failed' | 'duplicate';
+          records_detected?: number;
+          records_imported?: number;
+          records_rejected?: number;
+          error_info?: Json | null;
+          mapping_info?: Json | null;
+          review_questions?: Json | null;
+          initiated_by?: string | null;
+          duplicate_of_job_id?: string | null;
+          source_metadata?: Json | null;
+          received_at?: string;
+          processed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          organization_id?: string;
+          farm_id?: string;
+          source?: 'manual_xml' | 'manual_excel' | 'manual_csv' | 'email' | 'n8n';
+          source_identifier?: string;
+          original_filename?: string | null;
+          content_type?: string | null;
+          checksum?: string;
+          status?: 'received' | 'processing' | 'completed' | 'review_required' | 'failed' | 'duplicate';
+          records_detected?: number;
+          records_imported?: number;
+          records_rejected?: number;
+          error_info?: Json | null;
+          mapping_info?: Json | null;
+          review_questions?: Json | null;
+          initiated_by?: string | null;
+          duplicate_of_job_id?: string | null;
+          source_metadata?: Json | null;
+          received_at?: string;
+          processed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "import_jobs_farm_id_fkey";
+            columns: ["farm_id"];
+            referencedRelation: "farms";
+            referencedColumns: ["id"];
+          }
+        ];
+      };
+      ingestion_endpoints: {
+        Row: {
+          id: string;
+          organization_id: string;
+          farm_id: string;
+          channel: 'email' | 'n8n';
+          label: string;
+          inbound_local_part: string;
+          inbound_email: string;
+          token_prefix: string;
+          token_hash: string;
+          enabled: boolean;
+          expires_at: string | null;
+          last_used_at: string | null;
+          last_status: string | null;
+          failure_count: number;
+          created_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          farm_id: string;
+          channel: 'email' | 'n8n';
+          label?: string;
+          inbound_local_part: string;
+          inbound_email: string;
+          token_prefix: string;
+          token_hash: string;
+          enabled?: boolean;
+          expires_at?: string | null;
+          last_used_at?: string | null;
+          last_status?: string | null;
+          failure_count?: number;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          organization_id?: string;
+          farm_id?: string;
+          channel?: 'email' | 'n8n';
+          label?: string;
+          inbound_local_part?: string;
+          inbound_email?: string;
+          token_prefix?: string;
+          token_hash?: string;
+          enabled?: boolean;
+          expires_at?: string | null;
+          last_used_at?: string | null;
+          last_status?: string | null;
+          failure_count?: number;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "ingestion_endpoints_farm_id_fkey";
+            columns: ["farm_id"];
+            referencedRelation: "farms";
+            referencedColumns: ["id"];
+          }
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -999,6 +1148,8 @@ export interface Database {
     Enums: {
       membership_status: 'active' | 'invited' | 'suspended';
       financial_entry_type: 'expense' | 'revenue';
+      ingestion_source: 'manual_xml' | 'manual_excel' | 'manual_csv' | 'email' | 'n8n';
+      ingestion_status: 'received' | 'processing' | 'completed' | 'review_required' | 'failed' | 'duplicate';
     };
   };
 }

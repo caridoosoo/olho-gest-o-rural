@@ -12,7 +12,7 @@ interface LoginFormProps {
 }
 
 export function LoginForm({
-  nextDestination = '/dashboard',
+  nextDestination = '/inicio',
   confirmedNotice = false,
   resetSuccessNotice = false,
 }: LoginFormProps) {

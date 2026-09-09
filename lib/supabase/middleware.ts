@@ -44,7 +44,17 @@ export async function updateSession(request: NextRequest) {
 
   const { pathname, search } = request.nextUrl;
 
-  const isProtectedPath = pathname.startsWith('/dashboard') || pathname.startsWith('/api/copilot');
+  const isProtectedPath =
+    pathname.startsWith('/dashboard') ||
+    pathname.startsWith('/api/copilot') ||
+    pathname === '/inicio' ||
+    pathname.startsWith('/inicio/') ||
+    pathname === '/fazenda' ||
+    pathname.startsWith('/fazenda/') ||
+    pathname === '/movimentacoes' ||
+    pathname.startsWith('/movimentacoes/') ||
+    pathname === '/mais' ||
+    pathname.startsWith('/mais/');
   const isAuthPath =
     pathname === '/login' ||
     pathname === '/cadastro' ||
@@ -67,7 +77,7 @@ export async function updateSession(request: NextRequest) {
       redirectUrl.pathname = nextDestination.split('?')[0];
       redirectUrl.search = nextDestination.includes('?') ? nextDestination.split('?')[1] : '';
     } else {
-      redirectUrl.pathname = '/dashboard';
+      redirectUrl.pathname = '/inicio';
       redirectUrl.search = '';
     }
     return NextResponse.redirect(redirectUrl);

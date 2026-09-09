@@ -43,12 +43,12 @@ export default function AuthLayout({ children }: Readonly<{ children: React.Reac
         <aside className="relative hidden overflow-hidden bg-[var(--olho-pine-900)] p-12 text-white lg:flex lg:flex-col lg:justify-between xl:p-16">
           <div className="pointer-events-none absolute inset-x-0 top-[42%] h-px bg-[var(--olho-sage-500)]/40" />
           <div className="relative">
-            <p className="olho-kicker !text-[var(--olho-sage-200)]">Pulso de campo</p>
+            <p className="olho-kicker !text-[var(--olho-sage-200)]">Sua fazenda em dia</p>
             <h1 className="mt-5 max-w-xl font-[family-name:var(--font-fraunces)] text-5xl leading-[1.05] tracking-[-0.04em]">
-              Do registro à próxima decisão.
+              Envie o documento. A gente organiza.
             </h1>
             <p className="mt-5 max-w-lg text-base leading-7 text-white/65">
-              Um espaço de trabalho para conectar documentos, caixa, rebanho e clima sem perder a origem dos dados.
+              Situação da propriedade, documentos e valores em linguagem simples — no celular ou no computador.
             </p>
           </div>
 

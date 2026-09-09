@@ -27,9 +27,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 1. Signature Verification with Replay Guard
+    // 1. Signature Verification with Replay Guard (FAIL-CLOSED — SEC-03)
     const webhookSecret = process.env.MERCADOPAGO_WEBHOOK_SECRET;
-    if (webhookSecret) {
+    if (!webhookSecret) {
+      console.error('[MercadoPago Webhook] MERCADOPAGO_WEBHOOK_SECRET não configurado.');
+      return NextResponse.json(
+        { error: 'SERVER_MISCONFIGURED', message: 'Webhook indisponível.' },
+        { status: 500 }
+      );
+    }
+
+    {
       const verification = verifyMercadoPagoWebhookSignature({
         signatureHeader,
         requestIdHeader,
