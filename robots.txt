@@ -1,4 +1,13 @@
 User-agent: *
-Disallow: /
+Allow: /$
+Allow: /icon.svg
+Disallow: /dashboard
+Disallow: /inicio
+Disallow: /fazenda
+Disallow: /movimentacoes
+Disallow: /mais
+Disallow: /login
+Disallow: /cadastro
+Disallow: /api/
 
-# Sistema privado de gestão rural — sem sitemap público.
+Sitemap: https://olho-gest-o-rural.vercel.app/sitemap.xml

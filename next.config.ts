@@ -44,10 +44,6 @@ const securityHeaders = [
     value: 'nosniff',
   },
   {
-    key: 'X-Robots-Tag',
-    value: 'noindex, nofollow',
-  },
-  {
     key: 'Referrer-Policy',
     value: 'strict-origin-when-cross-origin',
   },
@@ -92,6 +88,22 @@ const nextConfig: NextConfig = {
         source: '/:path*',
         headers: securityHeaders,
       },
+      // Área autenticada/privada nunca indexa; a landing (/) é indexável.
+      ...[
+        '/dashboard/:path*',
+        '/inicio/:path*',
+        '/fazenda/:path*',
+        '/movimentacoes/:path*',
+        '/mais/:path*',
+        '/login',
+        '/cadastro',
+        '/recuperar-senha',
+        '/redefinir-senha',
+        '/api/:path*',
+      ].map((source) => ({
+        source,
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      })),
     ];
   },
 };
