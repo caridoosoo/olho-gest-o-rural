@@ -1,0 +1,29 @@
+{
+  "name": "@olho/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "next build",
+    "dev": "next dev --port 3000",
+    "start": "next start --port 3000",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --experimental-strip-types --test src/lib/rural-vocabulary.test.ts src/lib/etapa7-pwa-custos.test.ts src/lib/studio-content.test.ts",
+    "clean": "node -e \"import('node:fs').then(f=>f.rmSync('.next',{recursive:true,force:true}))\""
+  },
+  "dependencies": {
+    "@olho/api-client": "*",
+    "@olho/shared": "*",
+    "dexie": "^4.0.11",
+    "lucide-react": "^0.475.0",
+    "next": "^15.2.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "typescript": "^5.8.2"
+  }
+}

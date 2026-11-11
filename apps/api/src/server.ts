@@ -1,0 +1,8 @@
+import { buildOlhoApiApp } from './app.js';
+
+const port = Number(process.env.API_PORT ?? 3333);
+const host = process.env.API_HOST ?? '0.0.0.0';
+
+const app = await buildOlhoApiApp();
+await app.listen({ port, host });
+console.log(`[OLHO API] Rodando em http://${host}:${port} (OpenAPI: /openapi.json)`);

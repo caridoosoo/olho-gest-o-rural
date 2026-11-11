@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" role="img" aria-label="OLHO Rural">
+  <rect width="192" height="192" rx="36" fill="#1B5E20" />
+  <rect x="16" y="16" width="160" height="160" rx="24" fill="none" stroke="#F6F5F0" stroke-width="4" stroke-opacity="0.32" />
+  <path d="M36 96C52 66 73 52 96 52C119 52 140 66 156 96C140 126 119 140 96 140C73 140 52 126 36 96Z" fill="#F6F5F0" />
+  <circle cx="96" cy="96" r="24" fill="#1B5E20" />
+  <circle cx="96" cy="96" r="9" fill="#F6F5F0" />
+</svg>

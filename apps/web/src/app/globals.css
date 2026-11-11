@@ -1,0 +1,627 @@
+/* ==========================================================================
+   OLHO — Gestão Rural | INDUSTRIAL FIELD INSTRUMENT AAA ("UX Pé no Barro")
+   Governança: MASTER.md + Impeccable (craft-floor/operate) + Taste-Skill
+   Paleta Solar AAA (#F6F5F0 / #1B5E20), Tabular Nums, Alvos Táteis >= 56px,
+   Zero Gradientes de IA, Zero Cards Aninhados (Ledger Rows Nítidas).
+   ========================================================================== */
+
+:root {
+  --bg-canvas: oklch(0.982 0.005 152);
+  --bg-surface: oklch(1 0 0);
+  --surface-card: oklch(1 0 0);
+  --bg-subtle: oklch(0.958 0.008 152);
+  --bg-ledger-pending: oklch(0.985 0.018 85);
+
+  --border-strong: oklch(0.85 0.012 152);
+  --border-subtle: oklch(0.91 0.008 152);
+  --border-focus: oklch(0.37 0.095 152);
+
+  --ink-primary: oklch(0.16 0.015 155);
+  --ink-secondary: oklch(0.38 0.018 155);
+  --text-primary: oklch(0.16 0.015 155);
+  --text-secondary: oklch(0.38 0.018 155);
+  --text-muted: oklch(0.45 0.016 155);
+
+  --brand-forest: oklch(0.21 0.038 160);
+  --brand-primary: oklch(0.37 0.095 152);
+  --brand-forest-hover: oklch(0.31 0.085 152);
+  --brand-forest-tint: oklch(0.945 0.025 152);
+
+  --shadow-border:
+    0px 0px 0px 1px oklch(0 0 0 / 0.06),
+    0px 1px 2px -1px oklch(0 0 0 / 0.06),
+    0px 2px 4px 0px oklch(0 0 0 / 0.04);
+  --shadow-border-hover:
+    0px 0px 0px 1px oklch(0 0 0 / 0.10),
+    0px 4px 12px -2px oklch(0.21 0.038 160 / 0.08),
+    0px 2px 4px 0px oklch(0 0 0 / 0.04);
+
+  --accent-ochre: #B45309;
+  --accent-ochre-bg: #FEF3C7;
+  --accent-ochre-border: #D97706;
+
+  --danger-oxide: #B91C1C;
+  --danger-oxide-bg: #FEE2E2;
+  --danger-oxide-border: #DC2626;
+
+  --money-in: #15803D;
+  --money-out: #991B1B;
+
+  --radius-outer: 16px;
+  --radius-instrument: 12px;
+  --radius-btn: 10px;
+  --radius-input: 8px;
+  --radius-tag: 6px;
+}
+
+html[data-escala='normal'] {
+  font-size: 16px;
+}
+
+html[data-escala='grande'] {
+  font-size: 18px;
+}
+
+html[data-escala='extra_grande'] {
+  font-size: 20px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Superfícies nativas do navegador tematizadas (Impeccable craft-floor) */
+::selection {
+  background-color: var(--brand-forest);
+  color: #FFFFFF;
+}
+
+html {
+  caret-color: var(--brand-forest);
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-ui), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+img {
+  outline: 1px solid oklch(0 0 0 / 0.1);
+  outline-offset: -1px;
+}
+
+/* Scrollbar tátil de alto contraste */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-subtle);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #A9A494;
+  border-radius: 5px;
+  border: 2px solid var(--bg-subtle);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--brand-forest);
+}
+
+:focus-visible {
+  outline: 3px solid var(--brand-forest);
+  outline-offset: 2px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1, 'zero' 1;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.5rem;
+  z-index: 100;
+  background: var(--brand-forest);
+  color: #FFFFFF;
+  font-weight: 800;
+  padding: 0.85rem 1.2rem;
+  border-radius: var(--radius-btn);
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+}
+
+/* Container Mobile-First ergonômico p/ uso na caminhonete e leitura ampla no escritório */
+.olho-shell {
+  max-width: 780px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding: 1rem 1rem 7.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Superfícies Instrumentais Físicas (Sombras em Camadas OKLCH em vez de bordas duras) */
+.olho-card {
+  background: var(--surface-card);
+  border: none;
+  border-radius: var(--radius-outer);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-border);
+}
+
+.olho-card-hero {
+  background: var(--surface-card);
+  border: none;
+  border-radius: var(--radius-outer);
+  padding: 1.35rem;
+  box-shadow:
+    0px 0px 0px 1.5px oklch(0.37 0.095 152 / 0.32),
+    0px 4px 12px -2px oklch(0.21 0.038 160 / 0.08);
+}
+
+.olho-card-ochre {
+  background: var(--accent-ochre-bg);
+  border: 1.5px solid var(--accent-ochre-border);
+  border-radius: var(--radius-instrument);
+  padding: 1rem 1.15rem;
+  color: #78350F;
+}
+
+.olho-card-danger {
+  background: var(--danger-oxide-bg);
+  border: 1.5px solid var(--danger-oxide-border);
+  border-radius: var(--radius-instrument);
+  padding: 1rem 1.15rem;
+  color: #7F1D1D;
+}
+
+/* Cabeçalho Instrumental de Cabine */
+.instrument-header {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-strong);
+  border-left: 5px solid var(--brand-forest);
+  border-radius: var(--radius-instrument);
+  padding: 0.875rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.instrument-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-tag);
+  border: 1px solid currentColor;
+}
+
+/* Ledger Rows Nítidas — substitui cartões aninhados dentro de cartões */
+.ledger-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1.5px solid var(--border-strong);
+}
+
+.ledger-row {
+  padding: 0.9rem 0.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.ledger-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0.15rem;
+}
+
+.ledger-row-pending {
+  background: var(--bg-ledger-pending);
+  margin: 0 -0.5rem;
+  padding: 0.9rem 0.65rem;
+  border-left: 3px solid var(--accent-ochre);
+}
+
+/* Faixa de Telemetria Interna (sem caixa dupla) */
+.telemetry-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  padding-top: 0.9rem;
+  margin-top: 0.75rem;
+  border-top: 1.5px solid var(--border-subtle);
+}
+
+@media (max-width: 520px) {
+  .telemetry-strip {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+}
+
+.telemetry-metric {
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--border-strong);
+}
+
+.telemetry-metric-in {
+  border-left-color: var(--money-in);
+}
+
+.telemetry-metric-out {
+  border-left-color: var(--money-out);
+}
+
+/* Semáforo Físico vs. Fiscal ADAPEC */
+.semaforo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: var(--radius-tag);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.semaforo-sincronizado {
+  background: var(--brand-forest-tint);
+  color: var(--brand-forest);
+  border: 1.5px solid var(--brand-forest);
+}
+
+.semaforo-atencao {
+  background: var(--accent-ochre-bg);
+  color: #92400E;
+  border: 1.5px solid var(--accent-ochre-border);
+}
+
+.semaforo-divergente {
+  background: var(--danger-oxide-bg);
+  color: var(--danger-oxide);
+  border: 1.5px solid var(--danger-oxide-border);
+}
+
+/* Botões Táteis >= 56px obrigatórios ("Regra do Dedo Calejador / Luva" + Física Better-UI) */
+.btn-tactile {
+  min-height: 56px;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-btn);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  box-shadow: var(--shadow-border);
+  transition-property: transform, background-color, box-shadow;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+  text-decoration: none;
+  user-select: none;
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.btn-tactile:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-primary {
+  min-height: 56px;
+  background-color: var(--brand-forest);
+  color: #FFFFFF;
+  border: 2px solid var(--brand-forest);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--brand-forest-hover);
+  border-color: var(--brand-forest-hover);
+}
+
+.btn-secondary {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1.5px solid var(--border-strong);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--bg-subtle);
+  border-color: var(--text-secondary);
+}
+
+.btn-secondary-selected {
+  background-color: var(--brand-forest-tint);
+  color: var(--brand-forest);
+  border: 2px solid var(--brand-forest);
+}
+
+.btn-danger {
+  min-height: 56px;
+  background-color: var(--danger-oxide);
+  color: #FFFFFF;
+  border: 2px solid var(--danger-oxide);
+}
+
+/* Inputs e Selects >= 56px de alto contraste */
+.field-label {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.375rem;
+}
+
+.field-hint {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-top: 0.25rem;
+}
+
+.input-tactile {
+  width: 100%;
+  min-height: 56px;
+  padding: 0.65rem 0.9rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background-color: var(--bg-surface);
+  border: 1.5px solid #B0AC9C;
+  border-radius: var(--radius-input);
+  font-family: inherit;
+}
+
+.input-tactile:focus {
+  outline: 3px solid rgba(27, 94, 32, 0.26);
+  border-color: var(--brand-forest);
+}
+
+.otp-code-input {
+  letter-spacing: 0.42em;
+  text-align: center;
+  font-size: 1.55rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Visor Monoespaçado Oficial do LCDPR (.txt Receita Federal) */
+.lcdpr-terminal {
+  background: #181D18;
+  color: #EAF2EA;
+  border: 2px solid #2F3A2F;
+  border-radius: var(--radius-input);
+  padding: 0.9rem 1rem;
+  font-family: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  overflow-x: auto;
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Barra de Navegação Inferior Fixa (<= 5 Abas, >= 58px por alvo) */
+.bottom-nav-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--bg-surface);
+  border-top: 2px solid var(--border-strong);
+  z-index: 40;
+  padding: 0.35rem 0.45rem calc(0.35rem + env(safe-area-inset-bottom, 0px));
+}
+
+.bottom-nav-inner {
+  max-width: 780px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.3rem;
+}
+
+.nav-tab-btn {
+  min-height: 58px;
+  border-radius: 8px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  cursor: pointer;
+  position: relative;
+  padding: 0.25rem;
+}
+
+.nav-tab-btn-active {
+  background: var(--brand-forest-tint);
+  color: var(--brand-forest);
+  border-color: var(--brand-forest);
+}
+
+.badge-counter {
+  position: absolute;
+  top: 3px;
+  right: 10%;
+  background: var(--accent-ochre);
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge-counter-danger {
+  background: var(--danger-oxide);
+}
+
+/* Modal Bottom-Sheet / Dialog Limpo */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(22, 26, 22, 0.64);
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+}
+
+@media (min-width: 640px) {
+  .modal-backdrop {
+    align-items: center;
+    padding: 1.5rem;
+  }
+}
+
+.modal-sheet {
+  width: 100%;
+  max-width: 640px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  background: var(--bg-canvas);
+  border-top: 2px solid var(--border-strong);
+  border-radius: 16px 16px 0 0;
+  padding: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .modal-sheet {
+    border: 2px solid var(--border-strong);
+    border-radius: 14px;
+  }
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.625rem;
+}
+
+@media (max-width: 520px) {
+  .grid-2-responsive {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .grid-3-responsive {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.625rem;
+  }
+}
+
+@media (min-width: 521px) {
+  .grid-2-responsive {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  .grid-3-responsive {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.625rem;
+  }
+}
+
+/* Acessibilidade obrigatória de movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Modo Impressão Limpo A4 — Folha de Bolso do Fazendeiro */
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+
+  .no-print,
+  .bottom-nav-bar,
+  .instrument-header {
+    display: none !important;
+  }
+
+  body:has(.print-sheet-backdrop) > *:not(.print-sheet-backdrop),
+  #main-content {
+    display: none !important;
+  }
+
+  .print-sheet-backdrop {
+    position: static !important;
+    background: transparent !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+
+  .print-sheet-bolso {
+    max-width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: #FFFFFF !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+}

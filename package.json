@@ -1,54 +1,39 @@
 {
   "name": "olho-gestao-rural",
-  "version": "3.0.0",
+  "version": "0.1.0",
   "private": true,
-  "description": "OLHO Gestão Rural — Plataforma Inteligente de Gestão Agropecuária",
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint",
-    "type-check": "tsc --noEmit"
+  "description": "OLHO - Gestão Rural: Plataforma SaaS API-First & Offline-First para gestão financeira, operacional e fiscal de propriedades rurais.",
+  "packageManager": "npm@11.20.0",
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
   },
-  "dependencies": {
-    "@autonoma-ai/sdk": "^0.2.9",
-    "@autonoma-ai/server-web": "^0.2.9",
-    "@base-ui/react": "^1.7.0",
-    "@supabase/ssr": "^0.5.2",
-    "@supabase/supabase-js": "^2.112.4",
-    "@types/leaflet": "^1.9.22",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "leaflet": "^1.9.4",
-    "lucide-react": "^0.475.0",
-    "mercadopago": "^2.4.0",
-    "motion": "^13.1.1",
-    "next": "^15.1.7",
-    "openai": "^4.85.4",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "server-only": "^0.0.1",
-    "shadcn": "^4.19.1",
-    "tailwind-merge": "^3.0.1",
-    "tw-animate-css": "^1.4.0",
-    "xlsx": "^0.18.5",
-    "zod": "^4.5.4"
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "clean": "turbo run clean",
+    "db:check": "node scripts/supabase-deploy.mjs --check-only",
+    "db:link": "node scripts/supabase-link.mjs",
+    "db:push": "npx supabase db push --include-seed",
+    "db:push:dry": "npx supabase db push --dry-run",
+    "db:deploy": "node scripts/supabase-deploy.mjs",
+    "db:reset:local": "npx supabase db reset",
+    "db:types": "npx supabase gen types typescript --linked > packages/database/src/supabase.generated.ts",
+    "skills:clone": "node scripts/clone-library-vault.mjs",
+    "skills:promote": "node scripts/promote-vault-to-active.mjs",
+    "skills:search": "node scripts/skill-vault-search.mjs",
+    "skills:activate": "node scripts/skill-vault-search.mjs --activate",
+    "skills:proof": "node scripts/vault-proof-of-life.mjs"
   },
   "devDependencies": {
-    "@types/node": "^22.13.4",
-    "@types/react": "^19.0.10",
-    "@types/react-dom": "^19.0.4",
-    "autoprefixer": "^10.4.20",
-    "postcss": "^8.5.2",
-    "tailwindcss": "^3.4.17",
-    "typescript": "^5.7.3"
-  },
-  "main": "config.example.js",
-  "directories": {
-    "doc": "docs",
-    "lib": "lib",
-    "test": "tests"
-  },
-  "keywords": [],
-  "type": "commonjs"
+    "@types/node": "^22.13.10",
+    "turbo": "^2.4.4",
+    "typescript": "^5.8.2"
+  }
 }
