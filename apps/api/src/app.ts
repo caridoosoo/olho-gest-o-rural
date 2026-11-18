@@ -144,6 +144,7 @@ export async function buildOlhoApiApp(
 
   // Tratador global sanitizado: NUNCA vaza stack trace, senhas .pfx ou segredos internos
   app.setErrorHandler((err, request, reply) => {
+    console.error(`[Fastify Error on ${request.method} ${request.url}]:`, err);
     if (hasZodFastifySchemaValidationErrors(err)) {
       return reply.status(400).send({
         code: 'VALIDATION_ERROR',

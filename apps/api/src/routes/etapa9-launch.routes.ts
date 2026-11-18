@@ -700,13 +700,14 @@ export async function registerEtapa9LaunchRoutes(
           tags: ['Assinaturas & Mercado Pago'],
           summary:
             'Cria assinatura recorrente via API Preapproval do Mercado Pago com free_trial de 14 dias e retorna link de checkout.',
-          body: CreateSubscriptionInputSchema.default({ planName: 'essencial' }),
+          body: CreateSubscriptionInputSchema,
         },
       },
       async (request, reply) => {
+        const body = request.body ?? { planName: 'essencial' as const };
         let tenantId = 'tenant-fazenda-local';
         let nomeFazenda = 'Fazenda OLHO';
-        let payerEmail = request.body.payerEmail ?? 'produtor@olho.agro';
+        let payerEmail = body.payerEmail ?? 'produtor@olho.agro';
         let member: TenantMemberContext | null = null;
 
         const rawAuth = request.headers.authorization ?? '';
@@ -723,11 +724,11 @@ export async function registerEtapa9LaunchRoutes(
               tenantId = member.tenantId;
               const props = await deps.repository.listarPropriedades(member, deps.inboundDomain);
               const propAlvo =
-                props.find((p) => p.id === request.body.propriedadeId) ?? props[0];
+                props.find((p) => p.id === body.propriedadeId) ?? props[0];
               if (propAlvo?.nome) nomeFazenda = propAlvo.nome;
             }
             if (session.principal.email) {
-              payerEmail = request.body.payerEmail ?? session.principal.email;
+              payerEmail = body.payerEmail ?? session.principal.email;
             }
           } catch {
             // Se o token for inválido ou anônimo, prossegue para gerar link de checkout determinístico
@@ -735,7 +736,7 @@ export async function registerEtapa9LaunchRoutes(
         }
 
         const backUrl =
-          request.body.backUrl ??
+          body.backUrl ??
           process.env.NEXT_PUBLIC_APP_URL ??
           'https://olhogestao.vercel.app';
 
@@ -743,7 +744,7 @@ export async function registerEtapa9LaunchRoutes(
           accessToken: deps.mpAccessToken,
           tenantId,
           nomeFazenda,
-          planName: request.body.planName,
+          planName: body.planName ?? 'essencial',
           payerEmail,
           backUrl,
         });
@@ -753,7 +754,7 @@ export async function registerEtapa9LaunchRoutes(
         let subscription: SubscriptionSummaryDto = {
           id: `sub-${tenantId.slice(0, 8)}-14d`,
           tenantId,
-          planName: request.body.planName,
+          planName: body.planName ?? 'essencial',
           status: 'trialing',
           trialEndsAt,
           currentPeriodEnd: trialEndsAt,
@@ -766,7 +767,7 @@ export async function registerEtapa9LaunchRoutes(
         if (member) {
           try {
             subscription = await deps.repository.registrarPreapprovalMercadoPago(member, {
-              planName: request.body.planName,
+              planName: body.planName ?? 'essencial',
               mpPreapprovalId: checkout.mpPreapprovalId,
             });
           } catch {
