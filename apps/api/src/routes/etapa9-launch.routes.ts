@@ -712,7 +712,7 @@ export async function registerEtapa9LaunchRoutes(
           const backUrl =
             request.body.backUrl ??
             process.env.NEXT_PUBLIC_APP_URL ??
-            'https://olhotestegestao.vercel.app';
+            'https://olhogestao.vercel.app';
           const checkout = await createMercadoPagoPreApprovalCheckout({
             accessToken: deps.mpAccessToken,
             tenantId: 'tenant-fazenda-local',
@@ -752,7 +752,7 @@ export async function registerEtapa9LaunchRoutes(
         const backUrl =
           request.body.backUrl ??
           process.env.NEXT_PUBLIC_APP_URL ??
-          'https://olhotestegestao.vercel.app';
+          'https://olhogestao.vercel.app';
 
         const checkout = await createMercadoPagoPreApprovalCheckout({
           accessToken: deps.mpAccessToken,

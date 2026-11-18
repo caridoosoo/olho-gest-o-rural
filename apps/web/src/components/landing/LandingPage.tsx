@@ -475,11 +475,10 @@ export function LandingPage({
             </button>
             <button
               type="button"
-              onClick={() => void onTestarModelo('visao')}
-              disabled={carregandoDemo}
+              onClick={onCriarFazenda}
               className="ld-btn-nav-solid"
             >
-              {carregandoDemo ? 'Abrindo fazenda...' : 'Testar Fazenda Modelo'}
+              Criar Nova Conta (14 Dias Grátis)
             </button>
           </div>
 
@@ -550,26 +549,32 @@ export function LandingPage({
                 do vaqueiro vira lançamento no caixa e o rebanho bate com a ficha da ADAPEC.
               </p>
 
-              <div className="ld-hero-acoes">
+              <div className="ld-hero-acoes" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center' }}>
                 <button
                   type="button"
-                  onClick={() => void onTestarModelo('visao')}
-                  disabled={carregandoDemo}
+                  onClick={onCriarFazenda}
                   className="ld-cta-hero"
+                  style={{ minWidth: '260px' }}
                 >
                   <span className="ld-cta-hero-icone" aria-hidden="true">
                     <Send size={20} />
                   </span>
                   <span className="ld-cta-hero-copy">
-                    <strong>
-                      {carregandoDemo
-                        ? 'Carregando Fazenda Vida Nova...'
-                        : 'Abrir Fazenda Vida Nova'}
-                    </strong>
+                    <strong>Criar Minha Fazenda (14 Dias Grátis)</strong>
                     <small className="tabular">
-                      Demonstração interativa • 212 cabeças • 3 tratores • 8 notas
+                      Fazenda 100% zerada • Escolha entre os 2 planos
                     </small>
                   </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => void onTestarModelo('visao')}
+                  disabled={carregandoDemo}
+                  className="ld-btn-nav-outline"
+                  style={{ minHeight: '52px', padding: '0 1.25rem', fontSize: '0.92rem', fontWeight: 700 }}
+                >
+                  {carregandoDemo ? 'Abrindo Fazenda...' : 'Ver Demonstração (Fazenda Vida Nova)'}
                 </button>
               </div>
 
@@ -939,15 +944,13 @@ export function LandingPage({
 
                   <button
                     type="button"
-                    onClick={() =>
-                      plano.id === 'essencial' ? void onTestarModelo('visao') : onCriarFazenda()
-                    }
+                    onClick={() => onCriarFazenda()}
                     disabled={carregandoDemo}
                     className={`ld-plano-btn ${
                       plano.destaque ? 'ld-plano-btn-solid' : 'ld-plano-btn-outline'
                     }`}
                   >
-                    {plano.id === 'contador' ? 'Cadastrar Escritório Parceiro' : 'Começar Agora'}
+                    {plano.id === 'contador' ? 'Cadastrar Escritório Parceiro' : 'Começar Agora (14 Dias Grátis)'}
                   </button>
                 </article>
               ))}

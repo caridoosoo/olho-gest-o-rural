@@ -259,7 +259,10 @@ export async function createMercadoPagoPreApprovalCheckout(params: {
     }
   }
 
-  const realPlanId = '23f6e9d491fb46f4aa543fda954d0f0e';
+  const realPlanId =
+    params.planName === 'gestao'
+      ? '91b544b28f0345f28dec7c7ec8d0df96'
+      : '23f6e9d491fb46f4aa543fda954d0f0e';
   const checkoutUrl = `https://www.mercadopago.com.br/subscriptions/checkout?preapproval_plan_id=${realPlanId}`;
   return {
     mpPreapprovalId: `mp_plan_${realPlanId}_${params.tenantId.replace(/-/g, '').slice(0, 8)}`,

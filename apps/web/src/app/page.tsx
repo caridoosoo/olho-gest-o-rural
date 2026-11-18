@@ -16,6 +16,7 @@ import type {
   MovimentacaoRebanhoCreateInput,
   OnboardingCreateInput,
   PerfilProdutivoFazenda,
+  PlanoAssinatura,
   StatusContratoBarter,
   UploadCertificadoA1Input,
 } from '@olho/shared';
@@ -71,6 +72,13 @@ const RelatorioFolhaDeBolso = dynamic(
   () => import('../components/RelatorioFolhaDeBolso').then((m) => m.RelatorioFolhaDeBolso),
   { ssr: false },
 );
+const ModalEscolhaPlanoAssinatura = dynamic(
+  () =>
+    import('../components/ModalEscolhaPlanoAssinatura').then(
+      (m) => m.ModalEscolhaPlanoAssinatura,
+    ),
+  { ssr: false },
+);
 const PrivacidadeDrawer = dynamic(
   () => import('../components/shell/PrivacidadeDrawer').then((m) => m.PrivacidadeDrawer),
   { ssr: false },
@@ -111,8 +119,11 @@ import type {
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
 const MASTER_ADMIN_EMAIL = 'caduribeiro2002@gmail.com';
-const LIVE_MP_PREAPPROVAL_PLAN_URL =
-  'https://www.mercadopago.com.br/subscriptions/checkout?preapproval_plan_id=23f6e9d491fb46f4aa543fda954d0f0e';
+const LIVE_MP_PLANS: Record<string, string> = {
+  essencial: 'https://www.mercadopago.com.br/subscriptions/checkout?preapproval_plan_id=23f6e9d491fb46f4aa543fda954d0f0e',
+  gestao: 'https://www.mercadopago.com.br/subscriptions/checkout?preapproval_plan_id=91b544b28f0345f28dec7c7ec8d0df96',
+};
+const LIVE_MP_PREAPPROVAL_PLAN_URL = LIVE_MP_PLANS.essencial!;
 
 export default function OlhoGestaoRuralHomePage() {
   const [telaPublica, setTelaPublica] = useState<'landing' | 'auth'>('landing');
@@ -169,6 +180,7 @@ export default function OlhoGestaoRuralHomePage() {
   const [mfaFactorIdAtivo, setMfaFactorIdAtivo] = useState<string | null>(null);
   const [allowSupportAccess, setAllowSupportAccess] = useState<boolean>(true);
   const [assinatura, setAssinatura] = useState<SubscriptionView | null>(null);
+  const [modalEscolhaPlanoAberto, setModalEscolhaPlanoAberto] = useState<boolean>(false);
   const [ativandoAssinatura, setAtivandoAssinatura] = useState<boolean>(false);
   const [impersonationAtiva, setImpersonationAtiva] =
     useState<ImpersonationBannerStateView | null>(null);
@@ -434,7 +446,10 @@ export default function OlhoGestaoRuralHomePage() {
         if (saved.role === 'super_admin') setIsSuperAdmin(true);
         if (saved.impersonation) setImpersonationAtiva(saved.impersonation);
         try {
-          if (saved.accessToken === 'zeroed-local-offline-token') {
+          if (
+            saved.accessToken === 'zeroed-local-offline-token' ||
+            saved.accessToken === 'real-local-offline-token'
+          ) {
             aplicarSnapshotLocal(criarSnapshotFazendaZeradaLocal());
           } else if (
             saved.accessToken === 'demo-local-offline-token' ||
@@ -740,7 +755,7 @@ export default function OlhoGestaoRuralHomePage() {
     window.location.href = '/admin';
   }
 
-  async function handleAtivarAssinaturaMercadoPago() {
+  async function handleSelecionarPlanoCheckout(planoEscolhido: PlanoAssinatura) {
     if (!propriedade) return;
     setAtivandoAssinatura(true);
     setErroBanner(null);
@@ -748,26 +763,33 @@ export default function OlhoGestaoRuralHomePage() {
       const isUuidProp =
         /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(propriedade.id);
       const res = await apiClient.criarAssinaturaMercadoPago({
-        planName: assinatura?.planName ?? 'essencial',
+        planName: planoEscolhido,
         ...(isUuidProp ? { propriedadeId: propriedade.id } : {}),
         payerEmail: usuarioEmail,
         backUrl: typeof window !== 'undefined' ? window.location.origin : undefined,
       });
       setAssinatura(res.subscription);
+      setModalEscolhaPlanoAberto(false);
       mostrarFeedback(
-        'Assinatura preparada no Mercado Pago (14 dias grátis)! Redirecionando para o checkout seguro...',
+        `Assinatura do Plano ${planoEscolhido === 'gestao' ? 'Gestão Completa' : 'Essencial'} preparada (14 dias grátis)! Abrindo checkout...`,
       );
       if (typeof window !== 'undefined' && res.checkoutUrl) {
         window.open(res.checkoutUrl, '_blank', 'noopener,noreferrer');
       }
     } catch {
-      mostrarFeedback('Abrindo checkout oficial do Mercado Pago (14 dias grátis)...');
+      setModalEscolhaPlanoAberto(false);
+      mostrarFeedback(`Abrindo checkout oficial do Plano ${planoEscolhido === 'gestao' ? 'Gestão Completa' : 'Essencial'} (14 dias grátis)...`);
       if (typeof window !== 'undefined') {
-        window.open(LIVE_MP_PREAPPROVAL_PLAN_URL, '_blank', 'noopener,noreferrer');
+        const urlFallback = LIVE_MP_PLANS[planoEscolhido] ?? LIVE_MP_PLANS.essencial!;
+        window.open(urlFallback, '_blank', 'noopener,noreferrer');
       }
     } finally {
       setAtivandoAssinatura(false);
     }
+  }
+
+  function handleAbrirModalEscolhaPlano() {
+    setModalEscolhaPlanoAberto(true);
   }
 
   async function handleAlterarAllowSupportAccess(permitir: boolean) {
@@ -1125,6 +1147,7 @@ export default function OlhoGestaoRuralHomePage() {
                 setAllowSupportAccess(dados.allowSupportAccess);
                 setAssinatura({
                   ...res.subscription,
+                  planName: dados.planoEscolhido ?? res.subscription?.planName ?? 'gestao',
                   currentPeriodEnd: res.subscription.trialEndsAt,
                   mpPreapprovalId: null,
                 });
@@ -1183,20 +1206,6 @@ export default function OlhoGestaoRuralHomePage() {
                 });
               } finally {
                 setCarregandoOnboarding(false);
-              }
-            }}
-            onSolicitarOtp={async (identificador) => {
-              try {
-                return await apiClient.solicitarOtp(identificador);
-              } catch {
-                return { devOtpPreview: '142857' };
-              }
-            }}
-            onVerificarOtp={async (input) => {
-              try {
-                return await apiClient.verificarOtp(input);
-              } catch {
-                return { accessToken: 'zeroed-local-offline-token' };
               }
             }}
             onLoginSenha={async (input) => {
@@ -1397,7 +1406,7 @@ export default function OlhoGestaoRuralHomePage() {
         isSuperAdmin={isSuperAdmin}
         assinatura={assinatura}
         ativandoAssinatura={ativandoAssinatura}
-        onAtivarAssinatura={() => void handleAtivarAssinaturaMercadoPago()}
+        onAtivarAssinatura={handleAbrirModalEscolhaPlano}
         impersonationAtiva={impersonationAtiva}
         onSairImpersonation={() => void handleSairModoSuporteImpersonation()}
       >
@@ -1809,6 +1818,15 @@ export default function OlhoGestaoRuralHomePage() {
         onFechar={() => setPrivacidadeAberta(false)}
         allowSupportAccess={allowSupportAccess}
         onAlterarAllowSupportAccess={handleAlterarAllowSupportAccess}
+      />
+
+      <ModalEscolhaPlanoAssinatura
+        aberto={modalEscolhaPlanoAberto}
+        onFechar={() => setModalEscolhaPlanoAberto(false)}
+        onSelecionarPlano={handleSelecionarPlanoCheckout}
+        carregando={ativandoAssinatura}
+        diasRestantesTrial={assinatura?.daysRemaining ?? 14}
+        planoAtual={assinatura?.planName ?? 'essencial'}
       />
     </>
   );
