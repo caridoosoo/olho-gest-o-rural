@@ -368,10 +368,15 @@ export function PainelLucroNoBolso({
                   className={`ledger-row ${pendente ? 'ledger-row-pending' : ''}`}
                 >
                   <div className="st-ledger-tab">
-                    <span className="tabular st-ledger-data">{formatarDataCurtaBr(dataLinha)}</span>
+                    <div className="st-ledger-meta">
+                      <span className="tabular st-ledger-data">{formatarDataCurtaBr(dataLinha)}</span>
+                      <span className="st-ledger-cat-inline">
+                        {obterNomeCategoria(lanc.categoriaId)} · {pendente ? 'A pagar' : 'Pago'}
+                      </span>
+                    </div>
                     <div className="st-ledger-desc">
-                      <strong>{lanc.descricao}</strong>
-                      <span>
+                      <strong className="st-ledger-titulo">{lanc.descricao}</strong>
+                      <span className="st-ledger-cat-sub">
                         {obterNomeCategoria(lanc.categoriaId)} · {pendente ? 'A pagar' : 'Pago'}
                       </span>
                     </div>

@@ -451,10 +451,15 @@ export function AuthPage({
                     <input
                       id="login-id"
                       type="email"
+                      inputMode="email"
                       autoComplete="username"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      enterKeyHint="next"
                       value={identificador}
                       onChange={(e) => setIdentificador(e.target.value)}
-                      placeholder="seu-email@fazenda.agro ou caduribeiro2002@gmail.com"
+                      placeholder="Ex.: joao@fazenda.com.br"
                       className="st-input"
                       required
                     />

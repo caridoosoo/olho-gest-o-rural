@@ -11,7 +11,6 @@ import {
   LayoutDashboard,
   LogOut,
   Lock,
-  Menu,
   MessageCircle,
   Mic,
   MoreHorizontal,
@@ -128,7 +127,7 @@ export function AppShell({
   onSairImpersonation,
   children,
 }: AppShellProps) {
-  const [menuMobileAberto, setMenuMobileAberto] = useState(false);
+  const [maisSheetAberto, setMaisSheetAberto] = useState(false);
   const modoLeituraAssinatura = Boolean(assinatura?.isReadOnly);
   const modoLeitura = papelAtivo === 'contador' || modoLeituraAssinatura;
   const atual = localizarItemNavegacao(vistaAtiva);
@@ -136,8 +135,8 @@ export function AppShell({
   const whatsappMensagem = `Olá! Preciso de suporte técnico no OLHO Gestão Rural.\nFazenda: ${propriedade.nome} (${propriedade.uf})\nE-mail da conta: ${usuarioEmail}`;
   const whatsappUrl = `https://wa.me/${SUPPORT_WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappMensagem)}`;
 
-  const fecharMenu = React.useCallback(() => setMenuMobileAberto(false), []);
-  const sidebarRef = useDialogA11y<HTMLElement>(menuMobileAberto, fecharMenu);
+  const fecharSheetMais = React.useCallback(() => setMaisSheetAberto(false), []);
+  const sheetMaisRef = useDialogA11y<HTMLDivElement>(maisSheetAberto, fecharSheetMais);
 
   useEffect(() => {
     document.title = `${atual.rotulo} • ${propriedade.nome} • OLHO Gestão Rural`;
@@ -145,9 +144,42 @@ export function AppShell({
 
   function navegar(vista: VistaDashboard) {
     onNavegar(vista);
-    setMenuMobileAberto(false);
+    setMaisSheetAberto(false);
     window.scrollTo({ top: 0 });
   }
+
+  const ROTAS_SECUNDARIAS_MAIS: Array<{
+    id: VistaDashboard;
+    rotulo: string;
+    subtitulo: string;
+  }> = [
+    {
+      id: 'copiloto',
+      rotulo: 'Áudio & Foto',
+      subtitulo: 'Falar gasto no pasto ou fotografar recibo',
+    },
+    {
+      id: 'custos',
+      rotulo: 'Custos & Tratores',
+      subtitulo: 'R$/@, R$/ha, galpão e horímetro de máquinas',
+    },
+    {
+      id: 'lcdpr',
+      rotulo: 'Contador & LCDPR',
+      subtitulo: 'Acesso do contador e arquivo oficial da Receita',
+    },
+    {
+      id: 'fazenda',
+      rotulo: 'Fazenda & Privacidade',
+      subtitulo: 'Certificado A1 SEFAZ, 2FA TOTP e cadastro',
+    },
+  ];
+
+  const rotaSecundariaAtiva = ROTAS_SECUNDARIAS_MAIS.some((r) => r.id === vistaAtiva);
+  const badgeMaisTotal = ROTAS_SECUNDARIAS_MAIS.reduce(
+    (acc, r) => acc + (badges[r.id]?.valor ?? 0),
+    0,
+  );
 
   const perfilRotulo =
     propriedade.perfilProdutivo === 'pecuaria'
@@ -158,17 +190,10 @@ export function AppShell({
 
   return (
     <div className="sh">
-      {menuMobileAberto ? (
-        <div className="sh-backdrop" onMouseDown={fecharMenu} aria-hidden="true" />
-      ) : null}
-
       <aside
         id="sh-sidebar"
-        ref={sidebarRef}
-        className={`sh-side ${menuMobileAberto ? 'is-open' : ''}`}
+        className="sh-side"
         aria-label="Menu principal da fazenda"
-        role={menuMobileAberto ? 'dialog' : undefined}
-        aria-modal={menuMobileAberto ? true : undefined}
       >
         <div className="sh-side-topo">
           <div className="ld-brand ld-brand-escura">
@@ -183,14 +208,6 @@ export function AppShell({
               <small>Gestão Rural</small>
             </span>
           </div>
-          <button
-            type="button"
-            className="st-icon-btn sh-fechar"
-            onClick={fecharMenu}
-            aria-label="Fechar menu"
-          >
-            <X size={20} aria-hidden="true" />
-          </button>
         </div>
 
         <div className="sh-prop">
@@ -428,17 +445,6 @@ export function AppShell({
         ) : null}
 
         <header className="sh-topo">
-          <button
-            type="button"
-            className="st-icon-btn sh-hamburguer"
-            onClick={() => setMenuMobileAberto(true)}
-            aria-expanded={menuMobileAberto}
-            aria-controls="sh-sidebar"
-            aria-label="Abrir menu"
-          >
-            <Menu size={22} aria-hidden="true" />
-          </button>
-
           <div className="sh-titulo">
             <strong>{atual.rotulo}</strong>
             <nav className="sh-crumb" aria-label="Você está em">
@@ -446,7 +452,9 @@ export function AppShell({
                 <li>
                   {propriedade.nome} ({propriedade.uf})
                 </li>
-                <li aria-current="page">{atual.grupo}</li>
+                <li aria-current="page" className="sh-crumb-grupo-desktop">
+                  {atual.grupo}
+                </li>
               </ol>
             </nav>
           </div>
@@ -454,12 +462,15 @@ export function AppShell({
           <div className="sh-topo-acoes">
             {modoLeitura ? (
               <span className="sh-leitura">
-                <Lock size={15} aria-hidden="true" />
-                {modoLeituraAssinatura
-                  ? 'Somente leitura (Trial expirado)'
-                  : nomeContadorAtivo
-                    ? `Contador: ${nomeContadorAtivo}`
-                    : 'Contador (somente leitura)'}
+                <Lock size={14} aria-hidden="true" />
+                <span className="sh-oculta-mobile">
+                  {modoLeituraAssinatura
+                    ? 'Somente leitura (Trial expirado)'
+                    : nomeContadorAtivo
+                      ? `Contador: ${nomeContadorAtivo}`
+                      : 'Contador (somente leitura)'}
+                </span>
+                <span className="sh-somente-mobile">Leitura</span>
               </span>
             ) : null}
 
@@ -474,31 +485,44 @@ export function AppShell({
                 className={`st-dot ${semSinalEfetivo ? 'st-dot-warn' : 'st-dot-ok'}`}
                 aria-hidden="true"
               />
-              <span>
+              <span className="sh-status-texto-desktop">
                 {semSinalEfetivo ? 'Modo offline no pasto' : 'Online e sincronizado'}
                 {filaOfflineCount > 0 ? ` • ${filaOfflineCount} na fila` : ''}
+              </span>
+              <span className="sh-status-texto-mobile">
+                {semSinalEfetivo ? 'Offline' : 'Online'}
+                {filaOfflineCount > 0 ? ` (${filaOfflineCount})` : ''}
               </span>
             </button>
 
             {!semSinalEfetivo && filaOfflineCount > 0 && !modoLeitura ? (
               <button
                 type="button"
-                className="st-btn st-btn-ghost st-btn-sm"
+                className="st-btn st-btn-ghost st-btn-sm sh-btn-sync-topo"
                 onClick={onSincronizarFila}
                 disabled={sincronizandoFila}
+                aria-label="Sincronizar agora"
               >
                 <RefreshCw size={16} aria-hidden="true" />
-                <span>Sincronizar agora</span>
+                <span className="sh-oculta-mobile">Sincronizar agora</span>
               </button>
             ) : null}
 
-            <button type="button" className="st-btn st-btn-ghost st-btn-sm" onClick={onAbrirFolhaBolso}>
+            <button
+              type="button"
+              className="st-btn st-btn-ghost st-btn-sm sh-oculta-mobile"
+              onClick={onAbrirFolhaBolso}
+            >
               <Printer size={16} aria-hidden="true" />
-              <span className="sh-oculta-mobile">Folha de Bolso (A4)</span>
+              <span>Folha de Bolso (A4)</span>
             </button>
 
             {!modoLeitura ? (
-              <button type="button" className="st-btn st-btn-primary st-btn-sm" onClick={onNovoLancamento}>
+              <button
+                type="button"
+                className="st-btn st-btn-primary st-btn-sm sh-oculta-mobile"
+                onClick={onNovoLancamento}
+              >
                 <Plus size={17} aria-hidden="true" />
                 <span>Novo Lançamento</span>
               </button>
@@ -510,39 +534,34 @@ export function AppShell({
           {children}
         </main>
 
-        {/* BOTÃO FLUTUANTE DE SUPORTE TÉCNICO / WHATSAPP (ESTILO INSTRUMENTO DE CABINE) */}
+        {/* BOTÃO FLUTUANTE DE SUPORTE TÉCNICO / WHATSAPP (DESKTOP & MOBILE COMPACTO) */}
         <a
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Falar com Suporte Técnico no WhatsApp para a fazenda ${propriedade.nome}`}
-          className="no-print"
-          style={{
-            position: 'fixed',
-            right: '1.25rem',
-            bottom: '5.25rem',
-            zIndex: 45,
-            minHeight: '52px',
-            padding: '0.65rem 1rem',
-            background: '#161A16',
-            color: '#FFFFFF',
-            border: '2px solid #1B5E20',
-            borderRadius: '8px',
-            boxShadow: '0 4px 12px rgba(22, 26, 22, 0.24)',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.55rem',
-            textDecoration: 'none',
-            fontWeight: 700,
-            fontSize: '0.84rem',
-          }}
+          className="no-print sh-whatsapp-fab"
         >
           <MessageCircle size={19} color="#34D399" aria-hidden="true" />
-          <span>Suporte Técnico • WhatsApp</span>
+          <span className="sh-whatsapp-fab-texto">Suporte Técnico • WhatsApp</span>
         </a>
+
+        {/* CTA FLUTUANTE "+ NOVO LANÇAMENTO" NO MOBILE (< 860px) */}
+        {!modoLeitura ? (
+          <button
+            type="button"
+            onClick={onNovoLancamento}
+            className="no-print sh-fab-lancamento"
+            aria-label="Novo Lançamento"
+          >
+            <Plus size={20} aria-hidden="true" />
+            <span>Novo Lançamento</span>
+          </button>
+        ) : null}
       </div>
 
-      <nav className="sh-bottom" aria-label="Atalhos">
+      {/* BOTTOM TAB BAR FIXA NO MOBILE (4 ROTAS PRINCIPAIS + BOTÃO "MAIS") */}
+      <nav className="sh-bottom no-print" aria-label="Navegação principal mobile">
         {(
           [
             { id: 'visao', rotulo: 'Caixa' },
@@ -552,7 +571,7 @@ export function AppShell({
           ] as Array<{ id: VistaDashboard; rotulo: string }>
         ).map((item) => {
           const badge = badges[item.id];
-          const ativo = vistaAtiva === item.id;
+          const ativo = vistaAtiva === item.id && !maisSheetAberto;
           return (
             <button
               key={item.id}
@@ -571,11 +590,213 @@ export function AppShell({
             </button>
           );
         })}
-        <button type="button" onClick={() => setMenuMobileAberto(true)}>
+        <button
+          type="button"
+          className={maisSheetAberto || rotaSecundariaAtiva ? 'is-active' : ''}
+          aria-expanded={maisSheetAberto}
+          aria-controls="sh-bottom-sheet-mais"
+          onClick={() => setMaisSheetAberto((prev) => !prev)}
+        >
+          {badgeMaisTotal > 0 ? <span className="sh-badge">{badgeMaisTotal}</span> : null}
           <MoreHorizontal size={19} aria-hidden="true" />
           <span>Mais</span>
         </button>
       </nav>
+
+      {/* BOTTOM SHEET NATIVO "MAIS" (ROTAS SECUNDÁRIAS, ESCALA SOLAR, PAPEL E SAIR) */}
+      {maisSheetAberto ? (
+        <div
+          className="sh-sheet-backdrop no-print"
+          onClick={fecharSheetMais}
+          aria-hidden="true"
+        />
+      ) : null}
+
+      <div
+        id="sh-bottom-sheet-mais"
+        ref={sheetMaisRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mais módulos e configurações da fazenda"
+        aria-hidden={!maisSheetAberto}
+        className={`sh-bottom-sheet no-print ${maisSheetAberto ? 'is-open' : ''}`}
+      >
+        <div className="sh-bottom-sheet-handle-bar drag-handle" onClick={fecharSheetMais}>
+          <span className="sh-bottom-sheet-pill" aria-hidden="true" />
+        </div>
+
+        <div className="sh-bottom-sheet-header">
+          <div className="sh-bottom-sheet-prop">
+            <div className="sh-bottom-sheet-prop-titulo">
+              <Building2 size={18} aria-hidden="true" />
+              <strong>{propriedade.nome}</strong>
+              {propriedade.modeloDemonstracao ? (
+                <span className="sh-modelo">FAZENDA MODELO</span>
+              ) : null}
+            </div>
+            <span className="sh-bottom-sheet-prop-meta">
+              {propriedade.municipio
+                ? `${propriedade.municipio} - ${propriedade.uf}`
+                : propriedade.uf}{' '}
+              • {perfilRotulo}
+            </span>
+          </div>
+          <button
+            type="button"
+            className="st-icon-btn sh-bottom-sheet-fechar"
+            onClick={fecharSheetMais}
+            aria-label="Fechar menu Mais"
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="sh-bottom-sheet-body">
+          <div className="sh-sheet-secao">
+            <p className="sh-sheet-secao-titulo">Módulos Operacionais &amp; Fiscais</p>
+            <div className="sh-sheet-lista">
+              {ROTAS_SECUNDARIAS_MAIS.map((item) => {
+                const badge = badges[item.id];
+                const ativo = vistaAtiva === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`sh-sheet-item ${ativo ? 'is-active' : ''}`}
+                    aria-current={ativo ? 'page' : undefined}
+                    onClick={() => navegar(item.id)}
+                  >
+                    <span className="sh-sheet-item-icone">{ICONES[item.id]}</span>
+                    <span className="sh-sheet-item-copy">
+                      <strong>{item.rotulo}</strong>
+                      <small>{item.subtitulo}</small>
+                    </span>
+                    {badge && badge.valor > 0 ? (
+                      <span className={`sh-badge ${badge.perigo ? 'sh-badge-perigo' : ''}`}>
+                        {badge.valor}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+
+              <button
+                type="button"
+                className="sh-sheet-item"
+                onClick={() => {
+                  fecharSheetMais();
+                  onAbrirFolhaBolso();
+                }}
+              >
+                <span className="sh-sheet-item-icone">
+                  <Printer size={19} aria-hidden="true" />
+                </span>
+                <span className="sh-sheet-item-copy">
+                  <strong>Folha de Bolso (A4)</strong>
+                  <small>Resumo impresso ou PDF da operação da fazenda</small>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div className="sh-sheet-secao">
+            <div role="group" aria-label="Escala visual" className="sh-segmento-bloco">
+              <span className="sh-segmento-label">Escala solar (leitura no campo)</span>
+              <div className="sh-segmento">
+                {ESCALAS.map((e) => (
+                  <button
+                    key={e.id}
+                    type="button"
+                    aria-pressed={escalaVisual === e.id}
+                    className={escalaVisual === e.id ? 'is-active' : ''}
+                    onClick={() => onMudarEscala(e.id)}
+                  >
+                    {e.rotulo}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div role="group" aria-label="Papel de teste" className="sh-segmento-bloco">
+              <span className="sh-segmento-label">Papel (teste)</span>
+              <div className="sh-segmento">
+                <button
+                  type="button"
+                  aria-pressed={papelAtivo === 'proprietario'}
+                  className={papelAtivo === 'proprietario' ? 'is-active' : ''}
+                  disabled={trocandoPapel}
+                  onClick={() => onMudarPapel('proprietario')}
+                >
+                  Proprietário
+                </button>
+                <button
+                  type="button"
+                  disabled
+                  title="O papel Gerente chega junto com o convite de equipe na API."
+                >
+                  Gerente
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={papelAtivo === 'contador'}
+                  className={papelAtivo === 'contador' ? 'is-active' : ''}
+                  disabled={trocandoPapel}
+                  onClick={() => onMudarPapel('contador')}
+                >
+                  Contador
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="sh-sheet-acoes-pe">
+            {isSuperAdmin ? (
+              <Link
+                href="/admin"
+                className="sh-link-claro"
+                style={{ textDecoration: 'none' }}
+                onClick={fecharSheetMais}
+              >
+                <ShieldAlert size={17} aria-hidden="true" />
+                <span>Painel Conta Mestre (/admin)</span>
+              </Link>
+            ) : null}
+            <button
+              type="button"
+              className="sh-link-claro"
+              onClick={() => {
+                fecharSheetMais();
+                onAbrirPrivacidade();
+              }}
+            >
+              <ShieldCheck size={17} aria-hidden="true" />
+              <span>Privacidade e Dados (LGPD)</span>
+            </button>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="sh-link-claro"
+              style={{ textDecoration: 'none' }}
+              onClick={fecharSheetMais}
+            >
+              <MessageCircle size={17} color="#34D399" aria-hidden="true" />
+              <span>Suporte Técnico • WhatsApp</span>
+            </a>
+            <button
+              type="button"
+              className="sh-sair"
+              onClick={() => {
+                fecharSheetMais();
+                onSair();
+              }}
+            >
+              <LogOut size={17} aria-hidden="true" />
+              <span>Sair p/ Página Inicial</span>
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

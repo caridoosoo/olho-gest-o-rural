@@ -53,9 +53,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0C2218',
   width: 'device-width',
   initialScale: 1,
+  viewportFit: 'cover',
+  interactiveWidget: 'resizes-content',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#0D2818' },
+    { media: '(prefers-color-scheme: dark)', color: '#0D2818' },
+  ],
 };
 
 export default function RootLayout({
