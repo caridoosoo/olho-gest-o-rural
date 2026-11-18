@@ -884,6 +884,181 @@ export function criarSnapshotFazendaModeloLocal(custom?: {
   };
 }
 
+export function criarSnapshotFazendaZeradaLocal(custom?: {
+  nomePropriedade?: string;
+  municipio?: string;
+  uf?: string;
+  perfilProdutivo?: 'pecuaria' | 'lavoura' | 'misto';
+  allowSupportAccess?: boolean;
+}): SnapshotFazendaModeloLocal {
+  const propId = '11111111-1111-4111-8111-000000000001';
+  const tenantId = '22222222-2222-4222-8222-000000000001';
+  const contaBancoId = '33333333-3333-4333-8333-000000000001';
+  const contaMaoId = '33333333-3333-4333-8333-000000000002';
+  const nomeProp = custom?.nomePropriedade?.trim() || 'Minha Fazenda';
+  const munProp = custom?.municipio?.trim() || null;
+  const ufProp = custom?.uf?.trim() || 'TO';
+  const perfilProp = custom?.perfilProdutivo ?? 'misto';
+  const slug =
+    nomeProp
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 48) || 'minha-fazenda';
+
+  const propriedade: PropriedadeView = {
+    id: propId,
+    tenantId,
+    nome: nomeProp,
+    municipio: munProp,
+    uf: ufProp,
+    areaTotalHa: null,
+    perfilProdutivo: perfilProp,
+    modoInterface: 'completo',
+    emailInboundSlug: slug,
+    emailInboundEndereco: `${slug}@notas.olho.agro`,
+    modeloDemonstracao: false,
+    estoqueAtivo: true,
+    estoqueConferenciaInicialPendente: true,
+    allowSupportAccess: custom?.allowSupportAccess ?? true,
+  };
+
+  const resumoCaixa: ResumoCaixaView = {
+    propriedadeId: propId,
+    receitaBruta: 0,
+    impostosRetidosFonte: 0,
+    entradasLiquidasCaixa: 0,
+    saidasAtividadeRural: 0,
+    saidasNaoDedutiveisPessoais: 0,
+    resultadoLiquidoFazenda: 0,
+    contas: [
+      {
+        id: contaBancoId,
+        tenantId,
+        propriedadeId: propId,
+        nome: 'Conta Banco Principal',
+        tipo: 'banco',
+        saldoInicial: 0,
+        saldoAtualEstimado: 0,
+      },
+      {
+        id: contaMaoId,
+        tenantId,
+        propriedadeId: propId,
+        nome: 'Caixa na Mão do Gerente/Vaqueiro',
+        tipo: 'suprimento_caixa',
+        saldoInicial: 0,
+        saldoAtualEstimado: 0,
+      },
+    ],
+  };
+
+  const espelhoRebanho: EspelhoRebanhoView = {
+    propriedadeId: propId,
+    totalPastoReal: 0,
+    totalFichaAdapec: 0,
+    divergenciaTotal: 0,
+    semaforoGeral: 'sincronizado',
+    categorias: [
+      {
+        categoriaEra: 'bezerro',
+        nomeExibicao: 'Bezerros (0 a 12 meses)',
+        saldoPastoReal: 0,
+        saldoFichaAdapec: 0,
+        divergenciaCabecas: 0,
+        semaforo: 'sincronizado',
+      },
+      {
+        categoriaEra: 'garrote',
+        nomeExibicao: 'Garrotes / Novilhos (13 a 24 meses)',
+        saldoPastoReal: 0,
+        saldoFichaAdapec: 0,
+        divergenciaCabecas: 0,
+        semaforo: 'sincronizado',
+      },
+      {
+        categoriaEra: 'boi_gordo',
+        nomeExibicao: 'Bois Magros / Engorda (25 a 36 meses)',
+        saldoPastoReal: 0,
+        saldoFichaAdapec: 0,
+        divergenciaCabecas: 0,
+        semaforo: 'sincronizado',
+      },
+      {
+        categoriaEra: 'vaca',
+        nomeExibicao: 'Matrizes / Vacas (> 36 meses)',
+        saldoPastoReal: 0,
+        saldoFichaAdapec: 0,
+        divergenciaCabecas: 0,
+        semaforo: 'sincronizado',
+      },
+    ],
+    ultimosEventos: [],
+  };
+
+  const custosOperacionais: PainelCustosOperacionaisView = {
+    propriedadeId: propId,
+    pecuaria: {
+      cabecasAtivasPasto: 0,
+      custoTotalPecuaria: 0,
+      custoPorCabecaMes: 0,
+      ganhoArrobasMesReferencia: 0,
+      custoEstimadoPorArroba: 0,
+    },
+    terra: {
+      areaTotalHa: 0,
+      custoOperacionalTotal: 0,
+      custoPorHectare: 0,
+      centrosArea: [],
+    },
+    raioXMaquinas: [],
+    alertasGalpao: [],
+  };
+
+  const statusFiscal: StatusFiscalPropriedadeView = {
+    propriedadeId: propId,
+    certificado: null,
+    gatewayAtivo: 'mock',
+    provedorPrimarioPreferido: 'nuvem_fiscal',
+    fallbackLocalAtivo: true,
+    conectorSefazDfe: {
+      status: 'ativo',
+      ultimoNsu: '000000000000000',
+      maxNsu: '000000000000000',
+      proximaConsultaPermitidaEm: null,
+      ultimaExecucaoEm: null,
+    },
+  };
+
+  const painelBarter: PainelContratosBarterView = {
+    propriedadeId: propId,
+    contratos: [],
+    posicao: {
+      contratosAtivosCount: 0,
+      valorTotalComprometidoGeral: 0,
+      posicaoPorProduto: [],
+    },
+  };
+
+  return {
+    accessToken: 'real-local-offline-token',
+    propriedade,
+    resumoCaixa,
+    notasPendentes: [],
+    centros: [],
+    lancamentos: [],
+    itensEstoque: [],
+    espelhoRebanho,
+    custosOperacionais,
+    statusFiscal,
+    contaConciliacaoId: contaBancoId,
+    itensConciliacaoPendentes: [],
+    painelBarter,
+  };
+}
+
 /* ------------------------------------------------------------------ */
 /* LGPD: consentimento, exportação e solicitação de exclusão           */
 /* ------------------------------------------------------------------ */

@@ -1,33 +1,55 @@
 import {
+  type AdminImpersonateInput,
+  type AuthLoginComMfaInput,
   type AuthLoginSenhaInput,
+  type AuthSignUpRuralInput,
   type AuthVerificarOtpInput,
   type BancoRuralHomologado,
   type CapturaMultimodalInput,
   type ConciliarLoteInput,
   type ConsumoEstoqueCampoInput,
   type ContratoProducaoBarterCreateInput,
+  type CreateSubscriptionInput,
   type CriarSessaoContadorDemoInput,
   type EmitirNfpeRapidaInput,
   type ExportarLcdprQueryInput,
   type ImportarExtratoInput,
   type LancamentoFinanceiroCreateInput,
+  type MfaEnrollInput,
+  type MfaVerifyInput,
   type MovimentacaoRebanhoCreateInput,
   type NotaConfirmar1ToqueInput,
   type OfflineMutationEnvelope,
   OfflineMutationEnvelopeSchema,
   type OnboardingCreateInput,
   type ParcelaBaixarInput,
+  type PlanoAssinatura,
   type PropriedadeUpdateConfigInput,
   type SincronizarAdapecInput,
   type SincronizarSefazDfeInput,
   type StatusContratoBarter,
   type StatusTriagemDocumento,
+  type SubscriptionStatus,
   type UploadCertificadoA1Input,
+  type UserRole,
 } from '@olho/shared';
 
 export interface OlhoApiClientConfig {
   baseUrl: string;
   getAccessToken?: () => Promise<string | null> | string | null;
+  getImpersonateTenantId?: () => string | null;
+}
+
+export class OlhoApiError extends Error {
+  public readonly statusCode: number;
+  public readonly code: string;
+
+  constructor(statusCode: number, code: string, message: string) {
+    super(message);
+    this.name = 'OlhoApiError';
+    this.statusCode = statusCode;
+    this.code = code;
+  }
 }
 
 /**
@@ -62,11 +84,13 @@ export class OlhoApiClient {
     init: { method: string; body?: unknown },
   ): Promise<T> {
     const token = await this.config.getAccessToken?.();
+    const impersonateTenantId = this.config.getImpersonateTenantId?.() ?? null;
     const res = await fetch(`${this.baseUrl}${path}`, {
       method: init.method,
       headers: {
         ...(init.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(impersonateTenantId ? { 'x-impersonate-tenant-id': impersonateTenantId } : {}),
       },
       body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
     });
@@ -76,7 +100,11 @@ export class OlhoApiClient {
         code?: string;
         message?: string;
       };
-      throw new Error(errBody.message ?? `Erro na API OLHO (HTTP ${res.status})`);
+      throw new OlhoApiError(
+        res.status,
+        errBody.code ?? `HTTP_${res.status}`,
+        errBody.message ?? `Erro na API OLHO (HTTP ${res.status})`,
+      );
     }
     return (await res.json()) as T;
   }
@@ -455,5 +483,230 @@ export class OlhoApiClient {
       `/v1/propriedades/${encodeURIComponent(propriedadeId)}/contratos-barter/${encodeURIComponent(contratoId)}/status`,
       { method: 'PATCH', body: { status } },
     );
+  }
+
+  // ===========================================================================
+  // Etapa 9 / Lançamento SaaS: Cadastro Funcional, 2FA TOTP, Super Admin & MP
+  // ===========================================================================
+  cadastrarProdutorRural<TPropriedade = unknown>(
+    input: AuthSignUpRuralInput,
+  ): Promise<{
+    accessToken: string;
+    usuarioId: string;
+    email: string;
+    nomeProdutor: string;
+    cpfCnpj: string;
+    role: UserRole;
+    tenantId: string;
+    propriedade: TPropriedade;
+    subscription: {
+      id: string;
+      tenantId: string;
+      planName: PlanoAssinatura;
+      status: SubscriptionStatus;
+      trialEndsAt: string;
+      daysRemaining: number;
+      isReadOnly: boolean;
+    };
+    storageMode: 'supabase' | 'in_memory_fallback';
+  }> {
+    return this.requestJson('/v1/auth/signup', {
+      method: 'POST',
+      body: input,
+    });
+  }
+
+  loginComMfa(input: AuthLoginComMfaInput): Promise<
+    | {
+        mfaRequired: true;
+        factorId: string;
+        usuarioId: string;
+        role: UserRole;
+        message: string;
+      }
+    | {
+        mfaRequired: false;
+        accessToken: string;
+        usuarioId: string;
+        role: UserRole;
+        assuranceLevel: 'aal1' | 'aal2';
+        storageMode: 'supabase' | 'in_memory_fallback';
+      }
+  > {
+    return this.requestJson('/v1/auth/login-mfa', {
+      method: 'POST',
+      body: input,
+    });
+  }
+
+  obterPerfilSessao(): Promise<{
+    usuarioId: string;
+    email: string;
+    nomeCompleto: string;
+    role: UserRole;
+    mfaEnabled: boolean;
+    mfaFactors: Array<{
+      factorId: string;
+      friendlyName: string;
+      status: 'unverified' | 'verified';
+      createdAt: string;
+    }>;
+    membership: {
+      tenantId: string;
+      papel: string;
+      isSuperAdminImpersonating: boolean;
+    } | null;
+    subscription: {
+      id: string;
+      tenantId: string;
+      planName: PlanoAssinatura;
+      status: SubscriptionStatus;
+      trialEndsAt: string;
+      currentPeriodEnd: string | null;
+      mpPreapprovalId: string | null;
+      daysRemaining: number;
+      isReadOnly: boolean;
+    } | null;
+  }> {
+    return this.requestJson('/v1/auth/me', { method: 'GET' });
+  }
+
+  iniciarMfaTotp(input?: Partial<MfaEnrollInput>): Promise<{
+    factorId: string;
+    friendlyName: string;
+    secret: string;
+    otpauthUri: string;
+    qrCodeSvgDataUrl: string;
+    devCurrentCodePreview?: string;
+    storageMode: 'supabase' | 'in_memory_fallback';
+  }> {
+    return this.requestJson('/v1/auth/mfa/enroll', {
+      method: 'POST',
+      body: { friendlyName: input?.friendlyName ?? 'Autenticador OLHO Cabine' },
+    });
+  }
+
+  verificarMfaTotp(input: MfaVerifyInput): Promise<{
+    verified: true;
+    factorId: string;
+    assuranceLevel: 'aal2';
+    accessToken?: string;
+  }> {
+    return this.requestJson('/v1/auth/mfa/verify', {
+      method: 'POST',
+      body: input,
+    });
+  }
+
+  desativarMfaTotp(factorId: string): Promise<{ removed: true }> {
+    return this.requestJson(`/v1/auth/mfa/factors/${encodeURIComponent(factorId)}`, {
+      method: 'DELETE',
+    });
+  }
+
+  atualizarPermissaoSuporteLgpd(
+    propriedadeId: string,
+    allowSupportAccess: boolean,
+  ): Promise<{ tenantId: string; propriedadeId: string; allowSupportAccess: boolean }> {
+    return this.requestJson(
+      `/v1/propriedades/${encodeURIComponent(propriedadeId)}/lgpd-suporte`,
+      {
+        method: 'PATCH',
+        body: { allowSupportAccess },
+      },
+    );
+  }
+
+  obterAssinatura(): Promise<{
+    subscription: {
+      id: string;
+      tenantId: string;
+      planName: PlanoAssinatura;
+      status: SubscriptionStatus;
+      trialEndsAt: string;
+      currentPeriodEnd: string | null;
+      mpPreapprovalId: string | null;
+      daysRemaining: number;
+      isReadOnly: boolean;
+    };
+  }> {
+    return this.requestJson('/api/billing/subscription', { method: 'GET' });
+  }
+
+  criarAssinaturaMercadoPago(input?: Partial<CreateSubscriptionInput>): Promise<{
+    subscription: {
+      id: string;
+      tenantId: string;
+      planName: PlanoAssinatura;
+      status: SubscriptionStatus;
+      trialEndsAt: string;
+      currentPeriodEnd: string | null;
+      mpPreapprovalId: string | null;
+      daysRemaining: number;
+      isReadOnly: boolean;
+    };
+    mpPreapprovalId: string;
+    checkoutUrl: string;
+    usedLiveSdk: boolean;
+  }> {
+    return this.requestJson('/api/billing/create-subscription', {
+      method: 'POST',
+      body: { planName: input?.planName ?? 'essencial', ...input },
+    });
+  }
+
+  listarContasSuperAdmin(): Promise<{
+    items: Array<{
+      tenantId: string;
+      propriedadeId: string;
+      nomeFazenda: string;
+      municipio: string | null;
+      uf: string;
+      nomeProdutor: string;
+      email: string;
+      cpfCnpj: string | null;
+      subscriptionStatus: SubscriptionStatus;
+      planName: PlanoAssinatura;
+      trialEndsAt: string;
+      daysRemaining: number;
+      allowSupportAccess: boolean;
+      createdAt: string;
+    }>;
+  }> {
+    return this.requestJson('/api/admin/accounts', { method: 'GET' });
+  }
+
+  listarAuditLogsSuperAdmin(): Promise<{
+    items: Array<{
+      id: string;
+      adminId: string;
+      adminEmail?: string;
+      targetUserId: string | null;
+      targetTenantId: string | null;
+      nomeFazenda?: string | null;
+      action: string;
+      reason: string;
+      ipAddress: string | null;
+      createdAt: string;
+    }>;
+  }> {
+    return this.requestJson('/api/admin/audit-logs', { method: 'GET' });
+  }
+
+  iniciarImpersonationSuperAdmin(input: AdminImpersonateInput): Promise<{
+    auditLogId: string;
+    targetTenantId: string;
+    targetPropriedadeId: string;
+    nomeFazenda: string;
+    nomeProdutor: string;
+    emailProdutor: string;
+    allowSupportAccess: boolean;
+    startedAt: string;
+    impersonatedAccessToken: string;
+  }> {
+    return this.requestJson('/api/admin/impersonate', {
+      method: 'POST',
+      body: input,
+    });
   }
 }

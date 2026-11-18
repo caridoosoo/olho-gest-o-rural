@@ -6,14 +6,17 @@ import {
   NaturezaFinanceiraEnum,
   OrigemLancamentoEnum,
   PerfilProdutivoFazendaEnum,
+  PlanoAssinaturaEnum,
   RegimeFunruralEnum,
   StatusParcelaFinanceiraEnum,
+  SubscriptionStatusEnum,
   TipoCentroOperacionalEnum,
   TipoContaCaixaEnum,
   TipoDocumentoIdentificacaoEnum,
   TipoEventoRebanhoEnum,
   TipoExploracaoImovelEnum,
   TipoVinculoParticipanteLcdprEnum,
+  UserRoleEnum,
 } from './enums.js';
 
 export const CpfCnpjDigitosSchema = z
@@ -243,6 +246,8 @@ export const OnboardingCreateSchema = z
       .regex(/^[a-z0-9-]+$/)
       .optional(),
     criarFazendaModelo: z.boolean().default(true),
+    cpfCnpjTitular: CpfCnpjDigitosSchema.optional(),
+    allowSupportAccess: z.boolean().default(true).optional(),
     tipoExploracao: TipoExploracaoImovelEnum.default('individual'),
     participacaoTitularPct: z.number().gt(0).lte(100).default(100),
     participantesExploracao: z.array(ParticipanteExploracaoSchema).default([]),
@@ -313,6 +318,7 @@ export const PropriedadeUpdateConfigSchema = z.object({
   modoInterface: ModoInterfaceFazendaEnum.optional(),
   estoqueAtivo: z.boolean().optional(),
   concluirConferenciaInicialEstoque: z.boolean().optional(),
+  allowSupportAccess: z.boolean().optional(),
 });
 export type PropriedadeUpdateConfigInput = z.infer<typeof PropriedadeUpdateConfigSchema>;
 
@@ -538,6 +544,221 @@ export const ContratoProducaoBarterCreateSchema = z.object({
 export type ContratoProducaoBarterCreateInput = z.infer<
   typeof ContratoProducaoBarterCreateSchema
 >;
+
+// =============================================================================
+// Etapa 9 / Lançamento SaaS: Cadastro Rigoroso (CPF/CNPJ + Senha Forte),
+// 2FA TOTP (Offline-Friendly), Impersonation Super Admin & Mercado Pago (14d)
+// =============================================================================
+
+export function validarCpfAlgoritmico(cpfRaw: string): boolean {
+  const cpf = cpfRaw.replace(/\D/g, '');
+  if (cpf.length !== 11) return false;
+  if (/^(\d)\1{10}$/.test(cpf)) return false;
+
+  let soma = 0;
+  for (let i = 0; i < 9; i++) {
+    soma += Number(cpf[i]) * (10 - i);
+  }
+  let resto = (soma * 10) % 11;
+  if (resto === 10) resto = 0;
+  if (resto !== Number(cpf[9])) return false;
+
+  soma = 0;
+  for (let i = 0; i < 10; i++) {
+    soma += Number(cpf[i]) * (11 - i);
+  }
+  resto = (soma * 10) % 11;
+  if (resto === 10) resto = 0;
+  return resto === Number(cpf[10]);
+}
+
+export function validarCnpjAlgoritmico(cnpjRaw: string): boolean {
+  const cnpj = cnpjRaw.replace(/\D/g, '');
+  if (cnpj.length !== 14) return false;
+  if (/^(\d)\1{13}$/.test(cnpj)) return false;
+
+  const pesos1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+  const pesos2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+
+  let soma = 0;
+  for (let i = 0; i < 12; i++) {
+    soma += Number(cnpj[i]) * (pesos1[i] ?? 0);
+  }
+  let resto = soma % 11;
+  const dig1 = resto < 2 ? 0 : 11 - resto;
+  if (dig1 !== Number(cnpj[12])) return false;
+
+  soma = 0;
+  for (let i = 0; i < 13; i++) {
+    soma += Number(cnpj[i]) * (pesos2[i] ?? 0);
+  }
+  resto = soma % 11;
+  const dig2 = resto < 2 ? 0 : 11 - resto;
+  return dig2 === Number(cnpj[13]);
+}
+
+export function validarDocumentoCpfCnpj(docRaw: string): boolean {
+  const limpo = docRaw.replace(/\D/g, '');
+  if (limpo.length === 11) return validarCpfAlgoritmico(limpo);
+  if (limpo.length === 14) return validarCnpjAlgoritmico(limpo);
+  return false;
+}
+
+export function formatarCpfCnpjMascara(docRaw: string): string {
+  const d = docRaw.replace(/\D/g, '').slice(0, 14);
+  if (d.length <= 11) {
+    return d
+      .replace(/(\d{3})(\d)/, '$1.$2')
+      .replace(/(\d{3})(\d)/, '$1.$2')
+      .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+  }
+  return d
+    .replace(/^(\d{2})(\d)/, '$1.$2')
+    .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+    .replace(/\.(\d{3})(\d)/, '.$1/$2')
+    .replace(/(\d{4})(\d)/, '$1-$2');
+}
+
+export const CpfCnpjRigorosoSchema = z
+  .string()
+  .transform((val) => val.replace(/\D/g, ''))
+  .refine((val) => val.length === 11 || val.length === 14, {
+    message: 'Informe um CPF (11 dígitos) ou CNPJ (14 dígitos).',
+  })
+  .refine((val) => validarDocumentoCpfCnpj(val), {
+    message: 'CPF ou CNPJ inválido (dígitos verificadores não conferem).',
+  });
+
+export const SenhaForteRuralSchema = z
+  .string()
+  .min(8, 'A senha deve ter no mínimo 8 caracteres.')
+  .max(128, 'A senha não pode ultrapassar 128 caracteres.')
+  .regex(/[A-Z]/, 'A senha deve conter pelo menos 1 letra maiúscula.')
+  .regex(/[a-z]/, 'A senha deve conter pelo menos 1 letra minúscula.')
+  .regex(/[0-9]/, 'A senha deve conter pelo menos 1 número.')
+  .regex(/[^A-Za-z0-9]/, 'A senha deve conter pelo menos 1 caractere especial (ex.: @, #, !, $).');
+
+export const AuthSignUpRuralSchema = z
+  .object({
+    nomeProdutor: z
+      .string()
+      .trim()
+      .min(3, 'Informe seu nome completo (mínimo 3 letras).')
+      .max(120),
+    cpfCnpj: CpfCnpjRigorosoSchema,
+    nomePropriedade: z
+      .string()
+      .trim()
+      .min(3, 'Informe o nome da propriedade rural (mínimo 3 letras).')
+      .max(140),
+    email: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .email('Informe um endereço de e-mail válido.'),
+    senha: SenhaForteRuralSchema,
+    uf: z.string().length(2).toUpperCase().default('TO'),
+    municipio: z.string().trim().max(100).optional(),
+    perfilProdutivo: PerfilProdutivoFazendaEnum.default('misto'),
+    tipoExploracao: TipoExploracaoImovelEnum.default('individual'),
+    participacaoTitularPct: z.number().gt(0).lte(100).default(100),
+    participantesExploracao: z.array(ParticipanteExploracaoSchema).default([]),
+    aceitouTermosLgpd: z.boolean().refine((v) => v === true, {
+      message: 'É obrigatório aceitar os Termos de Uso e a Política de Privacidade (LGPD).',
+    }),
+    allowSupportAccess: z.boolean().default(true),
+    criarFazendaModelo: z.boolean().default(false),
+  })
+  .superRefine((data, ctx) => {
+    if (data.tipoExploracao !== 'individual' && data.participacaoTitularPct < 100) {
+      const somaOutros = data.participantesExploracao.reduce((acc, p) => acc + p.percentual, 0);
+      const total = Math.round((data.participacaoTitularPct + somaOutros) * 100) / 100;
+      if (data.participantesExploracao.length > 0 && Math.abs(total - 100) > 0.05) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['participantesExploracao'],
+          message: `A soma da participação do titular (${data.participacaoTitularPct}%) com os demais participantes (${somaOutros}%) deve fechar 100% para o LCDPR.`,
+        });
+      }
+    }
+  });
+export type AuthSignUpRuralInput = z.infer<typeof AuthSignUpRuralSchema>;
+
+export const AuthLoginComMfaSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Informe um e-mail válido.'),
+  senha: z.string().min(6, 'Informe sua senha (mínimo 6 caracteres).').max(128),
+  codigoTotp: z
+    .string()
+    .regex(/^\d{6}$/, 'O código do autenticador 2FA deve conter 6 dígitos.')
+    .optional(),
+});
+export type AuthLoginComMfaInput = z.infer<typeof AuthLoginComMfaSchema>;
+
+export const MfaEnrollInputSchema = z.object({
+  friendlyName: z
+    .string()
+    .trim()
+    .min(2)
+    .max(80)
+    .default('Autenticador OLHO Cabine'),
+});
+export type MfaEnrollInput = z.infer<typeof MfaEnrollInputSchema>;
+
+export const MfaVerifyInputSchema = z.object({
+  factorId: z.string().min(1, 'Identificador do fator TOTP obrigatório.'),
+  codigoTotp: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, 'Digite os 6 números gerados pelo App Autenticador.'),
+});
+export type MfaVerifyInput = z.infer<typeof MfaVerifyInputSchema>;
+
+export const AdminImpersonateInputSchema = z.object({
+  targetTenantId: z.string().uuid('Tenant de destino inválido.'),
+  targetUserId: z.string().uuid().nullable().optional(),
+  reason: z
+    .string()
+    .trim()
+    .min(5, 'Informe o motivo do acesso de suporte (mínimo 5 caracteres).')
+    .max(500, 'O motivo não pode exceder 500 caracteres.'),
+});
+export type AdminImpersonateInput = z.infer<typeof AdminImpersonateInputSchema>;
+
+export const LgpdSupportAccessUpdateSchema = z.object({
+  allowSupportAccess: z.boolean(),
+});
+export type LgpdSupportAccessUpdateInput = z.infer<typeof LgpdSupportAccessUpdateSchema>;
+
+export const CreateSubscriptionInputSchema = z.object({
+  tenantId: z.string().uuid().optional(),
+  propriedadeId: z.string().uuid().optional(),
+  planName: PlanoAssinaturaEnum.default('essencial'),
+  payerEmail: z.string().trim().email().optional(),
+  backUrl: z.string().url().optional(),
+});
+export type CreateSubscriptionInput = z.infer<typeof CreateSubscriptionInputSchema>;
+
+export const MercadoPagoWebhookBodySchema = z
+  .object({
+    id: z.union([z.string(), z.number()]).optional(),
+    type: z.string().optional(),
+    topic: z.string().optional(),
+    action: z.string().optional(),
+    data: z
+      .object({
+        id: z.union([z.string(), z.number()]).optional(),
+      })
+      .optional(),
+    entity: z.string().optional(),
+    status: z.string().optional(),
+    external_reference: z.string().optional(),
+    payer_id: z.union([z.string(), z.number()]).optional(),
+  })
+  .passthrough();
+export type MercadoPagoWebhookBody = z.infer<typeof MercadoPagoWebhookBodySchema>;
+
+export { UserRoleEnum, SubscriptionStatusEnum, PlanoAssinaturaEnum };
+
 
 
 

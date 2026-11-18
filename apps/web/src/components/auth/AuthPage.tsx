@@ -4,14 +4,25 @@ import React, { useRef, useState } from 'react';
 import {
   ArrowLeft,
   Beef,
+  Check,
   Eye,
   EyeOff,
   KeyRound,
+  Lock,
   ShieldCheck,
+  Smartphone,
   Sprout,
   Tractor,
 } from 'lucide-react';
-import type { OnboardingCreateInput, PerfilProdutivoFazenda } from '@olho/shared';
+import {
+  AuthLoginComMfaSchema,
+  type AuthSignUpRuralInput,
+  AuthSignUpRuralSchema,
+  type OnboardingCreateInput,
+  type PerfilProdutivoFazenda,
+  formatarCpfCnpjMascara,
+  validarDocumentoCpfCnpj,
+} from '@olho/shared';
 import {
   FOTOS,
   UFS_BRASIL,
@@ -27,6 +38,7 @@ export interface AuthPageProps {
   erro: string | null;
   modoInicial?: ModoAutenticacao;
   onConcluir: (dados: OnboardingCreateInput, tokenJaAutenticado?: string) => Promise<void>;
+  onSignUpRural?: (dados: AuthSignUpRuralInput) => Promise<void>;
   onSolicitarOtp: (identificador: string) => Promise<{ devOtpPreview?: string }>;
   onVerificarOtp: (input: {
     identificador: string;
@@ -35,7 +47,15 @@ export interface AuthPageProps {
   onLoginSenha: (input: {
     identificador: string;
     senha: string;
-  }) => Promise<{ accessToken: string }>;
+    codigoTotp?: string;
+  }) => Promise<{
+    accessToken?: string;
+    role?: 'user' | 'super_admin';
+    jaRedirecionadoOuCarregado?: boolean;
+    mfaRequired?: boolean;
+    factorId?: string;
+    message?: string;
+  }>;
   onVoltarHome: () => void;
   onAbrirPrivacidade: () => void;
   onEntrarDemo: () => Promise<void>;
@@ -54,8 +74,9 @@ const PERFIS: Array<{
 export function AuthPage({
   carregando,
   erro,
-  modoInicial = 'otp',
+  modoInicial = 'senha',
   onConcluir,
+  onSignUpRural,
   onSolicitarOtp,
   onVerificarOtp,
   onLoginSenha,
@@ -74,17 +95,26 @@ export function AuthPage({
 
   const [senha, setSenha] = useState('');
   const [mostrarSenha, setMostrarSenha] = useState(false);
+  const [mfaDesafioAtivo, setMfaDesafioAtivo] = useState(false);
+  const [codigoTotpLogin, setCodigoTotpLogin] = useState('');
 
-  const [nomePropriedade, setNomePropriedade] = useState('Fazenda Boa Esperança');
+  // Campos de Cadastro Funcional (Sign Up com Zod)
+  const [nomeProdutor, setNomeProdutor] = useState('');
+  const [cpfCnpj, setCpfCnpj] = useState('');
+  const [emailCadastro, setEmailCadastro] = useState('');
+  const [senhaCadastro, setSenhaCadastro] = useState('');
+  const [mostrarSenhaCadastro, setMostrarSenhaCadastro] = useState(false);
+  const [nomePropriedade, setNomePropriedade] = useState('');
   const [municipio, setMunicipio] = useState('Araguaína');
   const [uf, setUf] = useState('TO');
   const [perfil, setPerfil] = useState<PerfilProdutivoFazenda>('misto');
   const [tipoExploracao, setTipoExploracao] = useState<'individual' | 'condominio'>('individual');
   const [participacaoTitularPct, setParticipacaoTitularPct] = useState('100');
   const [nomeSocio, setNomeSocio] = useState('Sócio Familiar 2');
-  const [cpfSocio, setCpfSocio] = useState('22233344455');
+  const [cpfSocio, setCpfSocio] = useState('52998224725');
 
   const [aceitouTermosLgpd, setAceitouTermosLgpd] = useState(true);
+  const [allowSupportAccess, setAllowSupportAccess] = useState(true);
   const [aceitouComunicacoes, setAceitouComunicacoes] = useState(false);
   const [erroLocal, setErroLocal] = useState<string | null>(null);
   const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
@@ -100,15 +130,20 @@ export function AuthPage({
         ? 100
         : Math.min(99, Math.max(1, Number(participacaoTitularPct) || 50));
     const pctSocio = Number((100 - pctTitular).toFixed(2));
+    const nomeFazendaFinal = criarFazendaModelo
+      ? 'Fazenda Vida Nova'
+      : nomePropriedade.trim() || 'Fazenda Boa Esperança';
 
     return {
-      nomeTenant: criarFazendaModelo ? 'Fazenda Vida Nova' : nomePropriedade.trim(),
-      nomePropriedade: criarFazendaModelo ? 'Fazenda Vida Nova' : nomePropriedade.trim(),
+      nomeTenant: nomeFazendaFinal,
+      nomePropriedade: nomeFazendaFinal,
       municipio: criarFazendaModelo ? 'Araguaína' : municipio.trim() || undefined,
       uf: criarFazendaModelo ? 'TO' : uf,
       perfilProdutivo: criarFazendaModelo ? 'misto' : perfil,
       modoInterface: 'completo',
       criarFazendaModelo,
+      cpfCnpjTitular: cpfCnpj.replace(/\D/g, '') || undefined,
+      allowSupportAccess,
       tipoExploracao: criarFazendaModelo ? 'individual' : tipoExploracao,
       participacaoTitularPct: criarFazendaModelo ? 100 : pctTitular,
       participantesExploracao:
@@ -182,7 +217,7 @@ export function AuthPage({
         codigoOtp: codigoLimpo,
       });
       gravarConsentimentoTitular();
-      await onConcluir(montarPayloadPadrao(true), accessToken);
+      await onConcluir(montarPayloadPadrao(false), accessToken);
     } catch (err) {
       setErroLocal(err instanceof Error ? err.message : 'Código inválido ou expirado.');
     }
@@ -195,17 +230,41 @@ export function AuthPage({
       setErroLocal('Marque a confirmação de segurança e LGPD para entrar.');
       return;
     }
-    if (identificador.trim().length < 3 || senha.length < 4) {
-      setErroLocal('Informe seu e-mail ou celular e sua senha.');
+
+    const validacao = AuthLoginComMfaSchema.safeParse({
+      email: identificador.trim(),
+      senha,
+      codigoTotp: mfaDesafioAtivo ? codigoTotpLogin.replace(/\D/g, '') : undefined,
+    });
+
+    if (!validacao.success) {
+      setErroLocal(
+        validacao.error.issues[0]?.message ?? 'Verifique seu e-mail e sua senha para entrar.',
+      );
       return;
     }
+
     try {
-      const { accessToken } = await onLoginSenha({
-        identificador: identificador.trim(),
-        senha,
+      const res = await onLoginSenha({
+        identificador: validacao.data.email,
+        senha: validacao.data.senha,
+        codigoTotp: validacao.data.codigoTotp,
       });
-      gravarConsentimentoTitular();
-      await onConcluir(montarPayloadPadrao(true), accessToken);
+
+      if (res.mfaRequired) {
+        setMfaDesafioAtivo(true);
+        return;
+      }
+
+      if (res.jaRedirecionadoOuCarregado) {
+        gravarConsentimentoTitular();
+        return;
+      }
+
+      if (res.accessToken) {
+        gravarConsentimentoTitular();
+        await onConcluir(montarPayloadPadrao(false), res.accessToken);
+      }
     } catch (err) {
       setErroLocal(err instanceof Error ? err.message : 'Credenciais inválidas.');
     }
@@ -214,18 +273,66 @@ export function AuthPage({
   async function handleCadastrarFazenda(e: React.FormEvent) {
     e.preventDefault();
     setErroLocal(null);
-    if (!aceitouTermosLgpd) {
+
+    const pctTitular =
+      tipoExploracao === 'individual'
+        ? 100
+        : Math.min(99, Math.max(1, Number(participacaoTitularPct) || 50));
+    const pctSocio = Number((100 - pctTitular).toFixed(2));
+    const ehEmailContaMestre =
+      emailCadastro.trim().toLowerCase() === 'caduribeiro2002@gmail.com';
+
+    const validacao = AuthSignUpRuralSchema.safeParse({
+      nomeProdutor:
+        nomeProdutor.trim() ||
+        (ehEmailContaMestre ? 'Carlos Eduardo Cardoso de Oliveira' : ''),
+      cpfCnpj: cpfCnpj.trim() || (ehEmailContaMestre ? '52998224725' : ''),
+      nomePropriedade:
+        nomePropriedade.trim() ||
+        (ehEmailContaMestre ? 'Administração Central OLHO' : ''),
+      email: emailCadastro,
+      senha: senhaCadastro,
+      uf,
+      municipio: municipio.trim() || undefined,
+      perfilProdutivo: perfil,
+      tipoExploracao,
+      participacaoTitularPct: pctTitular,
+      participantesExploracao:
+        tipoExploracao === 'condominio'
+          ? [
+              {
+                cpfCnpj: cpfSocio,
+                nomeRazaoSocial: nomeSocio.trim() || 'Sócio 2',
+                tipoVinculo: 'condomino',
+                percentual: pctSocio,
+              },
+            ]
+          : [],
+      aceitouTermosLgpd,
+      allowSupportAccess,
+      criarFazendaModelo: false,
+    });
+
+    if (!validacao.success) {
+      const primeiraIssue = validacao.error.issues[0];
       setErroLocal(
-        'Para criar sua fazenda, confirme a leitura dos Termos de Uso e da Política de Privacidade (LGPD).',
+        primeiraIssue?.message ?? 'Verifique os campos obrigatórios do cadastro da propriedade.',
       );
       return;
     }
-    if (nomePropriedade.trim().length < 2) {
-      setErroLocal('Informe o nome da sua fazenda.');
-      return;
+
+    try {
+      gravarConsentimentoTitular();
+      if (onSignUpRural) {
+        await onSignUpRural(validacao.data);
+        return;
+      }
+      await onConcluir(montarPayloadPadrao(false));
+    } catch (err) {
+      setErroLocal(
+        err instanceof Error ? err.message : 'Não foi possível concluir o cadastro agora.',
+      );
     }
-    gravarConsentimentoTitular();
-    await onConcluir(montarPayloadPadrao(false));
   }
 
   async function handleEntrarDemoComConsentimento() {
@@ -238,25 +345,40 @@ export function AuthPage({
     await onEntrarDemo();
   }
 
+  const requisitosSenha = [
+    { ok: senhaCadastro.length >= 8, rotulo: '8+ caracteres' },
+    { ok: /[A-Z]/.test(senhaCadastro), rotulo: '1 maiúscula' },
+    { ok: /[a-z]/.test(senhaCadastro), rotulo: '1 minúscula' },
+    { ok: /[0-9]/.test(senhaCadastro), rotulo: '1 número' },
+    { ok: /[^A-Za-z0-9]/.test(senhaCadastro), rotulo: '1 símbolo (@#!$)' },
+  ];
+
+  const docLimpo = cpfCnpj.replace(/\D/g, '');
+  const docValido = docLimpo.length > 0 && validarDocumentoCpfCnpj(docLimpo);
+
   const mensagemErro = erroLocal ?? erro;
 
   const tituloPrincipal =
     modo === 'otp'
-      ? 'Acesse sua fazenda'
+      ? 'Código de acesso rápido (6 dígitos)'
       : modo === 'senha'
-        ? 'Entrar com e-mail e senha'
-        : 'Cadastrar nova fazenda';
+        ? mfaDesafioAtivo
+          ? 'Confirmação em 2 Etapas (2FA)'
+          : 'Entrar na sua conta'
+        : 'Criar nova conta (14 dias grátis)';
 
   const subtituloPrincipal =
     modo === 'otp'
       ? 'Use o código enviado ao seu celular ou abra a Fazenda Vida Nova para explorar o painel.'
       : modo === 'senha'
-        ? 'Acesso direto para proprietário titular ou contador.'
-        : 'Configure sua propriedade em menos de 1 minuto.';
+        ? mfaDesafioAtivo
+          ? 'Abra o App Autenticador no celular (funciona mesmo sem sinal de operadora/SMS) e digite os 6 números.'
+          : 'Acesso direto para proprietário titular, contador ou Painel da Conta Mestre.'
+        : 'Sua fazenda começa 100% zerada e pronta para uso real, com 14 dias de avaliação completa.';
 
   return (
     <div className="au">
-      {/* COLUNA ESQUERDA: Pôr do Sol no Pasto + Marca OLHO + Subtítulo Gestão Rural (Sem hífen) */}
+      {/* COLUNA ESQUERDA: Pôr do Sol no Pasto + Marca OLHO + Subtítulo Gestão Rural */}
       <aside className="au-side" aria-label="Segurança e identidade OLHO">
         <img
           src={FOTOS.login.src}
@@ -290,14 +412,104 @@ export function AuthPage({
 
           <div className="au-selo">
             <ShieldCheck size={20} aria-hidden="true" />
-            <span>Conexão criptografada (AES-256) • Dados isolados por fazenda</span>
+            <span>Conexão criptografada (AES-256) • 2FA TOTP Offline • Dados isolados por fazenda</span>
           </div>
         </div>
       </aside>
 
-      {/* COLUNA DIREITA: Acesso limpo sem repetição de textos */}
+      {/* COLUNA DIREITA */}
       <main className="au-main">
         <div className="au-card">
+          {/* ABAS TÁTEIS PRINCIPAIS: ENTRAR NA CONTA vs CRIAR NOVA CONTA */}
+          <div
+            role="tablist"
+            aria-label="Escolha entre entrar na conta ou criar nova conta"
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: '0.5rem',
+              padding: '0.35rem',
+              background: 'var(--st-surface-warm, #EFECE4)',
+              border: '1.5px solid var(--st-border-strong, #C8C4B8)',
+              borderRadius: '10px',
+              marginBottom: '1.25rem',
+            }}
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={modo === 'senha' || modo === 'otp'}
+              onClick={() => {
+                setErroLocal(null);
+                setMfaDesafioAtivo(false);
+                setModo('senha');
+              }}
+              style={{
+                minHeight: '50px',
+                borderRadius: '7px',
+                border:
+                  modo === 'senha' || modo === 'otp'
+                    ? '1.5px solid var(--st-forest, #1B5E20)'
+                    : '1.5px solid transparent',
+                background:
+                  modo === 'senha' || modo === 'otp'
+                    ? 'var(--st-forest, #1B5E20)'
+                    : 'transparent',
+                color:
+                  modo === 'senha' || modo === 'otp'
+                    ? '#FFFFFF'
+                    : 'var(--st-ink, #161A16)',
+                fontWeight: 800,
+                fontSize: '0.95rem',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '0.45rem',
+              }}
+            >
+              <KeyRound size={17} aria-hidden="true" />
+              <span>Entrar na Conta</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={modo === 'cadastro'}
+              onClick={() => {
+                setErroLocal(null);
+                setMfaDesafioAtivo(false);
+                setModo('cadastro');
+              }}
+              style={{
+                minHeight: '50px',
+                borderRadius: '7px',
+                border:
+                  modo === 'cadastro'
+                    ? '1.5px solid var(--st-forest, #1B5E20)'
+                    : '1.5px solid transparent',
+                background:
+                  modo === 'cadastro'
+                    ? 'var(--st-forest, #1B5E20)'
+                    : 'transparent',
+                color:
+                  modo === 'cadastro'
+                    ? '#FFFFFF'
+                    : 'var(--st-ink, #161A16)',
+                fontWeight: 800,
+                fontSize: '0.95rem',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '0.45rem',
+              }}
+            >
+              <Tractor size={17} aria-hidden="true" />
+              <span>Criar Nova Conta</span>
+            </button>
+          </div>
+
           <header className="au-header">
             <h1>{tituloPrincipal}</h1>
             <p className="au-sub">{subtituloPrincipal}</p>
@@ -360,7 +572,7 @@ export function AuthPage({
                   disabled={carregando || codigoOtp.replace(/\D/g, '').length !== 6}
                   className="au-btn-demo"
                   style={{
-                    minHeight: '48px',
+                    minHeight: '52px',
                     opacity: codigoOtp.replace(/\D/g, '').length === 6 ? 1 : 0.65,
                     cursor: codigoOtp.replace(/\D/g, '').length === 6 ? 'pointer' : 'not-allowed',
                     background: 'var(--st-forest)',
@@ -396,7 +608,7 @@ export function AuthPage({
                   disabled={carregando}
                   className="au-btn-demo"
                   style={{
-                    minHeight: '48px',
+                    minHeight: '52px',
                     background: 'var(--st-surface-warm)',
                     border: '1.5px solid var(--st-border-strong)',
                     color: 'var(--st-ink)',
@@ -408,7 +620,9 @@ export function AuthPage({
                   }}
                 >
                   <Tractor size={18} aria-hidden="true" style={{ color: 'var(--st-forest)' }} />
-                  <span>{carregando ? 'Abrindo Fazenda...' : 'Abrir Fazenda Vida Nova (Demonstração)'}</span>
+                  <span>
+                    {carregando ? 'Abrindo Fazenda...' : 'Abrir Fazenda Vida Nova (Demonstração)'}
+                  </span>
                 </button>
 
                 <div className="au-check-lgpd">
@@ -461,14 +675,25 @@ export function AuthPage({
                 )}
 
                 <nav className="au-switcher" aria-label="Outras formas de acesso">
-                  <button type="button" onClick={() => setModo('senha')} className="au-quiet-link">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setErroLocal(null);
+                      setMfaDesafioAtivo(false);
+                      setModo('senha');
+                    }}
+                    className="au-quiet-link"
+                  >
                     <KeyRound size={14} aria-hidden="true" />
                     <span>E-mail e senha</span>
                   </button>
                   <span aria-hidden="true">·</span>
                   <button
                     type="button"
-                    onClick={() => setModo('cadastro')}
+                    onClick={() => {
+                      setErroLocal(null);
+                      setModo('cadastro');
+                    }}
                     className="au-quiet-link"
                   >
                     <span>Criar nova fazenda</span>
@@ -480,47 +705,126 @@ export function AuthPage({
 
           {modo === 'senha' ? (
             <form onSubmit={handleEntrarComSenha} className="au-form" noValidate>
-              <div className="st-field">
-                <label htmlFor="login-id">E-mail ou celular</label>
-                <input
-                  id="login-id"
-                  type="text"
-                  autoComplete="username"
-                  value={identificador}
-                  onChange={(e) => setIdentificador(e.target.value)}
-                  placeholder="joao@fazenda.agro"
-                  className="st-input"
-                  required
-                />
-              </div>
+              {!mfaDesafioAtivo ? (
+                <>
+                  <div className="st-field">
+                    <label htmlFor="login-id">E-mail cadastrado</label>
+                    <input
+                      id="login-id"
+                      type="email"
+                      autoComplete="username"
+                      value={identificador}
+                      onChange={(e) => setIdentificador(e.target.value)}
+                      placeholder="joao@fazenda.agro"
+                      className="st-input"
+                      required
+                    />
+                  </div>
 
-              <div className="st-field">
-                <label htmlFor="login-senha">Senha</label>
-                <div className="au-senha">
-                  <input
-                    id="login-senha"
-                    type={mostrarSenha ? 'text' : 'password'}
-                    autoComplete="current-password"
-                    value={senha}
-                    onChange={(e) => setSenha(e.target.value)}
-                    placeholder="Sua senha"
-                    className="st-input"
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setMostrarSenha((v) => !v)}
-                    className="st-icon-btn"
-                    aria-label={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
-                  >
-                    {mostrarSenha ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
+                  <div className="st-field">
+                    <label htmlFor="login-senha">Senha</label>
+                    <div className="au-senha">
+                      <input
+                        id="login-senha"
+                        type={mostrarSenha ? 'text' : 'password'}
+                        autoComplete="current-password"
+                        value={senha}
+                        onChange={(e) => setSenha(e.target.value)}
+                        placeholder="Sua senha"
+                        className="st-input"
+                        required
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setMostrarSenha((v) => !v)}
+                        className="st-icon-btn"
+                        aria-label={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
+                      >
+                        {mostrarSenha ? <EyeOff size={18} /> : <Eye size={18} />}
+                      </button>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div className="st-conta" style={{ display: 'grid', gap: '0.75rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <Smartphone size={20} color="#1B5E20" aria-hidden="true" />
+                    <strong>Autenticador 2FA (TOTP Offline)</strong>
+                  </div>
+                  <p style={{ fontSize: '0.88rem', color: 'var(--st-ink-soft)', margin: 0 }}>
+                    Sua conta está protegida com verificação em duas etapas. Digite os 6 dígitos do
+                    Google Authenticator, Authy ou Microsoft Authenticator:
+                  </p>
+                  <div className="st-field">
+                    <label htmlFor="login-totp-code">Código de 6 dígitos do autenticador</label>
+                    <input
+                      id="login-totp-code"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={6}
+                      value={codigoTotpLogin}
+                      onChange={(e) =>
+                        setCodigoTotpLogin(e.target.value.replace(/\D/g, '').slice(0, 6))
+                      }
+                      placeholder="000000"
+                      className="st-input tabular"
+                      style={{ fontSize: '1.25rem', letterSpacing: '0.2em', fontWeight: 700 }}
+                      required
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
 
-              <button type="submit" disabled={carregando} className="au-btn-demo">
-                {carregando ? 'Entrando...' : 'Entrar na fazenda'}
+              <button
+                type="submit"
+                disabled={carregando}
+                className="au-btn-demo"
+                style={{ minHeight: '52px' }}
+              >
+                {carregando
+                  ? 'Autenticando...'
+                  : mfaDesafioAtivo
+                    ? 'Confirmar 2FA e Entrar'
+                    : identificador.trim().toLowerCase() === 'caduribeiro2002@gmail.com'
+                      ? 'Entrar no Painel da Conta Mestre (/admin)'
+                      : 'Entrar na minha conta'}
               </button>
+
+              {!mfaDesafioAtivo ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setErroLocal(null);
+                    setMfaDesafioAtivo(false);
+                    setModo('cadastro');
+                  }}
+                  disabled={carregando}
+                  className="au-btn-demo"
+                  style={{
+                    minHeight: '50px',
+                    background: 'var(--st-surface-warm)',
+                    border: '1.5px solid var(--st-border-strong)',
+                    color: 'var(--st-ink)',
+                    fontWeight: 700,
+                  }}
+                >
+                  Criar Nova Conta (Fazenda Zerada • 14 Dias Grátis)
+                </button>
+              ) : null}
+
+              {mfaDesafioAtivo ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMfaDesafioAtivo(false);
+                    setCodigoTotpLogin('');
+                  }}
+                  className="st-btn st-btn-ghost st-btn-block"
+                >
+                  Voltar para e-mail e senha
+                </button>
+              ) : null}
 
               <div className="au-check-lgpd">
                 <input
@@ -538,16 +842,24 @@ export function AuthPage({
               </div>
 
               <nav className="au-switcher" aria-label="Outras formas de acesso">
-                <button type="button" onClick={() => setModo('otp')} className="au-quiet-link">
-                  Voltar ao código de 6 dígitos
+                <button
+                  type="button"
+                  onClick={() => {
+                    setErroLocal(null);
+                    setMfaDesafioAtivo(false);
+                    setModo('otp');
+                  }}
+                  className="au-quiet-link"
+                >
+                  Entrar com código de 6 dígitos
                 </button>
                 <span aria-hidden="true">·</span>
                 <button
                   type="button"
-                  onClick={() => setModo('cadastro')}
+                  onClick={() => void handleEntrarDemoComConsentimento()}
                   className="au-quiet-link"
                 >
-                  Criar nova fazenda
+                  Testar Fazenda Modelo (Demonstração)
                 </button>
               </nav>
             </form>
@@ -555,8 +867,70 @@ export function AuthPage({
 
           {modo === 'cadastro' ? (
             <form onSubmit={handleCadastrarFazenda} className="au-form" noValidate>
+              <div className="au-duas-colunas">
+                <div className="st-field">
+                  <label htmlFor="cad-produtor">Seu nome completo</label>
+                  <input
+                    id="cad-produtor"
+                    type="text"
+                    autoComplete="name"
+                    value={nomeProdutor}
+                    onChange={(e) => setNomeProdutor(e.target.value)}
+                    placeholder="Ex.: João Batista Ribeiro"
+                    className="st-input"
+                    required
+                  />
+                </div>
+
+                <div className="st-field">
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: '0.35rem',
+                    }}
+                  >
+                    <label htmlFor="cad-cpf-cnpj">CPF ou CNPJ do titular</label>
+                    <button
+                      type="button"
+                      onClick={() => setCpfCnpj(formatarCpfCnpjMascara('52998224725'))}
+                      className="au-quiet-link"
+                      style={{ fontSize: '0.75rem' }}
+                      title="Preenche um CPF matematicamente válido para teste rápido"
+                    >
+                      Usar CPF exemplo
+                    </button>
+                  </div>
+                  <input
+                    id="cad-cpf-cnpj"
+                    type="text"
+                    inputMode="numeric"
+                    value={cpfCnpj}
+                    onChange={(e) => setCpfCnpj(formatarCpfCnpjMascara(e.target.value))}
+                    placeholder="000.000.000-00 ou 00.000.000/0000-00"
+                    className="st-input tabular"
+                    required
+                  />
+                  {docLimpo.length > 0 ? (
+                    <small
+                      className="tabular"
+                      style={{
+                        color: docValido ? '#15803D' : '#B45309',
+                        fontWeight: 600,
+                        fontSize: '0.76rem',
+                      }}
+                    >
+                      {docValido
+                        ? `✓ ${docLimpo.length === 11 ? 'CPF' : 'CNPJ'} validado (dígitos verificadores OK)`
+                        : 'Digite os 11 dígitos do CPF ou 14 do CNPJ'}
+                    </small>
+                  ) : null}
+                </div>
+              </div>
+
               <div className="st-field">
-                <label htmlFor="cad-nome">Nome da fazenda ou propriedade</label>
+                <label htmlFor="cad-nome">Nome da propriedade rural</label>
                 <input
                   id="cad-nome"
                   type="text"
@@ -566,6 +940,81 @@ export function AuthPage({
                   className="st-input"
                   required
                 />
+              </div>
+
+              <div className="au-duas-colunas">
+                <div className="st-field">
+                  <label htmlFor="cad-email">E-mail de acesso</label>
+                  <input
+                    id="cad-email"
+                    type="email"
+                    autoComplete="email"
+                    value={emailCadastro}
+                    onChange={(e) => setEmailCadastro(e.target.value)}
+                    placeholder="produtor@fazenda.com.br"
+                    className="st-input"
+                    required
+                  />
+                </div>
+
+                <div className="st-field">
+                  <label htmlFor="cad-senha-forte">Senha forte</label>
+                  <div className="au-senha">
+                    <input
+                      id="cad-senha-forte"
+                      type={mostrarSenhaCadastro ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      value={senhaCadastro}
+                      onChange={(e) => setSenhaCadastro(e.target.value)}
+                      placeholder="Mín. 8 dígitos (Ex.: Agro@2026)"
+                      className="st-input"
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setMostrarSenhaCadastro((v) => !v)}
+                      className="st-icon-btn"
+                      aria-label={mostrarSenhaCadastro ? 'Ocultar senha' : 'Mostrar senha'}
+                    >
+                      {mostrarSenhaCadastro ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Indicador tátil de força da senha */}
+              <div
+                aria-label="Requisitos de segurança da senha"
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '0.4rem',
+                  padding: '0.5rem 0.65rem',
+                  background: 'var(--st-surface-warm)',
+                  border: '1px solid var(--st-border)',
+                  borderRadius: '6px',
+                }}
+              >
+                {requisitosSenha.map((req) => (
+                  <span
+                    key={req.rotulo}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.25rem',
+                      fontSize: '0.75rem',
+                      fontWeight: 700,
+                      padding: '0.15rem 0.45rem',
+                      borderRadius: '4px',
+                      background: req.ok ? '#DCFCE7' : '#F3F2EC',
+                      color: req.ok ? '#166534' : '#444C44',
+                      border: `1px solid ${req.ok ? '#86EFAC' : '#DCD9CE'}`,
+                    }}
+                  >
+                    {req.ok ? <Check size={12} aria-hidden="true" /> : <Lock size={11} aria-hidden="true" />}
+                    <span>{req.rotulo}</span>
+                  </span>
+                ))}
               </div>
 
               <div className="au-duas-colunas">
@@ -706,6 +1155,19 @@ export function AuthPage({
 
                 <div className="st-check">
                   <input
+                    id="cad-suporte-lgpd"
+                    type="checkbox"
+                    checked={allowSupportAccess}
+                    onChange={(e) => setAllowSupportAccess(e.target.checked)}
+                  />
+                  <label htmlFor="cad-suporte-lgpd">
+                    Autorizo suporte técnico assistido mediante registro auditado (revogável a
+                    qualquer momento na gaveta LGPD).
+                  </label>
+                </div>
+
+                <div className="st-check">
+                  <input
                     id="cad-avisos"
                     type="checkbox"
                     checked={aceitouComunicacoes}
@@ -718,13 +1180,27 @@ export function AuthPage({
                 </div>
               </div>
 
-              <button type="submit" disabled={carregando} className="au-btn-demo">
-                {carregando ? 'Preparando fazenda...' : 'Criar e Abrir Minha Fazenda'}
+              <button
+                type="submit"
+                disabled={carregando}
+                className="au-btn-demo"
+                style={{ minHeight: '54px' }}
+              >
+                {carregando
+                  ? 'Preparando fazenda e período gratuito...'
+                  : 'Criar Minha Fazenda (14 Dias Grátis)'}
               </button>
 
               <nav className="au-switcher" aria-label="Outras formas de acesso">
-                <button type="button" onClick={() => setModo('otp')} className="au-quiet-link">
-                  Voltar ao código de 6 dígitos
+                <button
+                  type="button"
+                  onClick={() => {
+                    setErroLocal(null);
+                    setModo('senha');
+                  }}
+                  className="au-quiet-link"
+                >
+                  Já tenho conta (Entrar)
                 </button>
                 <span aria-hidden="true">·</span>
                 <button

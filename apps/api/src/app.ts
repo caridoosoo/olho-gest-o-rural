@@ -22,6 +22,7 @@ import { SupabaseOlhoRepository } from './repositories/supabase-olho.repository.
 import { registerEtapa6Routes } from './routes/etapa6.routes.js';
 import { registerEtapa7Routes } from './routes/etapa7.routes.js';
 import { registerEtapa8Routes } from './routes/etapa8.routes.js';
+import { registerEtapa9LaunchRoutes } from './routes/etapa9-launch.routes.js';
 import { registerFinanceiroRoutes } from './routes/financeiro.routes.js';
 import { registerFiscalRoutes } from './routes/fiscal.routes.js';
 import { registerOnboardingRoutes } from './routes/onboarding.routes.js';
@@ -31,6 +32,8 @@ export interface BuildOlhoApiOptions {
   authVerifier?: AuthVerifierPort;
   webhookSecret?: string;
   whatsappWebhookSecret?: string;
+  mpAccessToken?: string;
+  mpWebhookSecret?: string;
   inboundDomain?: string;
   authRateLimitOptions?: AuthRateLimitOptions;
 }
@@ -40,12 +43,12 @@ function resolveDefaultDependencies(): {
   authVerifier: AuthVerifierPort;
   storageMode: 'supabase' | 'in_memory_fallback';
 } {
-  const url = process.env.SUPABASE_URL ?? '';
-  const anon = process.env.SUPABASE_ANON_KEY ?? '';
-  const service = process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
+  const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+  const anon = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+  const service = process.env.SUPABASE_SERVICE_ROLE_KEY || anon;
   const isRealSupabase =
-    Boolean(url && anon && service) &&
-    !/seu-project-ref|sua-anon|sua-service/i.test(`${url}:${anon}:${service}`);
+    Boolean(url && anon) &&
+    !/seu-project-ref|sua-anon/i.test(`${url}:${anon}`);
 
   if (isRealSupabase) {
     return {
@@ -57,7 +60,7 @@ function resolveDefaultDependencies(): {
       authVerifier: new SupabaseJwtAuthVerifier({
         supabaseUrl: url,
         supabaseAnonKey: anon,
-        serviceRoleKey: service,
+        serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || undefined,
       }),
       storageMode: 'supabase',
     };
@@ -93,6 +96,16 @@ export async function buildOlhoApiApp(
     options.whatsappWebhookSecret ??
     process.env.WHATSAPP_WEBHOOK_SECRET ??
     'dev-only-whatsapp-secret-change-me';
+  const mpAccessToken =
+    options.mpAccessToken ??
+    process.env.MP_ACCESS_TOKEN ??
+    process.env.MERCADOPAGO_ACCESS_TOKEN ??
+    '';
+  const mpWebhookSecret =
+    options.mpWebhookSecret ??
+    process.env.MP_WEBHOOK_SECRET ??
+    process.env.MERCADOPAGO_WEBHOOK_SECRET ??
+    'dev-only-mp-webhook-secret-change-me';
   const inboundDomain =
     options.inboundDomain ?? process.env.INBOUND_EMAIL_DOMAIN ?? 'notas.olho.agro';
 
@@ -104,6 +117,21 @@ export async function buildOlhoApiApp(
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
   registerRawBodyParser(app);
+
+  // Propaga cabeçalho explícito de Impersonation (`x-impersonate-tenant-id`) para o verificador
+  app.addHook('onRequest', async (req) => {
+    const impTenant = req.headers['x-impersonate-tenant-id'];
+    const auth = req.headers.authorization;
+    if (
+      typeof impTenant === 'string' &&
+      impTenant.trim() &&
+      typeof auth === 'string' &&
+      auth.startsWith('Bearer ') &&
+      !auth.includes('::impersonate::')
+    ) {
+      req.headers.authorization = `${auth.trim()}::impersonate::${impTenant.trim()}`;
+    }
+  });
 
   // Headers de segurança HTTP em todas as respostas
   app.addHook('onSend', async (_req, reply, payload) => {
@@ -245,6 +273,15 @@ export async function buildOlhoApiApp(
   await registerEtapa8Routes(app, {
     repository,
     authVerifier,
+  });
+  await registerEtapa9LaunchRoutes(app, {
+    repository,
+    authVerifier,
+    storageMode: defaults.storageMode,
+    inboundDomain,
+    mpAccessToken,
+    mpWebhookSecret,
+    authRateLimitOptions: options.authRateLimitOptions,
   });
 
   return app;

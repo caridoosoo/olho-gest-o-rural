@@ -1,0 +1,14 @@
+# Ignore agent toolkits, local builds, and docs during Vercel CLI upload
+.agent/
+.agents/
+.git/
+.turbo/
+node_modules/
+apps/*/.next/
+apps/*/dist/
+packages/*/dist/
+supabase/
+scripts/
+*.md
+*.tsbuildinfo
+.env*

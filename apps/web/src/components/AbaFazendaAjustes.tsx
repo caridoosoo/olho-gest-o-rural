@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Check,
+  Copy,
   Download,
   Eye,
   EyeOff,
@@ -12,9 +13,11 @@ import {
   Mail,
   MessageSquare,
   Package,
+  QrCode,
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
+  Smartphone,
   Trash2,
 } from 'lucide-react';
 import type {
@@ -39,6 +42,7 @@ import {
 } from '../lib/studio-content';
 import type {
   InsumoEstoqueView,
+  MfaEnrollmentChallengeView,
   PropriedadeView,
   SincronizarSefazDfeResultView,
   StatusFiscalPropriedadeView,
@@ -50,11 +54,15 @@ interface AbaFazendaAjustesProps {
   itensEstoqueSombra: InsumoEstoqueView[];
   statusFiscal: StatusFiscalPropriedadeView | null;
   modoSomenteLeituraContador: boolean;
+  mfaEnabled?: boolean;
+  mfaFactorIdAtivo?: string | null;
+  allowSupportAccess?: boolean;
   onMudarEscalaVisual: (nova: 'normal' | 'grande' | 'extra_grande') => void;
   onAtualizarConfig: (input: {
     perfilProdutivo?: PerfilProdutivoFazenda;
     estoqueAtivo?: boolean;
     concluirConferenciaInicialEstoque?: boolean;
+    allowSupportAccess?: boolean;
   }) => Promise<void>;
   onGerarPfxDemo: (input: {
     documentoTitular: string;
@@ -67,6 +75,10 @@ interface AbaFazendaAjustesProps {
   onTrocarFazendaOuSair: () => Promise<void>;
   onExportarDadosLgpd?: () => void;
   onAbrirPrivacidade?: () => void;
+  onIniciarMfaTotp?: () => Promise<MfaEnrollmentChallengeView>;
+  onVerificarMfaTotp?: (input: { factorId: string; codigoTotp: string }) => Promise<void>;
+  onDesativarMfaTotp?: (factorId: string) => Promise<void>;
+  onAlterarAllowSupportAccess?: (permitir: boolean) => Promise<void>;
 }
 
 export function AbaFazendaAjustes({
@@ -75,6 +87,9 @@ export function AbaFazendaAjustes({
   itensEstoqueSombra,
   statusFiscal,
   modoSomenteLeituraContador,
+  mfaEnabled = false,
+  mfaFactorIdAtivo = null,
+  allowSupportAccess = true,
   onMudarEscalaVisual,
   onAtualizarConfig,
   onGerarPfxDemo,
@@ -85,6 +100,10 @@ export function AbaFazendaAjustes({
   onTrocarFazendaOuSair,
   onExportarDadosLgpd,
   onAbrirPrivacidade,
+  onIniciarMfaTotp,
+  onVerificarMfaTotp,
+  onDesativarMfaTotp,
+  onAlterarAllowSupportAccess,
 }: AbaFazendaAjustesProps) {
   const [limpando, setLimpando] = useState(false);
   const [confirmarLimpeza, setConfirmarLimpeza] = useState(false);
@@ -106,6 +125,13 @@ export function AbaFazendaAjustes({
   const [consentimento, setConsentimento] = useState<RegistroConsentimento | null>(null);
   const [solicitacaoExclusao, setSolicitacaoExclusao] = useState<SolicitacaoExclusao | null>(null);
   const [confirmarExclusaoLgpd, setConfirmarExclusaoLgpd] = useState(false);
+  const [salvandoSuporteLgpd, setSalvandoSuporteLgpd] = useState(false);
+
+  // Estado 2FA (TOTP App Autenticador Offline-Friendly)
+  const [desafioMfa, setDesafioMfa] = useState<MfaEnrollmentChallengeView | null>(null);
+  const [codigoMfaInput, setCodigoMfaInput] = useState('');
+  const [carregandoMfa, setCarregandoMfa] = useState(false);
+  const [copiadoSegredoMfa, setCopiadoSegredoMfa] = useState(false);
 
   useEffect(() => {
     setConsentimento(lerConsentimento());
@@ -509,6 +535,224 @@ export function AbaFazendaAjustes({
         ) : null}
       </section>
 
+      {/* PAINEL 3.5 (12 COLUNAS): AUTENTICAÇÃO EM DUAS ETAPAS (2FA TOTP OFFLINE-FRIENDLY) */}
+      <section className="st-panel st-c12" aria-labelledby="seguranca-2fa-totp-titulo">
+        <header className="st-panel-head">
+          <div>
+            <h2 id="seguranca-2fa-totp-titulo">
+              Segurança da Cabine: Autenticação em Duas Etapas (2FA via App Autenticador)
+            </h2>
+            <span className="st-hint">
+              Ideal para propriedades com internet via satélite (Starlink) ou rádio sem sinal de
+              operadora para SMS • Compatível com Google Authenticator, Authy e Microsoft Authenticator
+            </span>
+          </div>
+
+          <span
+            className={`semaforo-badge ${
+              mfaEnabled ? 'semaforo-sincronizado' : 'semaforo-atencao'
+            }`}
+          >
+            <Smartphone size={15} aria-hidden="true" />
+            <span>
+              {mfaEnabled
+                ? '2FA TOTP Ativo (Protegido sem SMS)'
+                : '2FA Opcional Desativado'}
+            </span>
+          </span>
+        </header>
+
+        <div className="grid-2-responsive" style={{ alignItems: 'start' }}>
+          <div className="st-conta">
+            <strong>Por que usar App Autenticador na fazenda?</strong>
+            <span style={{ fontSize: '0.88rem', color: 'var(--st-ink-soft)', lineHeight: 1.5 }}>
+              Diferente do código por SMS (que falha quando o celular está conectado apenas no Wi-Fi
+              da sede ou antena rural), o App Autenticador gera os 6 números direto no seu aparelho,
+              100% offline.
+            </span>
+
+            {!modoSomenteLeituraContador ? (
+              <div className="st-linha-botoes" style={{ marginTop: '0.5rem' }}>
+                {!mfaEnabled && !desafioMfa && onIniciarMfaTotp ? (
+                  <button
+                    type="button"
+                    disabled={carregandoMfa}
+                    onClick={async () => {
+                      setCarregandoMfa(true);
+                      try {
+                        const ch = await onIniciarMfaTotp();
+                        setDesafioMfa(ch);
+                        if (ch.devCurrentCodePreview) {
+                          setCodigoMfaInput(ch.devCurrentCodePreview);
+                        }
+                      } finally {
+                        setCarregandoMfa(false);
+                      }
+                    }}
+                    className="st-btn st-btn-primary"
+                  >
+                    <QrCode size={18} aria-hidden="true" />
+                    <span>
+                      {carregandoMfa
+                        ? 'Gerando chave TOTP...'
+                        : 'Configurar App Autenticador (QR Code)'}
+                    </span>
+                  </button>
+                ) : null}
+
+                {mfaEnabled && mfaFactorIdAtivo && onDesativarMfaTotp ? (
+                  <button
+                    type="button"
+                    disabled={carregandoMfa}
+                    onClick={async () => {
+                      setCarregandoMfa(true);
+                      try {
+                        await onDesativarMfaTotp(mfaFactorIdAtivo);
+                        setDesafioMfa(null);
+                        setCodigoMfaInput('');
+                      } finally {
+                        setCarregandoMfa(false);
+                      }
+                    }}
+                    className="st-btn st-btn-ghost"
+                  >
+                    <span>{carregandoMfa ? 'Desativando...' : 'Desativar 2FA neste aparelho'}</span>
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+
+          <div className="st-conta">
+            {desafioMfa ? (
+              <div style={{ display: 'grid', gap: '0.85rem' }}>
+                <strong>1. Escaneie o QR Code ou copie a chave no seu App Autenticador</strong>
+                <div
+                  style={{
+                    display: 'flex',
+                    gap: '1rem',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <div
+                    style={{
+                      padding: '0.6rem',
+                      background: '#FFFFFF',
+                      border: '2px solid #161A16',
+                      borderRadius: '6px',
+                      display: 'inline-flex',
+                    }}
+                  >
+                    <img
+                      src={desafioMfa.qrCodeSvgDataUrl}
+                      alt="QR Code para configurar 2FA TOTP no App Autenticador"
+                      width={148}
+                      height={148}
+                    />
+                  </div>
+
+                  <div style={{ flex: 1, minWidth: '200px', display: 'grid', gap: '0.45rem' }}>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--st-ink-soft)' }}>
+                      Chave manual (caso não use a câmera):
+                    </span>
+                    <code
+                      className="tabular"
+                      style={{
+                        padding: '0.5rem 0.65rem',
+                        background: 'var(--st-surface-warm)',
+                        border: '1.5px solid var(--st-border-strong)',
+                        borderRadius: '6px',
+                        fontSize: '0.86rem',
+                        fontWeight: 700,
+                        wordBreak: 'break-all',
+                      }}
+                    >
+                      {desafioMfa.secret}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(desafioMfa.secret).catch(() => undefined);
+                        setCopiadoSegredoMfa(true);
+                        setTimeout(() => setCopiadoSegredoMfa(false), 2500);
+                      }}
+                      className="st-btn st-btn-ghost st-btn-sm"
+                    >
+                      <Copy size={15} aria-hidden="true" />
+                      <span>{copiadoSegredoMfa ? 'Chave copiada!' : 'Copiar chave secreta'}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid-2-responsive" style={{ alignItems: 'end' }}>
+                  <div className="st-field">
+                    <label htmlFor="mfa-totp-confirm-input">
+                      2. Digite o código de 6 dígitos do aplicativo
+                    </label>
+                    <input
+                      id="mfa-totp-confirm-input"
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={codigoMfaInput}
+                      onChange={(e) =>
+                        setCodigoMfaInput(e.target.value.replace(/\D/g, '').slice(0, 6))
+                      }
+                      placeholder="000000"
+                      className="st-input tabular"
+                      style={{ fontSize: '1.15rem', letterSpacing: '0.18em', fontWeight: 700 }}
+                    />
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={
+                      carregandoMfa ||
+                      codigoMfaInput.replace(/\D/g, '').length !== 6 ||
+                      !onVerificarMfaTotp
+                    }
+                    onClick={async () => {
+                      if (!onVerificarMfaTotp) return;
+                      setCarregandoMfa(true);
+                      try {
+                        await onVerificarMfaTotp({
+                          factorId: desafioMfa.factorId,
+                          codigoTotp: codigoMfaInput.replace(/\D/g, ''),
+                        });
+                        setDesafioMfa(null);
+                      } finally {
+                        setCarregandoMfa(false);
+                      }
+                    }}
+                    className="st-btn st-btn-primary"
+                  >
+                    <ShieldCheck size={18} aria-hidden="true" />
+                    <span>{carregandoMfa ? 'Ativando 2FA...' : 'Confirmar e Ativar 2FA'}</span>
+                  </button>
+                </div>
+              </div>
+            ) : mfaEnabled ? (
+              <div style={{ display: 'grid', gap: '0.45rem' }}>
+                <strong>Proteção em Duas Etapas Ativa</strong>
+                <span style={{ fontSize: '0.88rem', color: 'var(--st-ink-soft)', lineHeight: 1.5 }}>
+                  Todo novo acesso com senha exigirá o código de 6 dígitos do seu aplicativo
+                  autenticador (TOTP). Seus dados fiscais e bancários estão blindados.
+                </span>
+              </div>
+            ) : (
+              <div style={{ display: 'grid', gap: '0.45rem' }}>
+                <strong>Pronto para ativar em menos de 30 segundos</strong>
+                <span style={{ fontSize: '0.88rem', color: 'var(--st-ink-soft)', lineHeight: 1.5 }}>
+                  Clique em &ldquo;Configurar App Autenticador (QR Code)&rdquo; ao lado para gerar o
+                  código visual e vincular seu celular.
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
       {/* PAINEL 4 (12 COLUNAS): MEUS DADOS E PRIVACIDADE (LGPD — ART. 18) */}
       <section className="st-panel st-c12" aria-labelledby="lgpd-meus-dados-titulo">
         <header className="st-panel-head">
@@ -558,6 +802,48 @@ export function AbaFazendaAjustes({
                 <span>Baixar cópia completa dos meus dados (JSON)</span>
               </button>
             ) : null}
+
+            <div
+              style={{
+                marginTop: '0.75rem',
+                paddingTop: '0.75rem',
+                borderTop: '1px solid var(--st-border)',
+                display: 'grid',
+                gap: '0.45rem',
+              }}
+            >
+              <strong>Permissão de Suporte Técnico Remoto (LGPD)</strong>
+              <span style={{ fontSize: '0.84rem', color: 'var(--st-ink-soft)' }}>
+                {allowSupportAccess
+                  ? 'Liberado: o suporte técnico pode acessar mediante motivo auditado.'
+                  : 'Bloqueado: nem a Conta Mestre pode visualizar sua fazenda no modo suporte.'}
+              </span>
+              {!modoSomenteLeituraContador && onAlterarAllowSupportAccess ? (
+                <button
+                  type="button"
+                  disabled={salvandoSuporteLgpd}
+                  onClick={async () => {
+                    setSalvandoSuporteLgpd(true);
+                    try {
+                      await onAlterarAllowSupportAccess(!allowSupportAccess);
+                    } finally {
+                      setSalvandoSuporteLgpd(false);
+                    }
+                  }}
+                  className={`st-btn st-btn-sm ${
+                    allowSupportAccess ? 'st-btn-ghost' : 'st-btn-outline-dark'
+                  }`}
+                >
+                  <span>
+                    {salvandoSuporteLgpd
+                      ? 'Salvando...'
+                      : allowSupportAccess
+                        ? 'Bloquear acesso de suporte (LGPD)'
+                        : 'Autorizar acesso de suporte (LGPD)'}
+                  </span>
+                </button>
+              ) : null}
+            </div>
           </div>
 
           <div className="st-conta">

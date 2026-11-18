@@ -6,13 +6,86 @@ import type {
   MatchConciliacaoSugestao,
   ModoInterfaceFazenda,
   PerfilProdutivoFazenda,
+  PlanoAssinatura,
   StatusContratoBarter,
   StatusTriagemDocumento,
+  SubscriptionStatus,
   TipoCentroOperacional,
   TipoContaCaixa,
   TipoContratoBarter,
   TipoEventoRebanho,
+  UserRole,
 } from '@olho/shared';
+
+export interface SubscriptionView {
+  id: string;
+  tenantId: string;
+  planName: PlanoAssinatura;
+  status: SubscriptionStatus;
+  trialEndsAt: string;
+  currentPeriodEnd: string | null;
+  mpPreapprovalId: string | null;
+  daysRemaining: number;
+  isReadOnly: boolean;
+}
+
+export interface MfaFactorView {
+  factorId: string;
+  friendlyName: string;
+  status: 'unverified' | 'verified';
+  createdAt: string;
+}
+
+export interface MfaEnrollmentChallengeView {
+  factorId: string;
+  friendlyName: string;
+  secret: string;
+  otpauthUri: string;
+  qrCodeSvgDataUrl: string;
+  devCurrentCodePreview?: string;
+}
+
+export interface AdminAccountView {
+  tenantId: string;
+  propriedadeId: string;
+  nomeFazenda: string;
+  municipio: string | null;
+  uf: string;
+  nomeProdutor: string;
+  email: string;
+  cpfCnpj: string | null;
+  subscriptionStatus: SubscriptionStatus;
+  planName: PlanoAssinatura;
+  trialEndsAt: string;
+  daysRemaining: number;
+  allowSupportAccess: boolean;
+  createdAt: string;
+}
+
+export interface AdminAuditLogView {
+  id: string;
+  adminId: string;
+  adminEmail?: string;
+  targetUserId: string | null;
+  targetTenantId: string | null;
+  nomeFazenda?: string | null;
+  action: string;
+  reason: string;
+  ipAddress: string | null;
+  createdAt: string;
+}
+
+export interface ImpersonationBannerStateView {
+  auditLogId: string;
+  targetTenantId: string;
+  targetPropriedadeId: string;
+  nomeFazenda: string;
+  nomeProdutor: string;
+  emailProdutor: string;
+  adminAccessTokenBackup: string;
+  impersonatedAccessToken: string;
+  startedAt: string;
+}
 
 export interface PropriedadeView {
   id: string;
@@ -28,6 +101,8 @@ export interface PropriedadeView {
   modeloDemonstracao: boolean;
   estoqueAtivo: boolean;
   estoqueConferenciaInicialPendente: boolean;
+  allowSupportAccess?: boolean;
+  userRole?: UserRole;
 }
 
 export interface ContaCaixaView {

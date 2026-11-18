@@ -1,6 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  transpilePackages: ['@olho/shared', '@olho/api-client'],
+  transpilePackages: [
+    '@olho/shared',
+    '@olho/api-client',
+    '@olho/database',
+    '@olho/fiscal-engine',
+    '@olho/api',
+  ],
+  serverExternalPackages: ['fastify', '@fastify/cors', '@fastify/swagger', 'mercadopago'],
   reactStrictMode: true,
   async headers() {
     return [

@@ -46,11 +46,13 @@ import {
   type ParcelaBaixarInput,
   type PapelMembroTenant,
   type ParticipanteExploracaoInput,
+  type PlanoAssinatura,
   type PropriedadeUpdateConfigInput,
   type SincronizarAdapecInput,
   type SincronizarSefazDfeInput,
   type StatusContratoBarter,
   type StatusTriagemDocumento,
+  type SubscriptionStatus,
   type TipoExploracaoImovel,
   type UploadCertificadoA1Input,
   type WhatsappWebhookPayloadInput,
@@ -64,14 +66,28 @@ import {
   type TenantMemberContext,
   assertCanReadProperty,
   assertCanWriteProperty,
+  assertIsSuperAdmin,
   assertIsTenantOwner,
+  isMasterAdminEmail,
+  parseBearerAndImpersonation,
 } from '../auth/auth-context.js';
 import {
   AppError,
   forbiddenOrNotFoundError,
+  forbiddenPropertyError,
   forbiddenRoleError,
+  lgpdSupportAccessRevokedError,
+  subscriptionReadOnlyError,
   unauthorizedError,
 } from '../errors.js';
+import {
+  buildTotpQrCodeSvgDataUrl,
+  buildTotpUri,
+  computeSubscriptionDaysRemaining,
+  generateTotpSecretBase32,
+  isSubscriptionWriteAllowed,
+  verifyTotpCode,
+} from '../services/totp-and-billing.helpers.js';
 import {
   calcularPainelCustosOperacionais,
   resolveEstoqueMinimoEfetivo,
@@ -81,6 +97,9 @@ import {
   gerarChaveNfpe44Digitos,
 } from '../services/rebanho-lcdpr.helpers.js';
 import type {
+  AdminAccountSummaryDto,
+  AdminAuditLogDto,
+  AdminImpersonationSessionDto,
   CapturaMultimodalResultDto,
   CentroOperacionalDto,
   CertificadoFiscalPublicoDto,
@@ -109,6 +128,7 @@ import type {
   ResumoCaixaPropriedadeDto,
   SincronizarSefazDfeResultDto,
   StatusFiscalPropriedadeDto,
+  SubscriptionSummaryDto,
   SyncMutationItemResult,
   WhatsappWebhookProcessResultDto,
 } from './olho.repository.js';
@@ -118,6 +138,32 @@ interface StoredPropriedade extends PropriedadeSummaryDto {
   tipoExploracao: TipoExploracaoImovel;
   participantesExploracao: ParticipanteExploracaoInput[];
   proximoNumeroNfpe: number;
+  cpfCnpjTitular?: string | null;
+  createdAtIso?: string;
+}
+
+interface StoredMfaTotpFactor {
+  factorId: string;
+  usuarioId: string;
+  friendlyName: string;
+  secretBase32: string;
+  otpauthUri: string;
+  qrCodeSvgDataUrl: string;
+  status: 'unverified' | 'verified';
+  createdAt: string;
+}
+
+interface StoredSubscription {
+  id: string;
+  tenantId: string;
+  planName: PlanoAssinatura;
+  status: SubscriptionStatus;
+  trialEndsAt: string;
+  currentPeriodEnd: string | null;
+  mpPreapprovalId: string | null;
+  mpPayerId: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 interface StoredMovimentacaoRebanho extends MovimentacaoRebanhoDto {
@@ -241,6 +287,103 @@ export class InMemoryRlsRepository implements OlhoRepository, AuthVerifierPort {
   >();
   private readonly extratosBancarios = new Map<string, StoredExtratoItem>();
   private readonly contratosBarter = new Map<string, StoredContratoBarter>();
+  private readonly subscriptionsByTenant = new Map<string, StoredSubscription>();
+  private readonly tenantAllowSupportAccess = new Map<string, boolean>();
+  private readonly adminAuditLogs: AdminAuditLogDto[] = [];
+  private readonly mfaFactorsByUser = new Map<string, StoredMfaTotpFactor[]>();
+
+  public enrollLocalMfaTotp(
+    principal: AuthPrincipal,
+    friendlyName = 'Autenticador OLHO Cabine',
+  ): {
+    factorId: string;
+    friendlyName: string;
+    secret: string;
+    otpauthUri: string;
+    qrCodeSvgDataUrl: string;
+    devTotpCodePreview: string;
+  } {
+    const secret = generateTotpSecretBase32();
+    const otpauthUri = buildTotpUri({
+      secret,
+      accountEmail: principal.email ?? 'produtor@olho.agro',
+    });
+    const qrCodeSvgDataUrl = buildTotpQrCodeSvgDataUrl(otpauthUri, secret);
+    const factorId = randomUUID();
+    const factors = this.mfaFactorsByUser.get(principal.usuarioId) ?? [];
+    factors.push({
+      factorId,
+      usuarioId: principal.usuarioId,
+      friendlyName,
+      secretBase32: secret,
+      otpauthUri,
+      qrCodeSvgDataUrl,
+      status: 'unverified',
+      createdAt: new Date().toISOString(),
+    });
+    this.mfaFactorsByUser.set(principal.usuarioId, factors);
+    return {
+      factorId,
+      friendlyName,
+      secret,
+      otpauthUri,
+      qrCodeSvgDataUrl,
+      devTotpCodePreview: verifyTotpCode(secret, '000000') ? '000000' : '',
+    };
+  }
+
+  public verifyLocalMfaTotp(
+    principal: AuthPrincipal,
+    factorId: string,
+    codigoTotp: string,
+  ): { verified: true; factorId: string; assuranceLevel: 'aal2' } {
+    const factors = this.mfaFactorsByUser.get(principal.usuarioId) ?? [];
+    const target = factors.find((f) => f.factorId === factorId) ?? factors[factors.length - 1];
+    if (!target) {
+      throw new AppError(400, 'MFA_INVALID_CODE', 'Nenhum fator TOTP pendente encontrado.');
+    }
+    const isValid = verifyTotpCode(target.secretBase32, codigoTotp);
+    if (!isValid) {
+      throw new AppError(
+        400,
+        'MFA_INVALID_CODE',
+        'Código de 6 dígitos do App Autenticador inválido ou expirado.',
+      );
+    }
+    target.status = 'verified';
+    principal.mfaEnabled = true;
+    return { verified: true, factorId: target.factorId, assuranceLevel: 'aal2' };
+  }
+
+  public unenrollLocalMfaTotp(principal: AuthPrincipal, factorId: string): { removed: true } {
+    const factors = this.mfaFactorsByUser.get(principal.usuarioId) ?? [];
+    const remaining = factors.filter((f) => f.factorId !== factorId);
+    this.mfaFactorsByUser.set(principal.usuarioId, remaining);
+    principal.mfaEnabled = remaining.some((f) => f.status === 'verified');
+    return { removed: true };
+  }
+
+  public getLocalMfaFactors(usuarioId: string): Array<{
+    factorId: string;
+    friendlyName: string;
+    status: 'unverified' | 'verified';
+    createdAt: string;
+  }> {
+    return (this.mfaFactorsByUser.get(usuarioId) ?? []).map((f) => ({
+      factorId: f.factorId,
+      friendlyName: f.friendlyName,
+      status: f.status,
+      createdAt: f.createdAt,
+    }));
+  }
+
+  public getVerifiedTotpSecretForUser(usuarioId: string): { factorId: string; secretBase32: string } | null {
+    const verified = (this.mfaFactorsByUser.get(usuarioId) ?? []).find(
+      (f) => f.status === 'verified',
+    );
+    if (!verified) return null;
+    return { factorId: verified.factorId, secretBase32: verified.secretBase32 };
+  }
 
   public requestLocalOtp(identificadorRaw: string): { codigoOtp: string; expiraEmSegundos: number } {
     const key = identificadorRaw.trim().toLowerCase();
@@ -312,7 +455,12 @@ export class InMemoryRlsRepository implements OlhoRepository, AuthVerifierPort {
         senhaHashHex: hashHex,
       };
       this.localPasswordAccounts.set(key, acc);
-      const principal: AuthPrincipal = { usuarioId, email: key, nomeCompleto };
+      const principal: AuthPrincipal = {
+        usuarioId,
+        email: key,
+        nomeCompleto,
+        role: isMasterAdminEmail(key) ? 'super_admin' : 'user',
+      };
       this.localUsersByIdentity.set(key, principal);
       const token = `pwd_${randomUUID().replace(/-/g, '')}`;
       this.tokens.set(token, principal);
@@ -325,10 +473,13 @@ export class InMemoryRlsRepository implements OlhoRepository, AuthVerifierPort {
       throw unauthorizedError('Senha incorreta para este e-mail.');
     }
 
+    const verifiedFactor = this.getVerifiedTotpSecretForUser(existing.usuarioId);
     const principal: AuthPrincipal = {
       usuarioId: existing.usuarioId,
       email: existing.email,
       nomeCompleto: existing.nomeCompleto,
+      role: isMasterAdminEmail(existing.email) ? 'super_admin' : 'user',
+      mfaEnabled: Boolean(verifiedFactor),
     };
     const token = `pwd_${randomUUID().replace(/-/g, '')}`;
     this.tokens.set(token, principal);
@@ -341,7 +492,14 @@ export class InMemoryRlsRepository implements OlhoRepository, AuthVerifierPort {
     principal: AuthPrincipal,
     membership?: Omit<TenantMemberContext, 'usuarioId'> | null,
   ): void {
-    this.tokens.set(token, principal);
+    const enrichedPrincipal: AuthPrincipal = {
+      ...principal,
+      role: principal.role ?? (isMasterAdminEmail(principal.email) ? 'super_admin' : 'user'),
+    };
+    this.tokens.set(token, enrichedPrincipal);
+    if ( enrichedPrincipal.email ) {
+      this.localUsersByIdentity.set(enrichedPrincipal.email.toLowerCase(), enrichedPrincipal);
+    }
     if (membership) {
       const list = this.membershipsByUser.get(principal.usuarioId) ?? [];
       list.push({
@@ -374,21 +532,121 @@ export class InMemoryRlsRepository implements OlhoRepository, AuthVerifierPort {
     authorizationHeader: string | undefined,
     preferredTenantId?: string,
   ): Promise<ResolvedAuthSession> {
-    if (!authorizationHeader || !authorizationHeader.startsWith('Bearer ')) {
-      throw unauthorizedError();
-    }
-    const token = authorizationHeader.slice('Bearer '.length).trim();
-    const principal = this.tokens.get(token);
-    if (!principal) {
+    const { token, targetTenantId } = parseBearerAndImpersonation(
+      authorizationHeader,
+      preferredTenantId,
+    );
+    const rawPrincipal = this.tokens.get(token);
+    if (!rawPrincipal) {
       throw unauthorizedError('Token JWT inválido ou não reconhecido.');
     }
+    const principal: AuthPrincipal = {
+      ...rawPrincipal,
+      rawAccessToken: rawPrincipal.rawAccessToken ?? token,
+    };
 
+    const isSuper = principal.role === 'super_admin' || isMasterAdminEmail(principal.email);
     const list = this.membershipsByUser.get(principal.usuarioId) ?? [];
-    const membership = preferredTenantId
-      ? (list.find((m) => m.tenantId === preferredTenantId) ?? null)
+    const membership = targetTenantId
+      ? (list.find((m) => m.tenantId === targetTenantId) ?? null)
       : (list[0] ?? null);
 
+    if (!membership && targetTenantId && isSuper) {
+      const hasTenant = [...this.propriedades.values()].some(
+        (p) => p.tenantId === targetTenantId,
+      );
+      if (!hasTenant) {
+        throw forbiddenPropertyError('Conta/fazenda solicitada para suporte não encontrada.');
+      }
+      const allow = this.tenantAllowSupportAccess.get(targetTenantId) ?? true;
+      if (!allow) {
+        throw lgpdSupportAccessRevokedError();
+      }
+      return {
+        principal,
+        membership: {
+          usuarioId: principal.usuarioId,
+          tenantId: targetTenantId,
+          papel: 'proprietario',
+          propriedadesPermitidasIds: null,
+          rawAccessToken: token,
+          isSuperAdminImpersonating: true,
+        },
+      };
+    }
+
     return { principal, membership };
+  }
+
+  private ensureSubscriptionForTenant(tenantId: string): StoredSubscription {
+    let sub = this.subscriptionsByTenant.get(tenantId);
+    if (!sub) {
+      const now = new Date();
+      const trialEnd = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000).toISOString();
+      sub = {
+        id: randomUUID(),
+        tenantId,
+        planName: 'essencial',
+        status: 'trialing',
+        trialEndsAt: trialEnd,
+        currentPeriodEnd: trialEnd,
+        mpPreapprovalId: null,
+        mpPayerId: null,
+        createdAt: now.toISOString(),
+        updatedAt: now.toISOString(),
+      };
+      this.subscriptionsByTenant.set(tenantId, sub);
+    }
+    return sub;
+  }
+
+  public setTenantSubscriptionForTest(
+    tenantId: string,
+    patch: Partial<Pick<StoredSubscription, 'status' | 'trialEndsAt' | 'currentPeriodEnd' | 'mpPreapprovalId' | 'planName'>>,
+  ): SubscriptionSummaryDto {
+    const sub = this.ensureSubscriptionForTenant(tenantId);
+    if (patch.status !== undefined) sub.status = patch.status;
+    if (patch.trialEndsAt !== undefined) sub.trialEndsAt = patch.trialEndsAt;
+    if (patch.currentPeriodEnd !== undefined) sub.currentPeriodEnd = patch.currentPeriodEnd;
+    if (patch.mpPreapprovalId !== undefined) sub.mpPreapprovalId = patch.mpPreapprovalId;
+    if (patch.planName !== undefined) sub.planName = patch.planName;
+    sub.updatedAt = new Date().toISOString();
+    return this.toSubscriptionDto(sub);
+  }
+
+  private toSubscriptionDto(sub: StoredSubscription): SubscriptionSummaryDto {
+    const writeAllowed = isSubscriptionWriteAllowed({
+      status: sub.status,
+      trialEndsAt: sub.trialEndsAt,
+      currentPeriodEnd: sub.currentPeriodEnd,
+    });
+    const daysRemaining = computeSubscriptionDaysRemaining(sub.trialEndsAt);
+    const effectiveStatus: SubscriptionStatus =
+      sub.status === 'trialing' && !writeAllowed ? 'expired' : sub.status;
+    return {
+      id: sub.id,
+      tenantId: sub.tenantId,
+      planName: sub.planName,
+      status: effectiveStatus,
+      trialEndsAt: sub.trialEndsAt,
+      currentPeriodEnd: sub.currentPeriodEnd,
+      mpPreapprovalId: sub.mpPreapprovalId,
+      mpPayerId: sub.mpPayerId,
+      daysRemaining,
+      isReadOnly: !writeAllowed,
+    };
+  }
+
+  private assertTenantSubscriptionWriteAccess(tenantId: string): void {
+    const sub = this.ensureSubscriptionForTenant(tenantId);
+    const allowed = isSubscriptionWriteAllowed({
+      status: sub.status,
+      trialEndsAt: sub.trialEndsAt,
+      currentPeriodEnd: sub.currentPeriodEnd,
+    });
+    if (!allowed) {
+      throw subscriptionReadOnlyError();
+    }
   }
 
   private assertSecondaryReferencesBelongToTenant(
@@ -533,6 +791,10 @@ export class InMemoryRlsRepository implements OlhoRepository, AuthVerifierPort {
     });
     this.membershipsByUser.set(principal.usuarioId, list);
 
+    const allowSupport = input.allowSupportAccess ?? true;
+    this.tenantAllowSupportAccess.set(tenantId, allowSupport);
+    this.ensureSubscriptionForTenant(tenantId);
+
     const prop: StoredPropriedade = {
       id: propriedadeId,
       tenantId,
@@ -547,10 +809,13 @@ export class InMemoryRlsRepository implements OlhoRepository, AuthVerifierPort {
       modeloDemonstracao: input.criarFazendaModelo,
       estoqueAtivo: input.modoInterface === 'completo',
       estoqueConferenciaInicialPendente: true,
+      allowSupportAccess: allowSupport,
       participacaoTitularPct: input.participacaoTitularPct,
       tipoExploracao: input.tipoExploracao,
       participantesExploracao: input.participantesExploracao,
       proximoNumeroNfpe: 101,
+      cpfCnpjTitular: input.cpfCnpjTitular ?? null,
+      createdAtIso: new Date().toISOString(),
     };
     this.propriedades.set(propriedadeId, prop);
 
@@ -828,6 +1093,8 @@ export class InMemoryRlsRepository implements OlhoRepository, AuthVerifierPort {
       tipoExploracao: _te,
       participantesExploracao: _pe,
       proximoNumeroNfpe: _nfp,
+      cpfCnpjTitular: _doc,
+      createdAtIso: _cat,
       ...publicProp
     } = prop;
     return {
@@ -880,6 +1147,10 @@ export class InMemoryRlsRepository implements OlhoRepository, AuthVerifierPort {
     if (input.concluirConferenciaInicialEstoque) {
       prop.estoqueConferenciaInicialPendente = false;
     }
+    if (input.allowSupportAccess !== undefined) {
+      prop.allowSupportAccess = input.allowSupportAccess;
+      this.tenantAllowSupportAccess.set(prop.tenantId, input.allowSupportAccess);
+    }
     prop.emailInboundEndereco = `${prop.emailInboundSlug}@${inboundDomain}`;
 
     const {
@@ -887,6 +1158,8 @@ export class InMemoryRlsRepository implements OlhoRepository, AuthVerifierPort {
       tipoExploracao: _te,
       participantesExploracao: _pe,
       proximoNumeroNfpe: _nfp,
+      cpfCnpjTitular: _doc,
+      createdAtIso: _cat,
       ...publicProp
     } = prop;
     return publicProp;
@@ -1302,6 +1575,7 @@ export class InMemoryRlsRepository implements OlhoRepository, AuthVerifierPort {
     const prop = this.propriedades.get(input.propriedadeId);
     if (!prop) throw forbiddenOrNotFoundError();
     assertCanWriteProperty(member, prop.tenantId, prop.id);
+    this.assertTenantSubscriptionWriteAccess(prop.tenantId);
 
     this.assertSecondaryReferencesBelongToTenant(member, prop.id, {
       centroOperacionalId: input.centroOperacionalId,
@@ -1432,6 +1706,7 @@ export class InMemoryRlsRepository implements OlhoRepository, AuthVerifierPort {
     if (!parcela) throw forbiddenOrNotFoundError();
 
     assertCanWriteProperty(member, parcela.tenantId, parcela.propriedadeId);
+    this.assertTenantSubscriptionWriteAccess(parcela.tenantId);
     this.assertSecondaryReferencesBelongToTenant(member, parcela.propriedadeId, {
       contaCaixaId: input.contaCaixaId,
     });
@@ -2942,5 +3217,197 @@ export class InMemoryRlsRepository implements OlhoRepository, AuthVerifierPort {
     stored.status = status;
     const { tenantId: _t, ...pub } = stored;
     return pub;
+  }
+
+  async obterAssinaturaTenant(member: TenantMemberContext): Promise<SubscriptionSummaryDto> {
+    const sub = this.ensureSubscriptionForTenant(member.tenantId);
+    return this.toSubscriptionDto(sub);
+  }
+
+  async registrarPreapprovalMercadoPago(
+    member: TenantMemberContext,
+    params: {
+      planName: PlanoAssinatura;
+      mpPreapprovalId: string;
+      mpPayerId?: string | null;
+      status?: SubscriptionStatus;
+    },
+  ): Promise<SubscriptionSummaryDto> {
+    const sub = this.ensureSubscriptionForTenant(member.tenantId);
+    sub.planName = params.planName;
+    sub.mpPreapprovalId = params.mpPreapprovalId;
+    if (params.mpPayerId !== undefined) sub.mpPayerId = params.mpPayerId;
+    if (params.status !== undefined) sub.status = params.status;
+    sub.updatedAt = new Date().toISOString();
+    return this.toSubscriptionDto(sub);
+  }
+
+  async atualizarAssinaturaPorWebhookMercadoPago(params: {
+    mpPreapprovalId?: string;
+    tenantId?: string;
+    mpPayerId?: string;
+    status: SubscriptionStatus;
+  }): Promise<SubscriptionSummaryDto | null> {
+    let target: StoredSubscription | undefined;
+    if (params.tenantId) {
+      target = this.ensureSubscriptionForTenant(params.tenantId);
+    } else if (params.mpPreapprovalId) {
+      target = [...this.subscriptionsByTenant.values()].find(
+        (s) => s.mpPreapprovalId === params.mpPreapprovalId,
+      );
+    }
+    if (!target) return null;
+
+    target.status = params.status;
+    if (params.mpPreapprovalId) target.mpPreapprovalId = params.mpPreapprovalId;
+    if (params.mpPayerId) target.mpPayerId = params.mpPayerId;
+    if (params.status === 'active') {
+      target.currentPeriodEnd = new Date(
+        Date.now() + 30 * 24 * 60 * 60 * 1000,
+      ).toISOString();
+    }
+    target.updatedAt = new Date().toISOString();
+    return this.toSubscriptionDto(target);
+  }
+
+  async atualizarPermissaoSuporteLgpd(
+    member: TenantMemberContext,
+    propriedadeId: string,
+    allowSupportAccess: boolean,
+  ): Promise<{ tenantId: string; propriedadeId: string; allowSupportAccess: boolean }> {
+    const prop = this.propriedades.get(propriedadeId);
+    if (!prop) throw forbiddenOrNotFoundError();
+    assertCanReadProperty(member, prop.tenantId, prop.id);
+    if (member.papel === 'contador') {
+      throw forbiddenRoleError();
+    }
+
+    this.tenantAllowSupportAccess.set(prop.tenantId, allowSupportAccess);
+    for (const p of this.propriedades.values()) {
+      if (p.tenantId === prop.tenantId) {
+        p.allowSupportAccess = allowSupportAccess;
+      }
+    }
+
+    return {
+      tenantId: prop.tenantId,
+      propriedadeId: prop.id,
+      allowSupportAccess,
+    };
+  }
+
+  async listarContasSuperAdmin(principal: AuthPrincipal): Promise<AdminAccountSummaryDto[]> {
+    assertIsSuperAdmin(principal);
+    const items: AdminAccountSummaryDto[] = [];
+
+    for (const prop of this.propriedades.values()) {
+      const subDto = this.toSubscriptionDto(this.ensureSubscriptionForTenant(prop.tenantId));
+      const allow = this.tenantAllowSupportAccess.get(prop.tenantId) ?? prop.allowSupportAccess ?? true;
+
+      let ownerUserId: string | null = null;
+      for (const [uid, memberships] of this.membershipsByUser.entries()) {
+        if (memberships.some((m) => m.tenantId === prop.tenantId && m.papel === 'proprietario')) {
+          ownerUserId = uid;
+          break;
+        }
+      }
+
+      let ownerPrincipal: AuthPrincipal | undefined;
+      if (ownerUserId) {
+        for (const p of this.tokens.values()) {
+          if (p.usuarioId === ownerUserId) {
+            ownerPrincipal = p;
+            break;
+          }
+        }
+      }
+
+      items.push({
+        tenantId: prop.tenantId,
+        propriedadeId: prop.id,
+        nomeFazenda: prop.nome,
+        municipio: prop.municipio,
+        uf: prop.uf,
+        nomeProdutor: ownerPrincipal?.nomeCompleto ?? 'Produtor Titular',
+        email: ownerPrincipal?.email ?? `${prop.emailInboundSlug}@olho.agro`,
+        cpfCnpj: prop.cpfCnpjTitular ?? null,
+        subscriptionStatus: subDto.status,
+        planName: subDto.planName,
+        trialEndsAt: subDto.trialEndsAt,
+        daysRemaining: subDto.daysRemaining,
+        allowSupportAccess: allow,
+        createdAt: prop.createdAtIso ?? new Date().toISOString(),
+      });
+    }
+
+    return items;
+  }
+
+  async listarAuditLogsSuperAdmin(principal: AuthPrincipal): Promise<AdminAuditLogDto[]> {
+    assertIsSuperAdmin(principal);
+    return [...this.adminAuditLogs];
+  }
+
+  async registrarImpersonationSuperAdmin(
+    principal: AuthPrincipal,
+    input: {
+      targetTenantId: string;
+      targetUserId?: string | null;
+      reason: string;
+      ipAddress?: string | null;
+    },
+  ): Promise<AdminImpersonationSessionDto> {
+    assertIsSuperAdmin(principal);
+
+    const prop = [...this.propriedades.values()].find(
+      (p) => p.tenantId === input.targetTenantId,
+    );
+    if (!prop) {
+      throw forbiddenPropertyError('Fazenda/conta solicitada não encontrada.');
+    }
+
+    const allow = this.tenantAllowSupportAccess.get(prop.tenantId) ?? prop.allowSupportAccess ?? true;
+    if (!allow) {
+      throw lgpdSupportAccessRevokedError();
+    }
+
+    let ownerPrincipal: AuthPrincipal | undefined;
+    for (const [uid, memberships] of this.membershipsByUser.entries()) {
+      if (memberships.some((m) => m.tenantId === prop.tenantId && m.papel === 'proprietario')) {
+        for (const p of this.tokens.values()) {
+          if (p.usuarioId === uid) {
+            ownerPrincipal = p;
+            break;
+          }
+        }
+        break;
+      }
+    }
+
+    const nowIso = new Date().toISOString();
+    const auditLogId = randomUUID();
+    this.adminAuditLogs.unshift({
+      id: auditLogId,
+      adminId: principal.usuarioId,
+      adminEmail: principal.email,
+      targetUserId: input.targetUserId ?? ownerPrincipal?.usuarioId ?? null,
+      targetTenantId: prop.tenantId,
+      nomeFazenda: prop.nome,
+      action: 'impersonate_start',
+      reason: input.reason.trim(),
+      ipAddress: input.ipAddress ?? null,
+      createdAt: nowIso,
+    });
+
+    return {
+      auditLogId,
+      targetTenantId: prop.tenantId,
+      targetPropriedadeId: prop.id,
+      nomeFazenda: prop.nome,
+      nomeProdutor: ownerPrincipal?.nomeCompleto ?? 'Produtor Titular',
+      emailProdutor: ownerPrincipal?.email ?? `${prop.emailInboundSlug}@olho.agro`,
+      allowSupportAccess: allow,
+      startedAt: nowIso,
+    };
   }
 }

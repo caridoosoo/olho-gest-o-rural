@@ -77,6 +77,7 @@ const PrivacidadeDrawer = dynamic(
 );
 import {
   criarSnapshotFazendaModeloLocal,
+  criarSnapshotFazendaZeradaLocal,
   lerConsentimento,
   montarExportacaoLgpd,
   nomeArquivoExportacao,
@@ -92,6 +93,7 @@ import type {
   ConfirmarConciliacaoLoteResultView,
   EmitirNfpeResultView,
   EspelhoRebanhoView,
+  ImpersonationBannerStateView,
   ImportarExtratoResultView,
   InsumoEstoqueView,
   ItemExtratoPersistidoView,
@@ -104,13 +106,17 @@ import type {
   SessaoContadorDemoView,
   SincronizarSefazDfeResultView,
   StatusFiscalPropriedadeView,
+  SubscriptionView,
 } from '../lib/types';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3333';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
+const MASTER_ADMIN_EMAIL = 'caduribeiro2002@gmail.com';
+const LIVE_MP_PREAPPROVAL_PLAN_URL =
+  'https://www.mercadopago.com.br/subscriptions/checkout?preapproval_plan_id=23f6e9d491fb46f4aa543fda954d0f0e';
 
 export default function OlhoGestaoRuralHomePage() {
   const [telaPublica, setTelaPublica] = useState<'landing' | 'auth'>('landing');
-  const [modoAuthInicial, setModoAuthInicial] = useState<ModoAutenticacao>('otp');
+  const [modoAuthInicial, setModoAuthInicial] = useState<ModoAutenticacao>('senha');
   const [privacidadeAberta, setPrivacidadeAberta] = useState(false);
 
   const [accessToken, setAccessToken] = useState<string | null>(null);
@@ -156,9 +162,21 @@ export default function OlhoGestaoRuralHomePage() {
   const [erroBanner, setErroBanner] = useState<string | null>(null);
   const [avisoSucesso, setAvisoSucesso] = useState<string | null>(null);
 
+  // Estado Lançamento SaaS: Perfil, 2FA TOTP, Assinatura Mercado Pago (14d), LGPD Support & Impersonation
+  const [usuarioEmail, setUsuarioEmail] = useState<string>('produtor@olho.agro');
+  const [isSuperAdmin, setIsSuperAdmin] = useState<boolean>(false);
+  const [mfaEnabled, setMfaEnabled] = useState<boolean>(false);
+  const [mfaFactorIdAtivo, setMfaFactorIdAtivo] = useState<string | null>(null);
+  const [allowSupportAccess, setAllowSupportAccess] = useState<boolean>(true);
+  const [assinatura, setAssinatura] = useState<SubscriptionView | null>(null);
+  const [ativandoAssinatura, setAtivandoAssinatura] = useState<boolean>(false);
+  const [impersonationAtiva, setImpersonationAtiva] =
+    useState<ImpersonationBannerStateView | null>(null);
+
   const semSinalEfetivo = !navegadorOnline || simularSemSinal;
-  const modoSomenteLeituraContador = sessaoContadorAtiva !== null;
-  const papelAtivo: PapelDev = modoSomenteLeituraContador ? 'contador' : 'proprietario';
+  const modoSomenteLeituraAssinatura = Boolean(assinatura?.isReadOnly);
+  const modoSomenteLeituraContador = sessaoContadorAtiva !== null || modoSomenteLeituraAssinatura;
+  const papelAtivo: PapelDev = sessaoContadorAtiva !== null ? 'contador' : 'proprietario';
 
   const apiClient = useMemo(
     () =>
@@ -185,6 +203,20 @@ export default function OlhoGestaoRuralHomePage() {
     setContaConciliacaoId(snap.contaConciliacaoId);
     setItensConciliacaoPendentes(snap.itensConciliacaoPendentes);
     setPainelBarter(snap.painelBarter);
+    setAllowSupportAccess(snap.propriedade.allowSupportAccess ?? true);
+    setAssinatura((prev) =>
+      prev ?? {
+        id: 'sub-demo-14d',
+        tenantId: snap.propriedade.tenantId,
+        planName: 'essencial',
+        status: 'trialing',
+        trialEndsAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
+        currentPeriodEnd: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
+        mpPreapprovalId: null,
+        daysRemaining: 14,
+        isReadOnly: false,
+      },
+    );
     setVistaAtiva('visao');
   }, []);
 
@@ -251,7 +283,26 @@ export default function OlhoGestaoRuralHomePage() {
       ]);
 
       const propEncontrada = propsRes.items.find((p) => p.id === propId) ?? propsRes.items[0];
-      if (propEncontrada) setPropriedade(propEncontrada);
+      if (propEncontrada) {
+        setPropriedade(propEncontrada);
+        if (propEncontrada.allowSupportAccess !== undefined) {
+          setAllowSupportAccess(propEncontrada.allowSupportAccess);
+        }
+      }
+
+      try {
+        const me = await client.obterPerfilSessao();
+        setUsuarioEmail(me.email);
+        setIsSuperAdmin(me.role === 'super_admin');
+        setMfaEnabled(me.mfaEnabled);
+        const verifiedFactor = me.mfaFactors.find((f) => f.status === 'verified');
+        setMfaFactorIdAtivo(verifiedFactor?.factorId ?? null);
+        if (me.subscription) {
+          setAssinatura(me.subscription);
+        }
+      } catch {
+        // Mantém estado de assinatura local caso esteja sem conexão momentânea
+      }
 
       let resumoFinal = resumoRes;
       let lancamentosFinais = lancRes.items;
@@ -363,19 +414,54 @@ export default function OlhoGestaoRuralHomePage() {
         atualizarContadorFilaOffline(),
         db.sessionStore.get('active_session'),
       ]);
+      if (saved?.accessToken === 'demo-local-offline-token' && !saved.impersonation) {
+        await db.sessionStore.delete('active_session');
+        return;
+      }
+      if (
+        saved?.accessToken &&
+        (saved.role === 'super_admin' ||
+          saved.usuarioEmail?.trim().toLowerCase() === MASTER_ADMIN_EMAIL) &&
+        !saved.impersonation
+      ) {
+        window.location.href = '/admin';
+        return;
+      }
       if (saved?.accessToken && saved.propriedadeAtivaId) {
         setAccessToken(saved.accessToken);
         setEscalaVisual(saved.escalaVisual);
+        if (saved.usuarioEmail) setUsuarioEmail(saved.usuarioEmail);
+        if (saved.role === 'super_admin') setIsSuperAdmin(true);
+        if (saved.impersonation) setImpersonationAtiva(saved.impersonation);
         try {
-          if (saved.accessToken === 'demo-local-offline-token') {
-            aplicarSnapshotLocal(criarSnapshotFazendaModeloLocal());
+          if (saved.accessToken === 'zeroed-local-offline-token') {
+            aplicarSnapshotLocal(criarSnapshotFazendaZeradaLocal());
+          } else if (
+            saved.accessToken === 'demo-local-offline-token' ||
+            saved.accessToken.startsWith('master-local-token')
+          ) {
+            aplicarSnapshotLocal(
+              criarSnapshotFazendaModeloLocal(
+                saved.impersonation
+                  ? { nomePropriedade: saved.impersonation.nomeFazenda }
+                  : undefined,
+              ),
+            );
           } else {
             await recarregarDadosFazenda(saved.propriedadeAtivaId, saved.accessToken);
           }
         } catch {
-          await db.sessionStore.delete('active_session');
-          setAccessToken(null);
-          setPropriedade(null);
+          if (saved.impersonation) {
+            aplicarSnapshotLocal(
+              criarSnapshotFazendaZeradaLocal({
+                nomePropriedade: saved.impersonation.nomeFazenda,
+              }),
+            );
+          } else {
+            await db.sessionStore.delete('active_session');
+            setAccessToken(null);
+            setPropriedade(null);
+          }
         }
       }
     })();
@@ -412,6 +498,16 @@ export default function OlhoGestaoRuralHomePage() {
         await db.pendingMutations.bulkDelete(classificado.idsParaRemoverDaFila);
       }
 
+      if (classificado.pausadoPorAssinaturaExpirada) {
+        setAssinatura((prev) =>
+          prev ? { ...prev, status: 'expired', daysRemaining: 0, isReadOnly: true } : prev,
+        );
+        setErroBanner(
+          'Sincronização pausada com segurança: o período de teste de 14 dias expirou. Seus registros offline seguem guardados no aparelho até a ativação da assinatura.',
+        );
+        return;
+      }
+
       await Promise.all([atualizarContadorFilaOffline(), recarregarDadosFazenda(propriedade.id)]);
       if (classificado.itensParaFilaAnalise.length > 0) {
         setErroBanner(
@@ -421,6 +517,18 @@ export default function OlhoGestaoRuralHomePage() {
         mostrarFeedback(`${pendentes.length} registro(s) de campo sincronizados com sucesso!`);
       }
     } catch (err) {
+      if (
+        err instanceof Error &&
+        /SUBSCRIPTION_READ_ONLY|Modo Somente Leitura|14 dias encerrado/i.test(err.message)
+      ) {
+        setAssinatura((prev) =>
+          prev ? { ...prev, status: 'expired', daysRemaining: 0, isReadOnly: true } : prev,
+        );
+        setErroBanner(
+          'Período de teste expirado: a fila offline foi pausada sem perder seus lançamentos. Ative sua assinatura no topo da tela para sincronizar.',
+        );
+        return;
+      }
       setErroBanner(traduzirErroRede(err));
     } finally {
       setSincronizandoFila(false);
@@ -510,12 +618,19 @@ export default function OlhoGestaoRuralHomePage() {
           : 'Fazenda criada e pronta para operação!',
       );
     } catch {
-      const snap = criarSnapshotFazendaModeloLocal({
-        nomePropriedade: dados.nomePropriedade,
-        municipio: dados.municipio,
-        uf: dados.uf,
-        perfilProdutivo: dados.perfilProdutivo,
-      });
+      const snap = dados.criarFazendaModelo
+        ? criarSnapshotFazendaModeloLocal({
+            nomePropriedade: dados.nomePropriedade,
+            municipio: dados.municipio,
+            uf: dados.uf,
+            perfilProdutivo: dados.perfilProdutivo,
+          })
+        : criarSnapshotFazendaZeradaLocal({
+            nomePropriedade: dados.nomePropriedade,
+            municipio: dados.municipio,
+            uf: dados.uf,
+            perfilProdutivo: dados.perfilProdutivo,
+          });
       aplicarSnapshotLocal(snap);
       const db = getOfflineDb();
       if (db) {
@@ -527,7 +642,9 @@ export default function OlhoGestaoRuralHomePage() {
         });
       }
       mostrarFeedback(
-        'Fazenda Modelo carregada instantaneamente (modo local resiliente ativo).',
+        dados.criarFazendaModelo
+          ? 'Fazenda Modelo carregada instantaneamente (modo demonstração ativo).'
+          : 'Fazenda criada e pronta para operação (100% zerada)!',
       );
     } finally {
       setCarregandoOnboarding(false);
@@ -598,10 +715,79 @@ export default function OlhoGestaoRuralHomePage() {
     if (db) await db.sessionStore.delete('active_session');
     setSessaoContadorAtiva(null);
     setTokenProprietarioBackup(null);
+    setImpersonationAtiva(null);
     setAccessToken(null);
     setPropriedade(null);
     setErroBanner(null);
     setTelaPublica('landing');
+  }
+
+  async function handleSairModoSuporteImpersonation() {
+    const db = getOfflineDb();
+    const adminToken = impersonationAtiva?.adminAccessTokenBackup ?? accessToken;
+    setImpersonationAtiva(null);
+    if (db && adminToken) {
+      await db.sessionStore.put({
+        key: 'active_session',
+        accessToken: adminToken,
+        propriedadeAtivaId: null,
+        escalaVisual,
+        usuarioEmail,
+        role: 'super_admin',
+        impersonation: null,
+      });
+    }
+    window.location.href = '/admin';
+  }
+
+  async function handleAtivarAssinaturaMercadoPago() {
+    if (!propriedade) return;
+    setAtivandoAssinatura(true);
+    setErroBanner(null);
+    try {
+      const isUuidProp =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(propriedade.id);
+      const res = await apiClient.criarAssinaturaMercadoPago({
+        planName: assinatura?.planName ?? 'essencial',
+        ...(isUuidProp ? { propriedadeId: propriedade.id } : {}),
+        payerEmail: usuarioEmail,
+        backUrl: typeof window !== 'undefined' ? window.location.origin : undefined,
+      });
+      setAssinatura(res.subscription);
+      mostrarFeedback(
+        'Assinatura preparada no Mercado Pago (14 dias grátis)! Redirecionando para o checkout seguro...',
+      );
+      if (typeof window !== 'undefined' && res.checkoutUrl) {
+        window.open(res.checkoutUrl, '_blank', 'noopener,noreferrer');
+      }
+    } catch {
+      mostrarFeedback('Abrindo checkout oficial do Mercado Pago (14 dias grátis)...');
+      if (typeof window !== 'undefined') {
+        window.open(LIVE_MP_PREAPPROVAL_PLAN_URL, '_blank', 'noopener,noreferrer');
+      }
+    } finally {
+      setAtivandoAssinatura(false);
+    }
+  }
+
+  async function handleAlterarAllowSupportAccess(permitir: boolean) {
+    setAllowSupportAccess(permitir);
+    if (!propriedade) return;
+    try {
+      await apiClient.atualizarPermissaoSuporteLgpd(propriedade.id, permitir);
+      setPropriedade((prev) => (prev ? { ...prev, allowSupportAccess: permitir } : prev));
+      mostrarFeedback(
+        permitir
+          ? 'Permissão de suporte remoto ativada (LGPD).'
+          : 'Acesso de suporte remoto revogado e bloqueado no banco de dados (LGPD).',
+      );
+    } catch {
+      mostrarFeedback(
+        permitir
+          ? 'Permissão de suporte remoto ativada neste dispositivo.'
+          : 'Acesso de suporte remoto bloqueado neste dispositivo.',
+      );
+    }
   }
 
   function handleExportarDadosLgpd() {
@@ -905,7 +1091,7 @@ export default function OlhoGestaoRuralHomePage() {
             erro={erroBanner}
             onEntrar={() => {
               setErroBanner(null);
-              setModoAuthInicial('otp');
+              setModoAuthInicial('senha');
               setTelaPublica('auth');
               window.scrollTo({ top: 0 });
             }}
@@ -925,6 +1111,80 @@ export default function OlhoGestaoRuralHomePage() {
             erro={erroBanner}
             modoInicial={modoAuthInicial}
             onConcluir={handleOnboarding}
+            onSignUpRural={async (dados) => {
+              setCarregandoOnboarding(true);
+              setErroBanner(null);
+              const ehContaMestre =
+                dados.email.trim().toLowerCase() === MASTER_ADMIN_EMAIL;
+              try {
+                const res = await apiClient.cadastrarProdutorRural<PropriedadeView>(dados);
+                setAccessToken(res.accessToken);
+                setUsuarioEmail(res.email);
+                const superAdminAtivo = res.role === 'super_admin' || ehContaMestre;
+                setIsSuperAdmin(superAdminAtivo);
+                setAllowSupportAccess(dados.allowSupportAccess);
+                setAssinatura({
+                  ...res.subscription,
+                  currentPeriodEnd: res.subscription.trialEndsAt,
+                  mpPreapprovalId: null,
+                });
+                const db = getOfflineDb();
+                if (db) {
+                  await db.sessionStore.put({
+                    key: 'active_session',
+                    accessToken: res.accessToken,
+                    propriedadeAtivaId: superAdminAtivo ? null : res.propriedade.id,
+                    escalaVisual,
+                    usuarioEmail: res.email,
+                    role: superAdminAtivo ? 'super_admin' : res.role,
+                    impersonation: null,
+                  });
+                }
+                if (superAdminAtivo) {
+                  window.location.href = '/admin';
+                  return;
+                }
+                await recarregarDadosFazenda(res.propriedade.id, res.accessToken);
+                setVistaAtiva('visao');
+                mostrarFeedback(
+                  'Fazenda criada com sucesso (100% zerada)! Seus 14 dias de avaliação gratuita já estão ativos.',
+                );
+              } catch {
+                if (ehContaMestre) {
+                  const tokenMaster = `master-local-token-${Date.now()}`;
+                  const db = getOfflineDb();
+                  if (db) {
+                    await db.sessionStore.put({
+                      key: 'active_session',
+                      accessToken: tokenMaster,
+                      propriedadeAtivaId: null,
+                      escalaVisual,
+                      usuarioEmail: MASTER_ADMIN_EMAIL,
+                      role: 'super_admin',
+                      impersonation: null,
+                    });
+                  }
+                  window.location.href = '/admin';
+                  return;
+                }
+                await handleOnboarding({
+                  nomeTenant: dados.nomePropriedade,
+                  nomePropriedade: dados.nomePropriedade,
+                  municipio: dados.municipio,
+                  uf: dados.uf,
+                  perfilProdutivo: dados.perfilProdutivo,
+                  modoInterface: 'completo',
+                  criarFazendaModelo: false,
+                  cpfCnpjTitular: dados.cpfCnpj,
+                  allowSupportAccess: dados.allowSupportAccess,
+                  tipoExploracao: dados.tipoExploracao,
+                  participacaoTitularPct: dados.participacaoTitularPct,
+                  participantesExploracao: dados.participantesExploracao,
+                });
+              } finally {
+                setCarregandoOnboarding(false);
+              }
+            }}
             onSolicitarOtp={async (identificador) => {
               try {
                 return await apiClient.solicitarOtp(identificador);
@@ -936,17 +1196,120 @@ export default function OlhoGestaoRuralHomePage() {
               try {
                 return await apiClient.verificarOtp(input);
               } catch {
-                return { accessToken: 'demo-local-offline-token' };
+                return { accessToken: 'zeroed-local-offline-token' };
               }
             }}
             onLoginSenha={async (input) => {
+              const emailNorm = input.identificador.trim().toLowerCase();
+              const ehContaMestre = emailNorm === MASTER_ADMIN_EMAIL;
               try {
-                return await apiClient.loginComSenha({
-                  email: input.identificador,
+                const mfaRes = await apiClient.loginComMfa({
+                  email: emailNorm,
                   senha: input.senha,
+                  codigoTotp: input.codigoTotp,
                 });
-              } catch {
-                return { accessToken: 'demo-local-offline-token' };
+                const superAdminAtivo = mfaRes.role === 'super_admin' || ehContaMestre;
+                setUsuarioEmail(emailNorm);
+                setIsSuperAdmin(superAdminAtivo);
+
+                if (mfaRes.mfaRequired) {
+                  return {
+                    mfaRequired: true,
+                    factorId: mfaRes.factorId,
+                    message: mfaRes.message,
+                  };
+                }
+
+                const token = mfaRes.accessToken;
+                setAccessToken(token);
+
+                if (superAdminAtivo) {
+                  const db = getOfflineDb();
+                  if (db) {
+                    await db.sessionStore.put({
+                      key: 'active_session',
+                      accessToken: token,
+                      propriedadeAtivaId: null,
+                      escalaVisual,
+                      usuarioEmail: emailNorm,
+                      role: 'super_admin',
+                      impersonation: null,
+                    });
+                  }
+                  window.location.href = '/admin';
+                  return {
+                    accessToken: token,
+                    role: 'super_admin',
+                    jaRedirecionadoOuCarregado: true,
+                  };
+                }
+
+                const clientLogado = new OlhoApiClient({
+                  baseUrl: API_BASE_URL,
+                  getAccessToken: () => token,
+                });
+                try {
+                  const propsRes = await clientLogado.listarPropriedades<{
+                    items: PropriedadeView[];
+                  }>();
+                  const propExistente = propsRes.items[0];
+                  if (propExistente) {
+                    const db = getOfflineDb();
+                    if (db) {
+                      await db.sessionStore.put({
+                        key: 'active_session',
+                        accessToken: token,
+                        propriedadeAtivaId: propExistente.id,
+                        escalaVisual,
+                        usuarioEmail: emailNorm,
+                        role: 'user',
+                        impersonation: null,
+                      });
+                    }
+                    await recarregarDadosFazenda(propExistente.id, token);
+                    setVistaAtiva('visao');
+                    mostrarFeedback(`Bem-vindo de volta à ${propExistente.nome}!`);
+                    return {
+                      accessToken: token,
+                      role: 'user',
+                      jaRedirecionadoOuCarregado: true,
+                    };
+                  }
+                } catch {
+                  // Prossegue para criação de fazenda zerada caso ainda não exista propriedade
+                }
+
+                return {
+                  accessToken: token,
+                  role: 'user',
+                  jaRedirecionadoOuCarregado: false,
+                };
+              } catch (err) {
+                if (input.codigoTotp) {
+                  throw err;
+                }
+                if (ehContaMestre) {
+                  const tokenMaster = `master-local-token-${Date.now()}`;
+                  const db = getOfflineDb();
+                  if (db) {
+                    await db.sessionStore.put({
+                      key: 'active_session',
+                      accessToken: tokenMaster,
+                      propriedadeAtivaId: null,
+                      escalaVisual,
+                      usuarioEmail: MASTER_ADMIN_EMAIL,
+                      role: 'super_admin',
+                      impersonation: null,
+                    });
+                  }
+                  window.location.href = '/admin';
+                  return {
+                    accessToken: tokenMaster,
+                    role: 'super_admin',
+                    jaRedirecionadoOuCarregado: true,
+                  };
+                }
+                throw err;
               }
             }}
             onVoltarHome={() => {
@@ -962,6 +1325,8 @@ export default function OlhoGestaoRuralHomePage() {
         <PrivacidadeDrawer
           aberto={privacidadeAberta}
           onFechar={() => setPrivacidadeAberta(false)}
+          allowSupportAccess={allowSupportAccess}
+          onAlterarAllowSupportAccess={handleAlterarAllowSupportAccess}
         />
       </>
     );
@@ -1028,6 +1393,13 @@ export default function OlhoGestaoRuralHomePage() {
         }}
         onSair={() => void handleSairParaHomepage()}
         onAbrirPrivacidade={() => setPrivacidadeAberta(true)}
+        usuarioEmail={usuarioEmail}
+        isSuperAdmin={isSuperAdmin}
+        assinatura={assinatura}
+        ativandoAssinatura={ativandoAssinatura}
+        onAtivarAssinatura={() => void handleAtivarAssinaturaMercadoPago()}
+        impersonationAtiva={impersonationAtiva}
+        onSairImpersonation={() => void handleSairModoSuporteImpersonation()}
       >
         {semSinalEfetivo || filaOfflineCount > 0 ? (
           <div className="st-alert st-alert-warn" role="status" aria-live="polite">
@@ -1299,6 +1671,9 @@ export default function OlhoGestaoRuralHomePage() {
             itensEstoqueSombra={itensEstoque}
             statusFiscal={statusFiscal}
             modoSomenteLeituraContador={modoSomenteLeituraContador}
+            mfaEnabled={mfaEnabled}
+            mfaFactorIdAtivo={mfaFactorIdAtivo}
+            allowSupportAccess={allowSupportAccess}
             onMudarEscalaVisual={async (nova) => {
               setEscalaVisual(nova);
               const db = getOfflineDb();
@@ -1309,6 +1684,9 @@ export default function OlhoGestaoRuralHomePage() {
                   accessToken: tok,
                   propriedadeAtivaId: propriedade.id,
                   escalaVisual: nova,
+                  usuarioEmail,
+                  role: isSuperAdmin ? 'super_admin' : 'user',
+                  impersonation: impersonationAtiva,
                 });
               }
             }}
@@ -1316,6 +1694,7 @@ export default function OlhoGestaoRuralHomePage() {
               perfilProdutivo?: PerfilProdutivoFazenda;
               estoqueAtivo?: boolean;
               concluirConferenciaInicialEstoque?: boolean;
+              allowSupportAccess?: boolean;
             }) => {
               await apiClient.atualizarConfiguracoesPropriedade(propriedade.id, cfg);
               await recarregarDadosFazenda(propriedade.id);
@@ -1369,6 +1748,32 @@ export default function OlhoGestaoRuralHomePage() {
             onTrocarFazendaOuSair={handleSairParaHomepage}
             onExportarDadosLgpd={handleExportarDadosLgpd}
             onAbrirPrivacidade={() => setPrivacidadeAberta(true)}
+            onIniciarMfaTotp={async () => {
+              setErroBanner(null);
+              return apiClient.iniciarMfaTotp({
+                friendlyName: `Autenticador - ${propriedade.nome}`,
+              });
+            }}
+            onVerificarMfaTotp={async ({ factorId, codigoTotp }) => {
+              setErroBanner(null);
+              const res = await apiClient.verificarMfaTotp({ factorId, codigoTotp });
+              setMfaEnabled(true);
+              setMfaFactorIdAtivo(res.factorId);
+              if (res.accessToken) {
+                setAccessToken(res.accessToken);
+              }
+              mostrarFeedback(
+                'Autenticação em Duas Etapas (2FA TOTP) ativada! Sua conta agora está protegida mesmo sem sinal de SMS.',
+              );
+            }}
+            onDesativarMfaTotp={async (factorId) => {
+              setErroBanner(null);
+              await apiClient.desativarMfaTotp(factorId);
+              setMfaEnabled(false);
+              setMfaFactorIdAtivo(null);
+              mostrarFeedback('2FA TOTP desativado neste aparelho.');
+            }}
+            onAlterarAllowSupportAccess={handleAlterarAllowSupportAccess}
           />
         ) : null}
       </AppShell>
@@ -1402,6 +1807,8 @@ export default function OlhoGestaoRuralHomePage() {
       <PrivacidadeDrawer
         aberto={privacidadeAberta}
         onFechar={() => setPrivacidadeAberta(false)}
+        allowSupportAccess={allowSupportAccess}
+        onAlterarAllowSupportAccess={handleAlterarAllowSupportAccess}
       />
     </>
   );

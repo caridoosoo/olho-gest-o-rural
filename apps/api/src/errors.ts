@@ -11,6 +11,11 @@ export type AppErrorCode =
   | 'SEFAZ_DFE_COOLDOWN_656'
   | 'WEBHOOK_AUTH_FAILED'
   | 'RATE_LIMIT_EXCEEDED'
+  | 'MFA_REQUIRED'
+  | 'MFA_INVALID_CODE'
+  | 'LGPD_SUPPORT_ACCESS_REVOKED'
+  | 'SUBSCRIPTION_READ_ONLY'
+  | 'SUPER_ADMIN_REQUIRED'
   | 'VALIDATION_ERROR'
   | 'CONFIGURATION_ERROR'
   | 'INTERNAL_ERROR';
@@ -50,6 +55,24 @@ export function forbiddenRoleError(
   msg = 'Seu perfil de acesso não permite executar esta alteração.',
 ): AppError {
   return new AppError(403, 'FORBIDDEN_ROLE', msg);
+}
+
+export function superAdminRequiredError(
+  msg = 'Acesso restrito exclusivamente à Conta Mestre (super_admin).',
+): AppError {
+  return new AppError(403, 'SUPER_ADMIN_REQUIRED', msg);
+}
+
+export function lgpdSupportAccessRevokedError(
+  msg = 'O produtor desativou o acesso remoto de suporte na gaveta de Privacidade e LGPD.',
+): AppError {
+  return new AppError(403, 'LGPD_SUPPORT_ACCESS_REVOKED', msg);
+}
+
+export function subscriptionReadOnlyError(
+  msg = 'Período de teste gratuito de 14 dias encerrado. Conta em Modo Somente Leitura — ative sua assinatura para continuar registrando novos lançamentos.',
+): AppError {
+  return new AppError(402, 'SUBSCRIPTION_READ_ONLY', msg);
 }
 
 /**

@@ -196,3 +196,22 @@ export type TipoContratoBarter = z.infer<typeof TipoContratoBarterEnum>;
 export const StatusContratoBarterEnum = z.enum(['ativo', 'liquidado', 'cancelado']);
 export type StatusContratoBarter = z.infer<typeof StatusContratoBarterEnum>;
 
+// =============================================================================
+// Etapa 9 / Lançamento SaaS: Roles Globais, Assinaturas Mercado Pago & 2FA TOTP
+// =============================================================================
+export const UserRoleEnum = z.enum(['user', 'super_admin']);
+export type UserRole = z.infer<typeof UserRoleEnum>;
+
+export const SubscriptionStatusEnum = z.enum([
+  'trialing',
+  'active',
+  'past_due',
+  'canceled',
+  'expired',
+]);
+export type SubscriptionStatus = z.infer<typeof SubscriptionStatusEnum>;
+
+export const PlanoAssinaturaEnum = z.enum(['essencial', 'gestao', 'enterprise']);
+export type PlanoAssinatura = z.infer<typeof PlanoAssinaturaEnum>;
+
+

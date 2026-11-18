@@ -63,6 +63,7 @@ export interface Database {
         nome: string;
         plano: 'essencial' | 'gestao' | 'enterprise';
         ativo: boolean;
+        allow_support_access?: boolean;
         created_at: string;
         updated_at: string;
       }>;
@@ -71,6 +72,7 @@ export interface Database {
         nome_completo: string;
         telefone_whatsapp: string | null;
         escala_visual: 'normal' | 'grande' | 'extra_grande';
+        role?: 'user' | 'super_admin';
         created_at: string;
         updated_at: string;
       }>;
@@ -103,6 +105,7 @@ export interface Database {
         participacao_titular_pct: number;
         participantes_exploracao: ParticipanteExploracaoJson[] | Json;
         modelo_demonstracao: boolean;
+        allow_support_access?: boolean;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
@@ -536,6 +539,41 @@ export interface Database {
         created_at: string;
         updated_at: string;
       }>;
+      consentimentos_lgpd_titular: TableDef<{
+        id: string;
+        tenant_id: string | null;
+        usuario_id: string;
+        versao_politica: string;
+        termos_uso_aceitos: boolean;
+        privacidade_lgpd_aceita: boolean;
+        comunicacoes_operacionais_aceitas: boolean;
+        allow_support_access: boolean;
+        ip_origem: string | null;
+        user_agent: string | null;
+        aceito_em: string;
+      }>;
+      admin_audit_logs: TableDef<{
+        id: string;
+        admin_id: string;
+        target_user_id: string | null;
+        target_tenant_id: string | null;
+        action: string;
+        reason: string;
+        ip_address: string | null;
+        created_at: string;
+      }>;
+      subscriptions: TableDef<{
+        id: string;
+        tenant_id: string;
+        mp_preapproval_id: string | null;
+        mp_payer_id: string | null;
+        plan_name: string;
+        status: 'trialing' | 'active' | 'past_due' | 'canceled' | 'expired';
+        trial_ends_at: string;
+        current_period_end: string | null;
+        created_at: string;
+        updated_at: string;
+      }>;
     };
     Views: {
       vw_resumo_caixa_mensal: {
@@ -584,8 +622,70 @@ export interface Database {
         };
         Returns: Json;
       };
+      rpc_registrar_acesso_suporte_admin: {
+        Args: {
+          p_target_tenant_id: string;
+          p_target_user_id?: string | null;
+          p_action?: string;
+          p_reason?: string;
+          p_ip_address?: string | null;
+        };
+        Returns: string;
+      };
+      is_super_admin: {
+        Args: Record<string, never>;
+        Returns: boolean;
+      };
+      can_super_admin_support_tenant: {
+        Args: {
+          p_tenant_id: string;
+        };
+        Returns: boolean;
+      };
+      check_tenant_write_access: {
+        Args: {
+          p_tenant_id: string;
+        };
+        Returns: boolean;
+      };
+      rpc_onboarding_criar_conta_fazenda: {
+        Args: {
+          p_nome_tenant: string;
+          p_nome_propriedade: string;
+          p_uf?: string;
+          p_municipio?: string | null;
+          p_perfil_produtivo?: PerfilProdutivoFazenda;
+          p_modo_interface?: ModoInterfaceFazenda;
+          p_email_inbound_slug?: string | null;
+          p_criar_fazenda_modelo?: boolean;
+          p_cpf_cnpj_titular?: string | null;
+          p_allow_support_access?: boolean;
+          p_tipo_exploracao?: TipoExploracaoImovel;
+          p_participacao_titular_pct?: number;
+          p_participantes_exploracao?: Json;
+        };
+        Returns: Json;
+      };
+      rpc_admin_listar_contas_mestre: {
+        Args: Record<string, never>;
+        Returns: Json;
+      };
+      rpc_admin_listar_audit_logs: {
+        Args: Record<string, never>;
+        Returns: Json;
+      };
+      rpc_billing_registrar_preapproval: {
+        Args: {
+          p_tenant_id: string;
+          p_plan_name: string;
+          p_mp_preapproval_id: string;
+        };
+        Returns: Json;
+      };
     };
     Enums: {
+      user_role_type: 'user' | 'super_admin';
+      subscription_status_type: 'trialing' | 'active' | 'past_due' | 'canceled' | 'expired';
       papel_membro_tenant: PapelMembroTenant;
       perfil_produtivo_fazenda: PerfilProdutivoFazenda;
       modo_interface_fazenda: ModoInterfaceFazenda;

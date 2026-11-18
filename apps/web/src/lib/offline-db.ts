@@ -18,6 +18,19 @@ export interface StoredSessionRecord {
   accessToken: string;
   propriedadeAtivaId: string | null;
   escalaVisual: 'normal' | 'grande' | 'extra_grande';
+  usuarioEmail?: string;
+  role?: 'user' | 'super_admin';
+  impersonation?: {
+    auditLogId: string;
+    targetTenantId: string;
+    targetPropriedadeId: string;
+    nomeFazenda: string;
+    nomeProdutor: string;
+    emailProdutor: string;
+    adminAccessTokenBackup: string;
+    impersonatedAccessToken: string;
+    startedAt: string;
+  } | null;
 }
 
 export interface SyncBatchItemOutcome {
@@ -31,12 +44,15 @@ export interface ClassificacaoSyncOfflineResult {
   idsParaRemoverDaFila: string[];
   itensParaAtualizarTentativa: StoredOfflineMutation[];
   itensParaFilaAnalise: FailedOfflineMutation[];
+  pausadoPorAssinaturaExpirada?: boolean;
 }
 
 /**
  * Classifica o retorno do lote de sincronização offline:
  * - Mutação aplicada ou duplicada: removida da fila ativa.
- * - Mutação com erro: incrementa `tentativas`. Ao atingir 3 falhas consecutivas,
+ * - Se o erro for `SUBSCRIPTION_READ_ONLY` (Trial de 14 dias expirado), pausa a fila sem
+ *   incrementar falhas nem descartar dados, impedindo loop de erro no IndexedDB.
+ * - Outros erros: incrementa `tentativas`. Ao atingir 3 falhas consecutivas,
  *   desvia para a fila de análise (`failedMutations`) evitando bloqueio contínuo ("poison pill").
  */
 export function classificarResultadoSyncOffline(
@@ -48,6 +64,7 @@ export function classificarResultadoSyncOffline(
   const idsParaRemoverDaFila: string[] = [];
   const itensParaAtualizarTentativa: StoredOfflineMutation[] = [];
   const itensParaFilaAnalise: FailedOfflineMutation[] = [];
+  let pausadoPorAssinaturaExpirada = false;
 
   for (const res of resultados) {
     const original = mapaPendentes.get(res.clientMutationId);
@@ -55,6 +72,11 @@ export function classificarResultadoSyncOffline(
 
     if (res.status === 'applied' || res.status === 'duplicate_ignored') {
       idsParaRemoverDaFila.push(res.clientMutationId);
+      continue;
+    }
+
+    if (res.errorCode === 'SUBSCRIPTION_READ_ONLY') {
+      pausadoPorAssinaturaExpirada = true;
       continue;
     }
 
@@ -80,6 +102,7 @@ export function classificarResultadoSyncOffline(
     idsParaRemoverDaFila,
     itensParaAtualizarTentativa,
     itensParaFilaAnalise,
+    pausadoPorAssinaturaExpirada,
   };
 }
 

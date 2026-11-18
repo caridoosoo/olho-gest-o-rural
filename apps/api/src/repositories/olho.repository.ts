@@ -27,11 +27,13 @@ import type {
   OnboardingCreateInput,
   ParcelaBaixarInput,
   PerfilProdutivoFazenda,
+  PlanoAssinatura,
   PropriedadeUpdateConfigInput,
   SincronizarAdapecInput,
   SincronizarSefazDfeInput,
   StatusContratoBarter,
   StatusTriagemDocumento,
+  SubscriptionStatus,
   TipoCentroOperacional,
   TipoContaCaixa,
   TipoContratoBarter,
@@ -40,6 +42,60 @@ import type {
   WhatsappWebhookPayloadInput,
 } from '@olho/shared';
 import type { AuthPrincipal, TenantMemberContext } from '../auth/auth-context.js';
+
+export interface SubscriptionSummaryDto {
+  id: string;
+  tenantId: string;
+  planName: PlanoAssinatura;
+  status: SubscriptionStatus;
+  trialEndsAt: string;
+  currentPeriodEnd: string | null;
+  mpPreapprovalId: string | null;
+  mpPayerId: string | null;
+  daysRemaining: number;
+  isReadOnly: boolean;
+}
+
+export interface AdminAccountSummaryDto {
+  tenantId: string;
+  propriedadeId: string;
+  nomeFazenda: string;
+  municipio: string | null;
+  uf: string;
+  nomeProdutor: string;
+  email: string;
+  cpfCnpj: string | null;
+  subscriptionStatus: SubscriptionStatus;
+  planName: PlanoAssinatura;
+  trialEndsAt: string;
+  daysRemaining: number;
+  allowSupportAccess: boolean;
+  createdAt: string;
+}
+
+export interface AdminAuditLogDto {
+  id: string;
+  adminId: string;
+  adminEmail?: string;
+  targetUserId: string | null;
+  targetTenantId: string | null;
+  nomeFazenda?: string | null;
+  action: string;
+  reason: string;
+  ipAddress: string | null;
+  createdAt: string;
+}
+
+export interface AdminImpersonationSessionDto {
+  auditLogId: string;
+  targetTenantId: string;
+  targetPropriedadeId: string;
+  nomeFazenda: string;
+  nomeProdutor: string;
+  emailProdutor: string;
+  allowSupportAccess: boolean;
+  startedAt: string;
+}
 
 export interface PropriedadeSummaryDto {
   id: string;
@@ -55,6 +111,7 @@ export interface PropriedadeSummaryDto {
   modeloDemonstracao: boolean;
   estoqueAtivo: boolean;
   estoqueConferenciaInicialPendente: boolean;
+  allowSupportAccess?: boolean;
 }
 
 export interface ContaCaixaDto {
@@ -574,6 +631,45 @@ export interface OlhoRepository {
     contratoId: string,
     status: StatusContratoBarter,
   ): Promise<ContratoBarterDto>;
+
+  obterAssinaturaTenant(member: TenantMemberContext): Promise<SubscriptionSummaryDto>;
+
+  registrarPreapprovalMercadoPago(
+    member: TenantMemberContext,
+    params: {
+      planName: PlanoAssinatura;
+      mpPreapprovalId: string;
+      mpPayerId?: string | null;
+      status?: SubscriptionStatus;
+    },
+  ): Promise<SubscriptionSummaryDto>;
+
+  atualizarAssinaturaPorWebhookMercadoPago(params: {
+    mpPreapprovalId?: string;
+    tenantId?: string;
+    mpPayerId?: string;
+    status: SubscriptionStatus;
+  }): Promise<SubscriptionSummaryDto | null>;
+
+  atualizarPermissaoSuporteLgpd(
+    member: TenantMemberContext,
+    propriedadeId: string,
+    allowSupportAccess: boolean,
+  ): Promise<{ tenantId: string; propriedadeId: string; allowSupportAccess: boolean }>;
+
+  listarContasSuperAdmin(principal: AuthPrincipal): Promise<AdminAccountSummaryDto[]>;
+
+  listarAuditLogsSuperAdmin(principal: AuthPrincipal): Promise<AdminAuditLogDto[]>;
+
+  registrarImpersonationSuperAdmin(
+    principal: AuthPrincipal,
+    input: {
+      targetTenantId: string;
+      targetUserId?: string | null;
+      reason: string;
+      ipAddress?: string | null;
+    },
+  ): Promise<AdminImpersonationSessionDto>;
 }
 
 export interface ItemExtratoPersistidoDto {

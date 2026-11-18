@@ -12,8 +12,11 @@
     "clean": "node -e \"import('node:fs').then(f=>f.rmSync('.next',{recursive:true,force:true}))\""
   },
   "dependencies": {
+    "@olho/api": "*",
     "@olho/api-client": "*",
+    "@olho/database": "*",
     "@olho/shared": "*",
+    "@supabase/supabase-js": "^2.119.1",
     "dexie": "^4.0.11",
     "lucide-react": "^0.475.0",
     "next": "^15.2.1",

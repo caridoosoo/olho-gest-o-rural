@@ -1,8 +1,10 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
   Building2,
+  CreditCard,
   FileSpreadsheet,
   FileText,
   Landmark,
@@ -10,12 +12,14 @@ import {
   LogOut,
   Lock,
   Menu,
+  MessageCircle,
   Mic,
   MoreHorizontal,
   Plus,
   Printer,
   RefreshCw,
   Settings,
+  ShieldAlert,
   ShieldCheck,
   Tractor,
   X,
@@ -25,7 +29,11 @@ import {
   localizarItemNavegacao,
   type VistaDashboard,
 } from '../../lib/studio-content';
-import type { PropriedadeView } from '../../lib/types';
+import type {
+  ImpersonationBannerStateView,
+  PropriedadeView,
+  SubscriptionView,
+} from '../../lib/types';
 import { LogoOlho } from '../brand/LogoOlho';
 import { useDialogA11y } from './useDialogA11y';
 
@@ -69,8 +77,27 @@ interface AppShellProps {
   onNovoLancamento: () => void;
   onSair: () => void;
   onAbrirPrivacidade: () => void;
+  usuarioEmail?: string;
+  isSuperAdmin?: boolean;
+  assinatura?: SubscriptionView | null;
+  ativandoAssinatura?: boolean;
+  onAtivarAssinatura?: () => void;
+  impersonationAtiva?: ImpersonationBannerStateView | null;
+  onSairImpersonation?: () => void;
   children: React.ReactNode;
 }
+
+function normalizarWhatsappSuporte(raw: string | undefined): string {
+  const digitos = (raw ?? '5563992019806').replace(/\D/g, '') || '5563992019806';
+  if ((digitos.length === 10 || digitos.length === 11) && !digitos.startsWith('55')) {
+    return `55${digitos}`;
+  }
+  return digitos;
+}
+
+const SUPPORT_WHATSAPP_NUMBER = normalizarWhatsappSuporte(
+  process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP,
+);
 
 export function AppShell({
   propriedade,
@@ -92,11 +119,22 @@ export function AppShell({
   onNovoLancamento,
   onSair,
   onAbrirPrivacidade,
+  usuarioEmail = 'produtor@olho.agro',
+  isSuperAdmin = false,
+  assinatura = null,
+  ativandoAssinatura = false,
+  onAtivarAssinatura,
+  impersonationAtiva = null,
+  onSairImpersonation,
   children,
 }: AppShellProps) {
   const [menuMobileAberto, setMenuMobileAberto] = useState(false);
-  const modoLeitura = papelAtivo === 'contador';
+  const modoLeituraAssinatura = Boolean(assinatura?.isReadOnly);
+  const modoLeitura = papelAtivo === 'contador' || modoLeituraAssinatura;
   const atual = localizarItemNavegacao(vistaAtiva);
+
+  const whatsappMensagem = `Olá! Preciso de suporte técnico no OLHO Gestão Rural.\nFazenda: ${propriedade.nome} (${propriedade.uf})\nE-mail da conta: ${usuarioEmail}`;
+  const whatsappUrl = `https://wa.me/${SUPPORT_WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappMensagem)}`;
 
   const fecharMenu = React.useCallback(() => setMenuMobileAberto(false), []);
   const sidebarRef = useDialogA11y<HTMLElement>(menuMobileAberto, fecharMenu);
@@ -256,6 +294,12 @@ export function AppShell({
           </div>
 
           <div className="sh-pe-acoes">
+            {isSuperAdmin ? (
+              <Link href="/admin" className="sh-link-claro" style={{ textDecoration: 'none' }}>
+                <ShieldAlert size={16} aria-hidden="true" />
+                <span>Painel Conta Mestre (/admin)</span>
+              </Link>
+            ) : null}
             <button type="button" className="sh-link-claro" onClick={onAbrirPrivacidade}>
               <ShieldCheck size={16} aria-hidden="true" />
               <span>Privacidade (LGPD)</span>
@@ -269,6 +313,120 @@ export function AppShell({
       </aside>
 
       <div className="sh-coluna">
+        {/* BANNER FIXO DE IMPERSONATION (MODO SUPORTE ATIVO — SUPER ADMIN) */}
+        {impersonationAtiva ? (
+          <div
+            role="region"
+            aria-label="Modo suporte ativo"
+            className="no-print"
+            style={{
+              position: 'sticky',
+              top: 0,
+              zIndex: 60,
+              background: '#B45309',
+              color: '#FFFFFF',
+              padding: '0.6rem 1.25rem',
+              borderBottom: '2px solid #78350F',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '1rem',
+              flexWrap: 'wrap',
+              fontWeight: 700,
+              fontSize: '0.88rem',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+              <ShieldAlert size={18} aria-hidden="true" />
+              <span>
+                MODO SUPORTE ATIVO — Visualizando conta de{' '}
+                <strong>{impersonationAtiva.nomeFazenda}</strong> ({impersonationAtiva.nomeProdutor})
+              </span>
+            </div>
+            {onSairImpersonation ? (
+              <button
+                type="button"
+                onClick={onSairImpersonation}
+                style={{
+                  minHeight: '38px',
+                  padding: '0.35rem 0.85rem',
+                  background: '#161A16',
+                  color: '#FFFFFF',
+                  border: '1.5px solid #FFFFFF',
+                  borderRadius: '6px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                Sair do Modo Suporte
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+
+        {/* BARRA DISCRETA DE TRIAL DE 14 DIAS OU ALERTA DE CONTA SOMENTE LEITURA */}
+        {assinatura && assinatura.status !== 'active' ? (
+          <div
+            role="status"
+            aria-live="polite"
+            className="no-print"
+            style={{
+              background: assinatura.isReadOnly ? '#FEE2E2' : '#FEF3C7',
+              color: assinatura.isReadOnly ? '#991B1B' : '#78350F',
+              borderBottom: `1.5px solid ${assinatura.isReadOnly ? '#F87171' : '#F59E0B'}`,
+              padding: '0.55rem 1.25rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '0.85rem',
+              flexWrap: 'wrap',
+              fontSize: '0.85rem',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              {assinatura.isReadOnly ? (
+                <Lock size={16} aria-hidden="true" />
+              ) : (
+                <CreditCard size={16} aria-hidden="true" />
+              )}
+              {assinatura.isReadOnly ? (
+                <span>
+                  <strong>Período de teste de 14 dias encerrado (Modo Somente Leitura):</strong>{' '}
+                  seus dados continuam salvos para consulta e exportação. Ative a assinatura para
+                  voltar a lançar.
+                </span>
+              ) : (
+                <span>
+                  <strong>Período de avaliação gratuita (14 dias):</strong> restam{' '}
+                  <strong className="tabular">{assinatura.daysRemaining}</strong> dia(s) com todos
+                  os módulos liberados.
+                </span>
+              )}
+            </div>
+
+            {onAtivarAssinatura ? (
+              <button
+                type="button"
+                disabled={ativandoAssinatura}
+                onClick={onAtivarAssinatura}
+                className="st-btn st-btn-primary st-btn-sm"
+                style={{
+                  minHeight: '38px',
+                  background: assinatura.isReadOnly ? '#B91C1C' : '#1B5E20',
+                  color: '#FFFFFF',
+                }}
+              >
+                <CreditCard size={15} aria-hidden="true" />
+                <span>
+                  {ativandoAssinatura
+                    ? 'Abrindo Mercado Pago...'
+                    : 'Ativar Assinatura (Mercado Pago)'}
+                </span>
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+
         <header className="sh-topo">
           <button
             type="button"
@@ -297,7 +455,11 @@ export function AppShell({
             {modoLeitura ? (
               <span className="sh-leitura">
                 <Lock size={15} aria-hidden="true" />
-                {nomeContadorAtivo ? `Contador: ${nomeContadorAtivo}` : 'Contador (somente leitura)'}
+                {modoLeituraAssinatura
+                  ? 'Somente leitura (Trial expirado)'
+                  : nomeContadorAtivo
+                    ? `Contador: ${nomeContadorAtivo}`
+                    : 'Contador (somente leitura)'}
               </span>
             ) : null}
 
@@ -347,6 +509,37 @@ export function AppShell({
         <main id="main-content" className="sh-conteudo">
           {children}
         </main>
+
+        {/* BOTÃO FLUTUANTE DE SUPORTE TÉCNICO / WHATSAPP (ESTILO INSTRUMENTO DE CABINE) */}
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Falar com Suporte Técnico no WhatsApp para a fazenda ${propriedade.nome}`}
+          className="no-print"
+          style={{
+            position: 'fixed',
+            right: '1.25rem',
+            bottom: '5.25rem',
+            zIndex: 45,
+            minHeight: '52px',
+            padding: '0.65rem 1rem',
+            background: '#161A16',
+            color: '#FFFFFF',
+            border: '2px solid #1B5E20',
+            borderRadius: '8px',
+            boxShadow: '0 4px 12px rgba(22, 26, 22, 0.24)',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '0.55rem',
+            textDecoration: 'none',
+            fontWeight: 700,
+            fontSize: '0.84rem',
+          }}
+        >
+          <MessageCircle size={19} color="#34D399" aria-hidden="true" />
+          <span>Suporte Técnico • WhatsApp</span>
+        </a>
       </div>
 
       <nav className="sh-bottom" aria-label="Atalhos">

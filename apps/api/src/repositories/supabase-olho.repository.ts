@@ -49,11 +49,13 @@ import {
   ParcelaBaixarSchema,
   type ParcelaBaixarInput,
   type ParticipanteExploracaoInput,
+  type PlanoAssinatura,
   type PropriedadeUpdateConfigInput,
   type SincronizarAdapecInput,
   type SincronizarSefazDfeInput,
   type StatusContratoBarter,
   type StatusTriagemDocumento,
+  type SubscriptionStatus,
   type UploadCertificadoA1Input,
   type WhatsappWebhookPayloadInput,
   calcularLiquidoParcela,
@@ -64,13 +66,20 @@ import {
   type TenantMemberContext,
   assertCanReadProperty,
   assertCanWriteProperty,
+  assertIsSuperAdmin,
   assertIsTenantOwner,
 } from '../auth/auth-context.js';
 import {
   AppError,
   forbiddenOrNotFoundError,
+  forbiddenPropertyError,
   forbiddenRoleError,
+  lgpdSupportAccessRevokedError,
 } from '../errors.js';
+import {
+  computeSubscriptionDaysRemaining,
+  isSubscriptionWriteAllowed,
+} from '../services/totp-and-billing.helpers.js';
 import {
   calcularPainelCustosOperacionais,
   resolveEstoqueMinimoEfetivo,
@@ -80,6 +89,9 @@ import {
   gerarChaveNfpe44Digitos,
 } from '../services/rebanho-lcdpr.helpers.js';
 import type {
+  AdminAccountSummaryDto,
+  AdminAuditLogDto,
+  AdminImpersonationSessionDto,
   CapturaMultimodalResultDto,
   CentroOperacionalDto,
   CertificadoFiscalPublicoDto,
@@ -108,6 +120,7 @@ import type {
   ResumoCaixaPropriedadeDto,
   SincronizarSefazDfeResultDto,
   StatusFiscalPropriedadeDto,
+  SubscriptionSummaryDto,
   SyncMutationItemResult,
   WhatsappWebhookProcessResultDto,
 } from './olho.repository.js';
@@ -308,6 +321,89 @@ export class SupabaseOlhoRepository implements OlhoRepository {
     input: OnboardingCreateInput,
     inboundDomain: string,
   ): Promise<OnboardingResultDto> {
+    if (principal.rawAccessToken && !input.criarFazendaModelo) {
+      const userDb = createOlhoUserClient({
+        supabaseUrl: this.config.supabaseUrl,
+        supabaseAnonKey: this.config.supabaseAnonKey,
+        accessToken: principal.rawAccessToken,
+      });
+
+      const { data: rpcRes, error: rpcErr } = await userDb.rpc(
+        'rpc_onboarding_criar_conta_fazenda',
+        {
+          p_nome_tenant: input.nomeTenant,
+          p_nome_propriedade: input.nomePropriedade,
+          p_uf: input.uf,
+          p_municipio: input.municipio ?? null,
+          p_perfil_produtivo: input.perfilProdutivo,
+          p_modo_interface: input.modoInterface,
+          p_email_inbound_slug: input.emailInboundSlug ?? null,
+          p_criar_fazenda_modelo: false,
+          p_cpf_cnpj_titular: input.cpfCnpjTitular ?? null,
+          p_allow_support_access: input.allowSupportAccess ?? true,
+          p_tipo_exploracao: input.tipoExploracao,
+          p_participacao_titular_pct: input.participacaoTitularPct,
+          p_participantes_exploracao: input.participantesExploracao.map((pt) => ({
+            cpf_cnpj: pt.cpfCnpj,
+            nome_razao_social: pt.nomeRazaoSocial,
+            tipo_vinculo: pt.tipoVinculo,
+            percentual: pt.percentual,
+          })),
+        },
+      );
+
+      if (!rpcErr && rpcRes && typeof rpcRes === 'object') {
+        const resObj = rpcRes as Record<string, string>;
+        const tenantId = String(resObj.tenantId);
+        const propriedadeId = String(resObj.propriedadeId);
+        const slug = String(resObj.emailInboundSlug);
+        const contaBancoId = String(resObj.contaBancoId);
+        const contaMaoId = String(resObj.contaMaoId);
+
+        return {
+          tenantId,
+          propriedade: {
+            id: propriedadeId,
+            tenantId,
+            nome: input.nomePropriedade,
+            municipio: input.municipio ?? null,
+            uf: input.uf,
+            areaTotalHa: input.areaTotalHa ?? null,
+            perfilProdutivo: input.perfilProdutivo,
+            modoInterface: input.modoInterface,
+            emailInboundSlug: slug,
+            emailInboundEndereco: `${slug}@${inboundDomain}`,
+            modeloDemonstracao: false,
+            estoqueAtivo: input.modoInterface === 'completo',
+            estoqueConferenciaInicialPendente: true,
+            allowSupportAccess: input.allowSupportAccess ?? true,
+          },
+          contasCaixa: [
+            {
+              id: contaBancoId,
+              tenantId,
+              propriedadeId,
+              nome: 'Conta Banco Principal',
+              tipo: 'banco',
+              saldoInicial: 0,
+              saldoAtualEstimado: 0,
+            },
+            {
+              id: contaMaoId,
+              tenantId,
+              propriedadeId,
+              nome: 'Caixa na Mão do Gerente/Vaqueiro',
+              tipo: 'suprimento_caixa',
+              saldoInicial: 0,
+              saldoAtualEstimado: 0,
+            },
+          ],
+          centrosOperacionaisCriados: [],
+          notasDemonstracaoPendentes: [],
+        };
+      }
+    }
+
     const baseSlug = input.emailInboundSlug ?? slugifyEmailInboundFazenda(input.nomePropriedade);
     const { data: slugCheck } = await this.serviceClient
       .from('propriedades')
@@ -3122,6 +3218,464 @@ export class SupabaseOlhoRepository implements OlhoRepository {
       dataVencimentoEntrega: updated.data_vencimento_entrega,
       status: updated.status,
       observacoes: updated.observacoes,
+    };
+  }
+
+  private mapSubscriptionRow(row: {
+    id: string;
+    tenant_id: string;
+    plan_name: string;
+    status: SubscriptionStatus;
+    trial_ends_at: string;
+    current_period_end: string | null;
+    mp_preapproval_id: string | null;
+    mp_payer_id: string | null;
+  }): SubscriptionSummaryDto {
+    const writeAllowed = isSubscriptionWriteAllowed({
+      status: row.status,
+      trialEndsAt: row.trial_ends_at,
+      currentPeriodEnd: row.current_period_end,
+    });
+    const daysRemaining = computeSubscriptionDaysRemaining(row.trial_ends_at);
+    const effectiveStatus: SubscriptionStatus =
+      row.status === 'trialing' && !writeAllowed ? 'expired' : row.status;
+    const planName: PlanoAssinatura =
+      row.plan_name === 'gestao' || row.plan_name === 'enterprise'
+        ? row.plan_name
+        : 'essencial';
+    return {
+      id: row.id,
+      tenantId: row.tenant_id,
+      planName,
+      status: effectiveStatus,
+      trialEndsAt: row.trial_ends_at,
+      currentPeriodEnd: row.current_period_end,
+      mpPreapprovalId: row.mp_preapproval_id,
+      mpPayerId: row.mp_payer_id,
+      daysRemaining,
+      isReadOnly: !writeAllowed,
+    };
+  }
+
+  async obterAssinaturaTenant(member: TenantMemberContext): Promise<SubscriptionSummaryDto> {
+    const db = this.userClient(member);
+    const { data: rows } = await db
+      .from('subscriptions')
+      .select('*')
+      .eq('tenant_id', member.tenantId)
+      .limit(1);
+
+    const row = rows?.[0];
+    if (row) {
+      return this.mapSubscriptionRow(row);
+    }
+
+    const trialEnds = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
+    const { data: created } = await this.serviceClient
+      .from('subscriptions')
+      .upsert(
+        {
+          tenant_id: member.tenantId,
+          plan_name: 'essencial',
+          status: 'trialing',
+          trial_ends_at: trialEnds,
+          current_period_end: trialEnds,
+        },
+        { onConflict: 'tenant_id' },
+      )
+      .select('*')
+      .single();
+
+    if (created) {
+      return this.mapSubscriptionRow(created);
+    }
+
+    return {
+      id: randomUUID(),
+      tenantId: member.tenantId,
+      planName: 'essencial',
+      status: 'trialing',
+      trialEndsAt: trialEnds,
+      currentPeriodEnd: trialEnds,
+      mpPreapprovalId: null,
+      mpPayerId: null,
+      daysRemaining: 14,
+      isReadOnly: false,
+    };
+  }
+
+  async registrarPreapprovalMercadoPago(
+    member: TenantMemberContext,
+    params: {
+      planName: PlanoAssinatura;
+      mpPreapprovalId: string;
+      mpPayerId?: string | null;
+      status?: SubscriptionStatus;
+    },
+  ): Promise<SubscriptionSummaryDto> {
+    const current = await this.obterAssinaturaTenant(member);
+    const db = this.userClient(member);
+
+    const { data: rpcSub } = await db.rpc('rpc_billing_registrar_preapproval', {
+      p_tenant_id: current.tenantId,
+      p_plan_name: params.planName,
+      p_mp_preapproval_id: params.mpPreapprovalId,
+    });
+
+    if (rpcSub && typeof rpcSub === 'object') {
+      return {
+        ...current,
+        planName: params.planName,
+        mpPreapprovalId: params.mpPreapprovalId,
+      };
+    }
+
+    const { data: updated, error } = await this.serviceClient
+      .from('subscriptions')
+      .update({
+        plan_name: params.planName,
+        mp_preapproval_id: params.mpPreapprovalId,
+        ...(params.mpPayerId !== undefined ? { mp_payer_id: params.mpPayerId } : {}),
+        ...(params.status !== undefined ? { status: params.status } : {}),
+        updated_at: new Date().toISOString(),
+      })
+      .eq('tenant_id', current.tenantId)
+      .select('*')
+      .single();
+
+    if (error || !updated) {
+      return {
+        ...current,
+        planName: params.planName,
+        mpPreapprovalId: params.mpPreapprovalId,
+      };
+    }
+
+    return this.mapSubscriptionRow(updated);
+  }
+
+  async atualizarAssinaturaPorWebhookMercadoPago(params: {
+    mpPreapprovalId?: string;
+    tenantId?: string;
+    mpPayerId?: string;
+    status: SubscriptionStatus;
+  }): Promise<SubscriptionSummaryDto | null> {
+    let query = this.serviceClient.from('subscriptions').select('*');
+    if (params.tenantId) {
+      query = query.eq('tenant_id', params.tenantId);
+    } else if (params.mpPreapprovalId) {
+      query = query.eq('mp_preapproval_id', params.mpPreapprovalId);
+    } else {
+      return null;
+    }
+
+    const { data: rows } = await query.limit(1);
+    const row = rows?.[0];
+    if (!row) return null;
+
+    const nextPeriodEnd =
+      params.status === 'active'
+        ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
+        : row.current_period_end;
+
+    const { data: updated } = await this.serviceClient
+      .from('subscriptions')
+      .update({
+        status: params.status,
+        ...(params.mpPreapprovalId ? { mp_preapproval_id: params.mpPreapprovalId } : {}),
+        ...(params.mpPayerId ? { mp_payer_id: params.mpPayerId } : {}),
+        current_period_end: nextPeriodEnd,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', row.id)
+      .select('*')
+      .single();
+
+    return updated ? this.mapSubscriptionRow(updated) : this.mapSubscriptionRow(row);
+  }
+
+  async atualizarPermissaoSuporteLgpd(
+    member: TenantMemberContext,
+    propriedadeId: string,
+    allowSupportAccess: boolean,
+  ): Promise<{ tenantId: string; propriedadeId: string; allowSupportAccess: boolean }> {
+    const db = this.userClient(member);
+    const { data: prop } = await db
+      .from('propriedades')
+      .select('id, tenant_id')
+      .eq('id', propriedadeId)
+      .single();
+    if (!prop) throw forbiddenOrNotFoundError();
+    assertCanReadProperty(member, prop.tenant_id, prop.id);
+    if (member.papel === 'contador') {
+      throw forbiddenRoleError();
+    }
+
+    await Promise.all([
+      db
+        .from('tenants')
+        .update({ allow_support_access: allowSupportAccess, updated_at: new Date().toISOString() })
+        .eq('id', prop.tenant_id),
+      db
+        .from('propriedades')
+        .update({ allow_support_access: allowSupportAccess, updated_at: new Date().toISOString() })
+        .eq('tenant_id', prop.tenant_id),
+    ]);
+
+    return {
+      tenantId: prop.tenant_id,
+      propriedadeId: prop.id,
+      allowSupportAccess,
+    };
+  }
+
+  async listarContasSuperAdmin(principal: AuthPrincipal): Promise<AdminAccountSummaryDto[]> {
+    assertIsSuperAdmin(principal);
+
+    if (principal.rawAccessToken) {
+      const userDb = createOlhoUserClient({
+        supabaseUrl: this.config.supabaseUrl,
+        supabaseAnonKey: this.config.supabaseAnonKey,
+        accessToken: principal.rawAccessToken,
+      });
+      const { data: rpcAccounts, error: rpcErr } = await userDb.rpc(
+        'rpc_admin_listar_contas_mestre',
+      );
+      if (!rpcErr && Array.isArray(rpcAccounts)) {
+        return rpcAccounts as unknown as AdminAccountSummaryDto[];
+      }
+    }
+
+    const [
+      { data: props },
+      { data: subs },
+      { data: tenants },
+      { data: members },
+      { data: perfis },
+      { data: inscricoes },
+    ] = await Promise.all([
+      this.serviceClient
+        .from('propriedades')
+        .select('id, tenant_id, nome, municipio, uf, allow_support_access, created_at')
+        .is('deleted_at', null)
+        .order('created_at', { ascending: false }),
+      this.serviceClient.from('subscriptions').select('*'),
+      this.serviceClient.from('tenants').select('id, nome, allow_support_access'),
+      this.serviceClient
+        .from('membros_tenant')
+        .select('tenant_id, usuario_id, papel')
+        .eq('papel', 'proprietario'),
+      this.serviceClient.from('perfis_usuarios').select('id, nome_completo'),
+      this.serviceClient
+        .from('inscricoes_fiscais')
+        .select('propriedade_id, documento')
+        .eq('principal', true),
+    ]);
+
+    const subByTenant = new Map((subs ?? []).map((s) => [s.tenant_id, s]));
+    const tenantById = new Map((tenants ?? []).map((t) => [t.id, t]));
+    const ownerByTenant = new Map((members ?? []).map((m) => [m.tenant_id, m.usuario_id]));
+    const perfilById = new Map((perfis ?? []).map((p) => [p.id, p]));
+    const docByProp = new Map((inscricoes ?? []).map((i) => [i.propriedade_id, i.documento]));
+
+    const items: AdminAccountSummaryDto[] = [];
+    for (const p of props ?? []) {
+      const subRow = subByTenant.get(p.tenant_id);
+      const subDto = subRow
+        ? this.mapSubscriptionRow(subRow)
+        : {
+            status: 'trialing' as SubscriptionStatus,
+            planName: 'essencial' as PlanoAssinatura,
+            trialEndsAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
+            daysRemaining: 14,
+          };
+
+      const ownerId = ownerByTenant.get(p.tenant_id);
+      const perfil = ownerId ? perfilById.get(ownerId) : undefined;
+      const tenant = tenantById.get(p.tenant_id);
+      const allow =
+        tenant?.allow_support_access ?? p.allow_support_access ?? true;
+
+      items.push({
+        tenantId: p.tenant_id,
+        propriedadeId: p.id,
+        nomeFazenda: p.nome,
+        municipio: p.municipio,
+        uf: p.uf,
+        nomeProdutor: perfil?.nome_completo ?? tenant?.nome ?? 'Produtor Rural',
+        email: `${p.nome.toLowerCase().replace(/[^a-z0-9]+/g, '.')}@produtor.agro`,
+        cpfCnpj: docByProp.get(p.id) ?? null,
+        subscriptionStatus: subDto.status,
+        planName: subDto.planName,
+        trialEndsAt: subDto.trialEndsAt,
+        daysRemaining: subDto.daysRemaining,
+        allowSupportAccess: allow,
+        createdAt: p.created_at,
+      });
+    }
+
+    return items;
+  }
+
+  async listarAuditLogsSuperAdmin(principal: AuthPrincipal): Promise<AdminAuditLogDto[]> {
+    assertIsSuperAdmin(principal);
+    if (principal.rawAccessToken) {
+      const userDb = createOlhoUserClient({
+        supabaseUrl: this.config.supabaseUrl,
+        supabaseAnonKey: this.config.supabaseAnonKey,
+        accessToken: principal.rawAccessToken,
+      });
+      const { data: rpcLogs, error: rpcErr } = await userDb.rpc('rpc_admin_listar_audit_logs');
+      if (!rpcErr && Array.isArray(rpcLogs)) {
+        return rpcLogs as unknown as AdminAuditLogDto[];
+      }
+    }
+    const { data: rows } = await this.serviceClient
+      .from('admin_audit_logs')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(100);
+
+    return (rows ?? []).map((r) => ({
+      id: r.id,
+      adminId: r.admin_id,
+      targetUserId: r.target_user_id,
+      targetTenantId: r.target_tenant_id,
+      action: r.action,
+      reason: r.reason,
+      ipAddress: r.ip_address,
+      createdAt: r.created_at,
+    }));
+  }
+
+  async registrarImpersonationSuperAdmin(
+    principal: AuthPrincipal,
+    input: {
+      targetTenantId: string;
+      targetUserId?: string | null;
+      reason: string;
+      ipAddress?: string | null;
+    },
+  ): Promise<AdminImpersonationSessionDto> {
+    assertIsSuperAdmin(principal);
+
+    const contas = await this.listarContasSuperAdmin(principal);
+    const contaAlvo = contas.find((c) => c.tenantId === input.targetTenantId);
+
+    if (contaAlvo) {
+      if (!contaAlvo.allowSupportAccess) {
+        throw lgpdSupportAccessRevokedError();
+      }
+      const userDb = createOlhoUserClient({
+        supabaseUrl: this.config.supabaseUrl,
+        supabaseAnonKey: this.config.supabaseAnonKey,
+        accessToken: principal.rawAccessToken,
+      });
+      const { data: rpcId, error: rpcErr } = await userDb.rpc(
+        'rpc_registrar_acesso_suporte_admin',
+        {
+          p_target_tenant_id: contaAlvo.tenantId,
+          p_target_user_id: input.targetUserId ?? null,
+          p_action: 'impersonate_start',
+          p_reason: input.reason.trim(),
+          p_ip_address: input.ipAddress ?? null,
+        },
+      );
+      if (rpcErr && /LGPD_SUPPORT_ACCESS_REVOKED/i.test(rpcErr.message)) {
+        throw lgpdSupportAccessRevokedError();
+      }
+      return {
+        auditLogId: rpcId ? String(rpcId) : randomUUID(),
+        targetTenantId: contaAlvo.tenantId,
+        targetPropriedadeId: contaAlvo.propriedadeId,
+        nomeFazenda: contaAlvo.nomeFazenda,
+        nomeProdutor: contaAlvo.nomeProdutor,
+        emailProdutor: contaAlvo.email,
+        allowSupportAccess: contaAlvo.allowSupportAccess,
+        startedAt: new Date().toISOString(),
+      };
+    }
+
+    const [{ data: tenantRows }, { data: propRows }, { data: memberRows }] = await Promise.all([
+      this.serviceClient
+        .from('tenants')
+        .select('id, nome, allow_support_access')
+        .eq('id', input.targetTenantId)
+        .limit(1),
+      this.serviceClient
+        .from('propriedades')
+        .select('id, nome, allow_support_access')
+        .eq('tenant_id', input.targetTenantId)
+        .is('deleted_at', null)
+        .limit(1),
+      this.serviceClient
+        .from('membros_tenant')
+        .select('usuario_id')
+        .eq('tenant_id', input.targetTenantId)
+        .eq('papel', 'proprietario')
+        .limit(1),
+    ]);
+
+    const tenant = tenantRows?.[0];
+    const prop = propRows?.[0];
+    if (!tenant || !prop) {
+      throw forbiddenPropertyError('Fazenda/conta solicitada não encontrada.');
+    }
+
+    const allow = tenant.allow_support_access ?? prop.allow_support_access ?? true;
+    if (!allow) {
+      throw lgpdSupportAccessRevokedError();
+    }
+
+    const targetUserId = input.targetUserId ?? memberRows?.[0]?.usuario_id ?? null;
+
+    const userDb = createOlhoUserClient({
+      supabaseUrl: this.config.supabaseUrl,
+      supabaseAnonKey: this.config.supabaseAnonKey,
+      accessToken: principal.rawAccessToken,
+    });
+
+    let auditLogId: string = randomUUID();
+    const { data: rpcId, error: rpcErr } = await userDb.rpc(
+      'rpc_registrar_acesso_suporte_admin',
+      {
+        p_target_tenant_id: tenant.id,
+        p_target_user_id: targetUserId,
+        p_action: 'impersonate_start',
+        p_reason: input.reason.trim(),
+        p_ip_address: input.ipAddress ?? null,
+      },
+    );
+
+    if (!rpcErr && rpcId) {
+      auditLogId = String(rpcId);
+    } else {
+      const { data: insertedLog } = await this.serviceClient
+        .from('admin_audit_logs')
+        .insert({
+          admin_id: principal.usuarioId,
+          target_user_id: targetUserId,
+          target_tenant_id: tenant.id,
+          action: 'impersonate_start',
+          reason: input.reason.trim(),
+          ip_address: input.ipAddress ?? null,
+        })
+        .select('id')
+        .single();
+      if (insertedLog?.id) {
+        auditLogId = insertedLog.id;
+      }
+    }
+
+    return {
+      auditLogId,
+      targetTenantId: tenant.id,
+      targetPropriedadeId: prop.id,
+      nomeFazenda: prop.nome,
+      nomeProdutor: tenant.nome,
+      emailProdutor: `${prop.nome.toLowerCase().replace(/[^a-z0-9]+/g, '.')}@produtor.agro`,
+      allowSupportAccess: allow,
+      startedAt: new Date().toISOString(),
     };
   }
 }

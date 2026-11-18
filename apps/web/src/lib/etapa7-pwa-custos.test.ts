@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { classificarResultadoSyncOffline, type StoredOfflineMutation } from './offline-db.ts';
 import {
   descreverAlertaGalpao,
   descreverJanelaSefazDfe,
@@ -37,5 +38,33 @@ describe('Etapa 7 Frontend Helpers — Copiloto Multimodal, Galpão & Janela SEF
 
     const ok = descreverAlertaGalpao('ok', 18, 5, 'SC');
     assert.match(ok, /Abastecido/i);
+  });
+
+  it('4. Pausa a fila offline do IndexedDB sem loop de erro quando o Trial de 14 dias expira (SUBSCRIPTION_READ_ONLY)', () => {
+    const pendente: StoredOfflineMutation = {
+      clientMutationId: '11111111-1111-4111-8111-111111111111',
+      propriedadeId: '22222222-2222-4222-8222-222222222222',
+      operacao: 'lancamento.criar',
+      criadoEmDispositivo: '2026-11-18T12:00:00.000Z',
+      payload: { descricao: 'Compra Sal Mineral' },
+      descricaoAmigavel: 'Compra Sal Mineral',
+      tentativas: 0,
+    };
+
+    const classificado = classificarResultadoSyncOffline(
+      [pendente],
+      [
+        {
+          clientMutationId: pendente.clientMutationId,
+          status: 'error',
+          errorCode: 'SUBSCRIPTION_READ_ONLY',
+        },
+      ],
+    );
+
+    assert.equal(classificado.pausadoPorAssinaturaExpirada, true);
+    assert.equal(classificado.idsParaRemoverDaFila.length, 0);
+    assert.equal(classificado.itensParaAtualizarTentativa.length, 0);
+    assert.equal(classificado.itensParaFilaAnalise.length, 0);
   });
 });
